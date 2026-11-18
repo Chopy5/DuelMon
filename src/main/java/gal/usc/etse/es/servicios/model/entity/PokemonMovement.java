@@ -3,41 +3,34 @@ package gal.usc.etse.es.servicios.model.entity;
 import gal.usc.etse.es.servicios.model.dto.MovementResponse;
 import lombok.Getter;
 
+import java.util.List;
+
+@Getter
 public class PokemonMovement {
-    // Warning de Lombok Getter??
-    @Getter
-    private MovementResponse movementData;
-    private int remaining_pp;
 
-    public PokemonMovement(MovementResponse movementData) {
+    private final MovementData movementData;
+    private int remainingPP;
 
+    public PokemonMovement(MovementData movementData) {
+        // Invariante técnica: fallo de programación si es null
+        if (movementData == null) {
+            throw new IllegalArgumentException("MovementData cannot be null");
+        }
         this.movementData = movementData;
-        this.remaining_pp = movementData.pp();
-
+        this.remainingPP = movementData.getPp();
     }
 
-    public void validateMovement(){
-
+    void validate(List<String> errors, String pokemonName) {
+        int maxPp = movementData.getPp();
+        if (remainingPP < 0 || remainingPP > maxPp) {
+            errors.add(pokemonName + "'s move " + movementData.getName() + " has invalid PP (" + remainingPP + "/" + maxPp + ").");
+        }
     }
 
-    public int getRemainingPP(){
-        return this.remaining_pp;
-    }
-
-    public void setRemainingPP(int remainingPP){
-        this.remaining_pp = remainingPP;
-    }
-
-    public void incrementPP(){
-        this.remaining_pp++;
-    }
-
-    public void decrementPP(){
-        this.remaining_pp--;
-    }
-
-    public void restorePP(){
-        this.remaining_pp = this.movementData.pp();
-    }
+    /*  Validar que non se introduzcan valores negativos nin superiores aos pp máximos?
+        Saír da execución ou notificar e poñer un valor "seguro"?
+    */
+    public void setRemainingPP(int remainingPP){this.remainingPP = remainingPP;}
+    public void restorePP(){this.remainingPP = this.movementData.getPp();}
 
 }
