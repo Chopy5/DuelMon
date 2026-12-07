@@ -26,7 +26,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     // Le ponemos type = v1
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix(V1, HandlerTypePredicate.forAnnotation(RestController.class));
+        configurer.addPathPrefix(V1, HandlerTypePredicate.forBasePackage("gal.usc.etse.es.servicios.controller"));
     }
 
     // Metodo que llama Spring para registrar los conversores
