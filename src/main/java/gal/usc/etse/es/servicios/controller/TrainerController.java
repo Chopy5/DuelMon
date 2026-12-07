@@ -20,7 +20,7 @@ import java.util.UUID;
 import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 
 @RestController
-@RequestMapping("/trainers")
+@RequestMapping("/api/v1/trainers")
 public class TrainerController {
     private final TrainerService trainerService;
 

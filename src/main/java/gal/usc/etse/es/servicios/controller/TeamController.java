@@ -25,7 +25,7 @@ import java.util.UUID;
 // TEMPORAL: sin autenticación todavía, el jugador se identifica con la cabecera X-Player-Id, igual que BattleController.
 // Cuando haya JWT, se sustituye ese parámetro por el usuario autenticado.
 @RestController
-@RequestMapping("/teams")
+@RequestMapping("/api/v1/teams")
 public class TeamController {
 
     private static final String PLAYER_HEADER = "X-Player-Id";

@@ -107,11 +107,11 @@ class BattleControllerIntegrationTest {
         createdBattleIds.add(battleId);
 
         // Intruso recibe 404 (no revelamos existencia del combate)
-        mockMvc.perform(get("/battles/{id}", battleId).header(PLAYER_HEADER, intruder.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, intruder.toString()))
                 .andExpect(status().isNotFound());
 
         // Vista inicial desde P1 (los enums se serializan como slug en minúsculas)
-        mockMvc.perform(get("/battles/{id}", battleId).header(PLAYER_HEADER, p1.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, p1.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("waiting-actions"))
                 .andExpect(jsonPath("$.turn").value(1))
@@ -122,7 +122,7 @@ class BattleControllerIntegrationTest {
                 .andExpect(jsonPath("$.opponent.remaining").value(2));
 
         // Polling inicial (after=0) devuelve BattleStarted, SwitchedIn x2 y TurnStarted
-        MvcResult poll1 = mockMvc.perform(get("/battles/{id}/events", battleId)
+        MvcResult poll1 = mockMvc.perform(get("/api/v1/battles/{id}/events", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .param("after", "0"))
                 .andExpect(status().isOk())
@@ -131,62 +131,62 @@ class BattleControllerIntegrationTest {
         int seqAfterStart = objectMapper.readTree(poll1.getResponse().getContentAsString()).get("lastSeq").asInt();
 
         // Acción ilegal: índice de movimiento inexistente -> 400 Bad Request
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":9,\"turn\":1}"))
                 .andExpect(status().isBadRequest());
 
         // Turno desfasado -> 409 Conflict
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":2}"))
                 .andExpect(status().isConflict());
 
         // P1 envía Flamethrower (slot 0) -> 202 Accepted
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
         // P1 intenta enviar segunda acción en el mismo turno -> 409 Conflict
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":1,\"turn\":1}"))
                 .andExpect(status().isConflict());
 
         // P2 envía acción -> turno 1 se resuelve, Parasect cae, fase pasa a WAITING_SWITCH
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p2.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
         // P1 no debe actuar en WAITING_SWITCH -> 409 Conflict
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isConflict());
 
         // P2 intenta cambiar al slot debilitado (0) -> 400 Bad Request
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p2.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"switch\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isBadRequest());
 
         // P2 cambia a Blastoise (slot 1) -> avanza a turno 2
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p2.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"switch\",\"index\":1,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
-        MvcResult viewAfterSwitch = mockMvc.perform(get("/battles/{id}", battleId)
+        MvcResult viewAfterSwitch = mockMvc.perform(get("/api/v1/battles/{id}", battleId)
                         .header(PLAYER_HEADER, p1.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("waiting-actions"))
@@ -199,7 +199,7 @@ class BattleControllerIntegrationTest {
         assertThat(parsedView.phase()).isEqualTo(BattlePhase.WAITING_ACTIONS);
 
         // Polling incremental desde seqAfterStart solo trae los eventos nuevos
-        mockMvc.perform(get("/battles/{id}/events", battleId)
+        mockMvc.perform(get("/api/v1/battles/{id}/events", battleId)
                         .header(PLAYER_HEADER, p1.toString())
                         .param("after", String.valueOf(seqAfterStart)))
                 .andExpect(status().isOk())
@@ -231,19 +231,19 @@ class BattleControllerIntegrationTest {
         createdBattleIds.add(battleId);
 
         // P1 se rinde -> 204 No Content, gana P2
-        mockMvc.perform(post("/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p1.toString()))
+        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p1.toString()))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/battles/{id}", battleId).header(PLAYER_HEADER, p2.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, p2.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("finished"))
                 .andExpect(jsonPath("$.winner").value("p2"));
 
         // Rendirse de nuevo o enviar acción tras terminar -> 409 Conflict
-        mockMvc.perform(post("/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p2.toString()))
+        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p2.toString()))
                 .andExpect(status().isConflict());
 
-        mockMvc.perform(post("/battles/{id}/actions", battleId)
+        mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
                         .header(PLAYER_HEADER, p2.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
@@ -254,7 +254,7 @@ class BattleControllerIntegrationTest {
     }
 
     private UUID createTeam(UUID ownerId, TeamRequest request) throws Exception {
-        MvcResult result = mockMvc.perform(post("/teams")
+        MvcResult result = mockMvc.perform(post("/api/v1/teams")
                         .header(PLAYER_HEADER, ownerId.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
