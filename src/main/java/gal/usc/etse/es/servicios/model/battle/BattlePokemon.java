@@ -138,7 +138,7 @@ public class BattlePokemon {
     public void setChargingMoveSlot(int chargingMoveSlot) { this.chargingMoveSlot = chargingMoveSlot; }
     public boolean isCharging() { return chargingMoveSlot >= 0; }
 
-    // Al retirarlo del campo: se pierde todo lo "volátil". El estado primario se mantiene.
+    // Al retirarlo del campo: se pierde lo "volátil". El estado primario se mantiene.
     public void onSwitchOut() {
         stages.clear();
         volatileStatuses.clear();

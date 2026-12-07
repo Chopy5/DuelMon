@@ -38,7 +38,7 @@ import java.util.Set;
 
 // Reglas del combate (mecánicas de la última generación). Contrato:
 //  - NO conoce usuarios, HTTP, colas ni hilos: solo modifica la BattleSession y emite eventos con session.emit(...)
-//  - NO guarda estado propio (bean sin estado): todo está en la sesión
+//  - NO guarda estado propio (bean sin estado): está en la sesión
 //  - BattleService lo llama siempre con la sesión ya bloqueada
 //  - Toda la aleatoriedad sale de session.getRng(): con la misma semilla y las mismas acciones, el combate se repite igual
 @Component

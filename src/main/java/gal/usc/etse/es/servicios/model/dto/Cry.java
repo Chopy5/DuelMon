@@ -7,7 +7,7 @@ public record Cry(String base) {
         return baseUrl + "/" + number + ".ogg";
     }
 
-    // Constructor de cries dada la url y numero -> en todo DTO que devuelva cries se usan
+    // Constructor de cries dada la url y numero -> en todos DTO que devuelvan cries se usan
     public static Cry from(String baseUrl, int number) {
 
         return new Cry(buildUrl(baseUrl, number));

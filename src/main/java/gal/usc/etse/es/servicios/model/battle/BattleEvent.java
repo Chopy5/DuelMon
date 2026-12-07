@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
-// Todo lo que "pasa" en un combate es un evento inmutable. El motor SOLO produce eventos;
+// Lo que "pasa" en un combate es un evento inmutable. El motor SOLO produce eventos;
 // el cliente reconstruye lo que ve a partir de ellos (y de la vista del combate para sus datos exactos).
 //
 // Los eventos públicos llevan el HP en porcentaje (como Showdown con el rival).

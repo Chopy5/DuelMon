@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 // Foto del combate DESDE LA PERSPECTIVA de un jugador:
-//  - de su propio bando ve todo (equipo completo, HP exacto, movimientos y PP)
+//  - de su propio bando ve todito (equipo completo, HP exacto, movimientos y PP)
 //  - del rival solo ve lo público (Pokémon activo con HP en %, cuántos le quedan, pantallas)
 // Nunca se serializa la sesión directamente: así no se filtra información oculta.
 public record BattleView(
