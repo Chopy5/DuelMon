@@ -1,18 +1,146 @@
 package gal.usc.etse.es.servicios.service;
 
+import gal.usc.etse.es.servicios.exceptions.BattleConflictException;
+import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
+import gal.usc.etse.es.servicios.model.battle.BattleAction;
+import gal.usc.etse.es.servicios.model.battle.BattleEvent;
+import gal.usc.etse.es.servicios.model.battle.BattlePhase;
+import gal.usc.etse.es.servicios.model.battle.BattleSession;
+import gal.usc.etse.es.servicios.model.battle.BattleSide;
+import gal.usc.etse.es.servicios.model.battle.BattleUpdate;
+import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
+import gal.usc.etse.es.servicios.model.dto.BattleView;
+import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
+import gal.usc.etse.es.servicios.model.enums.BattleMode;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+// Orquestación: localiza el combate, lo bloquea, valida, guarda la acción, llama al motor
+// mientras haya algo que resolver y avisa de que hay eventos nuevos.
+// No contiene reglas de Pokémon (eso es BattleEngine) ni sabe de HTTP (eso es el controlador).
+@Service
 public class BattleService {
 
-    /* Dentro dunha pelea, o servicio que orquesta a ambos peleadores,
-       , realiza os cálculos de daño e efectos aplicados...?
-    */
+    private final BattleRegistry registry;
+    private final BattleEngine engine;
+    private final ApplicationEventPublisher publisher;
+    private final TeamBuilderService teamBuilderService;
 
-    /* Dalgunha forma, debería comunicarse con ambos peleadores,
-       saber qué escolleron, calcular os sucesos do turno, e devolver o resultado
-       para que ambos os peleadores reciban a información do final de turno.
-     */
+    public BattleService(BattleRegistry registry,
+                         BattleEngine engine,
+                         ApplicationEventPublisher publisher,
+                         TeamBuilderService teamBuilderService) {
+        this.registry = registry;
+        this.engine = engine;
+        this.publisher = publisher;
+        this.teamBuilderService = teamBuilderService;
+    }
 
-    /* Como o log de pelea e o chat se inclúen na mesma ventana, realízase aquí a lóxica de manter
-       a columna de texto, ou é un servizo aparte que emprega este servizo de pelea, e os usuarios por separado tamén?
-     */
+    // Crea un combate entre dos jugadores a partir de los IDs de sus equipos guardados.
+    public UUID createBattle(BattleMode mode, UUID player1, UUID team1Id, UUID player2, UUID team2Id) {
+        if (player1.equals(player2)) {
+            throw new InvalidInputException("Un jugador no puede combatir contra sí mismo");
+        }
+        PokemonTeam team1 = teamBuilderService.getTeamForBattle(player1, team1Id);
+        PokemonTeam team2 = teamBuilderService.getTeamForBattle(player2, team2Id);
+        return createBattle(mode, player1, team1, player2, team2);
+    }
 
+    // Crea un combate entre dos jugadores con equipos ya construidos.
+    // De momento lo llamaréis desde tests; luego lo enganchan las invitaciones de combate.
+    public UUID createBattle(BattleMode mode, UUID player1, PokemonTeam team1, UUID player2, PokemonTeam team2) {
+        if (player1.equals(player2)) {
+            throw new InvalidInputException("Un jugador no puede combatir contra sí mismo");
+        }
+        team1.validate();   // lanza InvalidPokemonTeamException si el equipo no es legal
+        team2.validate();
+
+        BattleSession session = new BattleSession(UUID.randomUUID(), mode,
+                player1, team1, player2, team2, ThreadLocalRandom.current().nextLong());
+        engine.start(session);          // aún no está compartida con nadie: no hace falta bloquear
+        registry.register(session);
+        publishUpdate(session);
+        return session.getId();
+    }
+
+    // El jugador envía su acción para el turno actual
+    public void submitAction(UUID battleId, UUID playerId, int turn, BattleAction action) {
+        BattleSession session = registry.get(battleId);
+        synchronized (session) {
+            PlayerSlot slot = session.slotOf(playerId);
+            BattleSide side = session.side(slot);
+
+            if (session.getPhase() == BattlePhase.FINISHED) {
+                throw new BattleConflictException("El combate ha terminado");
+            }
+            if (turn != session.getTurn()) {
+                throw new BattleConflictException("Turno desfasado: el turno actual es el " + session.getTurn());
+            }
+            if (!session.needsAction(slot)) {
+                throw new BattleConflictException("Ahora mismo no se espera ninguna acción tuya");
+            }
+            if (side.getPendingAction() != null) {
+                throw new BattleConflictException("Ya has enviado tu acción en este turno");
+            }
+
+            engine.validateAction(session, slot, action);   // 400 si es ilegal
+            side.setPendingAction(action);
+
+            resolveWhileReady(session);
+        }
+    }
+
+    // Rendición. Útil además como único "final alternativo" mientras no haya timeouts.
+    public void forfeit(UUID battleId, UUID playerId) {
+        BattleSession session = registry.get(battleId);
+        synchronized (session) {
+            PlayerSlot slot = session.slotOf(playerId);
+            if (session.getPhase() == BattlePhase.FINISHED) {
+                throw new BattleConflictException("El combate ya ha terminado");
+            }
+            int before = session.lastSeq();
+            session.finish(slot.opposite(), BattleEvent.EndReason.FORFEIT);
+            publishIfChanged(session, before);
+        }
+    }
+
+    // POLLING: lo nuevo para este jugador desde afterSeq. SSE reutilizará exactamente esto.
+    public BattleUpdate poll(UUID battleId, UUID playerId, int afterSeq) {
+        BattleSession session = registry.get(battleId);
+        synchronized (session) {
+            return session.updateFor(session.slotOf(playerId), afterSeq);
+        }
+    }
+
+    // Foto completa del combate desde la perspectiva del jugador (para pintar la pantalla / reconectar)
+    public BattleView getView(UUID battleId, UUID playerId) {
+        BattleSession session = registry.get(battleId);
+        synchronized (session) {
+            return BattleView.from(session, session.slotOf(playerId));
+        }
+    }
+
+    // ---- internos ----
+
+    // Bucle: si tras resolver ya no falta nadie (p. ej. ambos recargando) hay que resolver otra vez.
+    // Cada resolve avanza el turno o termina el combate, así que el bucle termina.
+    private void resolveWhileReady(BattleSession session) {
+        int before = session.lastSeq();
+        while (session.readyToResolve()) {
+            engine.resolve(session);
+        }
+        publishIfChanged(session, before);
+        // TODO: si el combate ha terminado, guardar el historial (UUID, usuarios, ganador, equipos, timestamp)
+    }
+
+    private void publishIfChanged(BattleSession session, int seqBefore) {
+        if (session.lastSeq() > seqBefore) publishUpdate(session);
+    }
+
+    private void publishUpdate(BattleSession session) {
+        publisher.publishEvent(new BattleUpdatedEvent(session.getId(), session.lastSeq()));
+    }
 }

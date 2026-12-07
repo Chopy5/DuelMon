@@ -2,7 +2,7 @@ package gal.usc.etse.es.servicios.model.dto;
 
 public record Sprite(String front, String back, String icon) {
 
-    // Metodd para generar la URL de un sprite
+    // Metodo para generar la URL de un sprite
     private static String buildUrl(String baseUrl, String kind, int number) {
         return baseUrl + "/" + kind + "/" + "%04d".formatted(number) + ".png";
     }

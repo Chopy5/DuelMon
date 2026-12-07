@@ -1,19 +1,76 @@
 package gal.usc.etse.es.servicios.model.entity;
 
 import gal.usc.etse.es.servicios.exceptions.InvalidPokemonTeamException;
-import gal.usc.etse.es.servicios.model.dto.PokemonResponse;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
+@Entity
+@Table(name = "teams")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PokemonTeam {
 
-    private List<PokemonInTeam> pokemonList;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
 
-    public PokemonTeam(List<PokemonInTeam> pokemonList) { // throws OqueseaException
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private UUID ownerId;
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "team_id")
+    @OrderColumn(name = "slot_index")
+    private List<PokemonInTeam> pokemonList = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    public PokemonTeam(List<PokemonInTeam> pokemonList) {
+        this.name = "Team";
         this.pokemonList = (pokemonList != null) ? new ArrayList<>(pokemonList) : new ArrayList<>();
+    }
+
+    public PokemonTeam(UUID ownerId, String name, List<PokemonInTeam> pokemonList) {
+        if (ownerId == null) {
+            throw new IllegalArgumentException("ownerId cannot be null");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name cannot be blank");
+        }
+        this.ownerId = ownerId;
+        this.name = name.trim();
+        this.pokemonList = (pokemonList != null) ? new ArrayList<>(pokemonList) : new ArrayList<>();
+    }
+
+    public void update(String name, List<PokemonInTeam> pokemonList) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name cannot be blank");
+        }
+        this.name = name.trim();
+        this.pokemonList.clear();
+        if (pokemonList != null) {
+            this.pokemonList.addAll(pokemonList);
+        }
     }
 
     // Podería definirse nalgún outro sitio, se desexamos validar noutro lugar centralizado (buscar cheaters?)

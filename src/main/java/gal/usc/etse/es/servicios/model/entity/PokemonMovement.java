@@ -1,14 +1,27 @@
 package gal.usc.etse.es.servicios.model.entity;
 
-import gal.usc.etse.es.servicios.model.dto.MovementResponse;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+@Entity
+@Table(name = "team_pokemon_moves")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PokemonMovement {
 
-    private final MovementData movementData;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "move_id", nullable = false)
+    private MovementData movementData;
+
+    @Column(name = "remaining_pp", nullable = false)
     private int remainingPP;
 
     public PokemonMovement(MovementData movementData) {
@@ -30,7 +43,6 @@ public class PokemonMovement {
     /*  Validar que non se introduzcan valores negativos nin superiores aos pp máximos?
         Saír da execución ou notificar e poñer un valor "seguro"?
     */
-    public void setRemainingPP(int remainingPP){this.remainingPP = remainingPP;}
-    public void restorePP(){this.remainingPP = this.movementData.getPp();}
-
+    public void setRemainingPP(int remainingPP) { this.remainingPP = remainingPP; }
+    public void restorePP() { this.remainingPP = this.movementData.getPp(); }
 }

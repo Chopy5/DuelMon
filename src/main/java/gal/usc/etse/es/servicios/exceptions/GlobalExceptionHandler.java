@@ -63,7 +63,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     // ---PARÁMETROS EN LA URL---
-
     // Manejador para fallos en la conversión de tipos de los parámetros de la URL
     // Debe sacar un 400, fallos sintácticos
     // No tiene manejador por defecto -> la respuesta por defecto de Spring muestra trazas internas que revelan detalles de implementación
@@ -177,12 +176,30 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return createProblem(HttpStatus.BAD_REQUEST, "Petición incorrecta", "bad-request", ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidPokemonTeamException.class)
+    public ProblemDetail handleInvalidPokemonTeam(InvalidPokemonTeamException ex) {
+        ProblemDetail problem = createProblem(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "Equipo Pokémon no válido",
+                "invalid-pokemon-team",
+                ex.getMessage()
+        );
+        problem.setProperty("errors", ex.getErrors());
+        return problem;
+    }
+
     // Manejador para excepciones de recursos no encontrados
     // Devuelve 404
     // Spring por defecto no tiene manejador para nuestras excepciones personalizadas
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
         return createProblem(HttpStatus.NOT_FOUND, "Recurso no encontrado", "not-found", ex.getMessage());
+    }
+
+    @ExceptionHandler(BattleConflictException.class)
+    public ProblemDetail handleBattleConflict(BattleConflictException ex) {
+        return createProblem(HttpStatus.CONFLICT, "Conflicto con el estado del combate",
+                "battle-conflict", ex.getMessage());
     }
 
     /*

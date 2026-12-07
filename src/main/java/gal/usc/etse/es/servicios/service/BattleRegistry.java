@@ -1,0 +1,32 @@
+package gal.usc.etse.es.servicios.service;
+
+import gal.usc.etse.es.servicios.exceptions.BattleNotFoundException;
+import gal.usc.etse.es.servicios.model.battle.BattleSession;
+import org.springframework.stereotype.Component;
+
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+// Combates en curso, en memoria. Solo guarda y busca; no sabe nada de reglas.
+// OJO: los combates terminados se quedan aquí (el otro jugador debe poder leer los últimos eventos).
+// Falta una limpieza de combates terminados (TODO cuando toque).
+@Component
+public class BattleRegistry {
+
+    private final ConcurrentMap<UUID, BattleSession> battles = new ConcurrentHashMap<>();
+
+    public void register(BattleSession session) {
+        battles.put(session.getId(), session);
+    }
+
+    public BattleSession get(UUID battleId) {
+        BattleSession session = battles.get(battleId);
+        if (session == null) throw new BattleNotFoundException(battleId);
+        return session;
+    }
+
+    public void remove(UUID battleId) {
+        battles.remove(battleId);
+    }
+}

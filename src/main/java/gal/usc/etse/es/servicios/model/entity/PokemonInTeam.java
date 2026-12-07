@@ -1,19 +1,40 @@
 package gal.usc.etse.es.servicios.model.entity;
 
-import gal.usc.etse.es.servicios.model.dto.PokemonResponse;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@Entity
+@Table(name = "team_pokemon")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PokemonInTeam {
 
-    private final PokemonData pokemonData;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "species_id", nullable = false)
+    private PokemonData pokemonData;
+
+    @Embedded
     private PokemonStats finalStats;
-    private List<PokemonMovement> pokemonMovements;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "team_pokemon_id")
+    @OrderColumn(name = "move_slot")
+    private List<PokemonMovement> pokemonMovements = new ArrayList<>();
+
+    // variable "estado_pokemon" para almacenar no combate?
+
+    // ou múltiples variables "efecto_primario", "efectos_secundarios", "cambios_estado"...?
 
     public PokemonInTeam(PokemonData pokemonData, List<PokemonMovement> pokemonMovements) {
         // Invariante técnica: fallo de programación si es null
@@ -55,6 +76,17 @@ public class PokemonInTeam {
     }
 
     public PokemonStats calculateFinalStats() {
-        return pokemonData.getStats();
+        PokemonStats base = pokemonData.getStats();
+        return new PokemonStats(
+                hp(base.hp()),
+                stat(base.atk()),
+                stat(base.def()),
+                stat(base.spa()),
+                stat(base.spd()),
+                stat(base.spe())
+        );
     }
+
+    static int stat(int base) { return (2 * base + 31) * 50 / 100 + 5; }
+    static int hp(int base)   { return (2 * base + 31) * 50 / 100 + 50 + 10; }
 }

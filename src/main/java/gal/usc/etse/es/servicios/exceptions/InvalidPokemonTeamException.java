@@ -1,7 +1,10 @@
 package gal.usc.etse.es.servicios.exceptions;
 
+import lombok.Getter;
+
 import java.util.List;
 
+@Getter
 public class InvalidPokemonTeamException extends RuntimeException {
 
     private final List<String> errors;
@@ -11,4 +14,3 @@ public class InvalidPokemonTeamException extends RuntimeException {
         this.errors = List.copyOf(errors);
     }
 }
-
