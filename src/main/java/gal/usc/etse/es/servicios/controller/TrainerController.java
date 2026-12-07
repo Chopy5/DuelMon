@@ -17,8 +17,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.UUID;
 
+import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
+
 @RestController
-@RequestMapping("/api/v1/trainers")
+@RequestMapping("/trainers")
 public class TrainerController {
     private final TrainerService trainerService;
 
@@ -34,7 +36,7 @@ public class TrainerController {
         MyTrainerResponse created = this.trainerService.register(request);
 
         // Location apunta al perfil del nuevo entrenador: /api/trainers/{id}
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().fromCurrentContextPath().path("/api/v1/trainers/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().fromCurrentContextPath().path(V1 + "/trainers/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 
