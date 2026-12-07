@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.model.entity;
 
-import gal.usc.etse.es.servicios.model.dto.PokemonResponse;
+import gal.usc.etse.es.servicios.model.dto.SpeciesResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +29,7 @@ public class PokemonTeam {
             // throw new OqueseaException ("You can´t have more than 6 pokémon in your team");
         }
 
-        List<PokemonResponse> includedSpecies = new ArrayList<>();
+        List<SpeciesResponse> includedSpecies = new ArrayList<>();
 
         for(PokemonInTeam pokemon : pokemonList){
 

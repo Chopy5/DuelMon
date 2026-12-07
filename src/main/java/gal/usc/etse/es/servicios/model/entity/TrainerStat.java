@@ -5,52 +5,47 @@ import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// COMO USAR CONSTRAINTS EN TABLAS
-
 
 @Entity
-@Table(name = "user_stats", uniqueConstraints = {
+@Table(name = "trainer_stats", uniqueConstraints = {
         // Evita que un usuario tenga dos registros para el mismo modo de juego
-        @UniqueConstraint(columnNames = {"user_id", "battle_mode"})
-})
+        @UniqueConstraint(columnNames = {"trainer_id", "battle_mode"})},
+        // Comprueba que sean >= 0 siempre
+        check = @CheckConstraint(constraint = "wins >= 0 AND losses >= 0 AND elo >= 0"))
 
-// COMO USAR LOMBOK
+
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrainerStat {
+
+    public static final int INITIAL_ELO = 1200;
 
     // Aqui no usamos UUID, no va a haber endpoint, es clase interna para el servidor
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
-    @NotNull(message = "El modo de batalla no puede ser nulo")
     @Enumerated(EnumType.STRING)
     @Column(name = "battle_mode", nullable = false)
     private BattleMode mode;
 
-    @Min(0)
-    @Column(name = "wins", nullable = false)
+    @Column(nullable = false)
     private int wins;
 
-    @Min(0)
-    @Column(name = "losses", nullable = false)
+    @Column(nullable = false)
     private int losses;
 
-    @Min(0)
-    @Column(name = "elo", nullable = false)
-    private int elo = 1200;
+    @Column(nullable = false)
+    private int elo = INITIAL_ELO;
 
-    //OJO CON ESTOOOOO
-    @NotNull(message = "El usuario asociado es obligatorio")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    // Relación obligatoria
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trainer_id", nullable = false)
     private Trainer trainer;
 
     public TrainerStat(Trainer trainer, BattleMode mode) {
@@ -58,7 +53,6 @@ public class TrainerStat {
         this.mode = mode;
         this.wins = 0;
         this.losses = 0;
-        this.elo = 1200;
     }
 
     public void recordWin(int eloGained) {
@@ -68,6 +62,7 @@ public class TrainerStat {
 
     public void recordLoss(int eloLost) {
         this.losses++;
+        // Asegura que nunca baja de 0 el ELO
         this.elo = Math.max(0, this.elo - eloLost);
     }
 

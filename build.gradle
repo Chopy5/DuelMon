@@ -50,6 +50,9 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // Hash contraseñas -> mientras no tenemos Spring Security
+    implementation 'org.springframework.security:spring-security-crypto'
 }
 
 tasks.named('test') {

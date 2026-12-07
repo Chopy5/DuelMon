@@ -4,7 +4,7 @@ public record Cry(String base) {
 
     // Metodd para generar la URL de un sprite
     private static String buildUrl(String baseUrl, int number) {
-        return baseUrl + "/" + number + ".ogg";
+        return baseUrl + "/" + "%04d".formatted(number) + ".ogg";
     }
 
     // Constructor de sprites dada la url y numero -> en todo DTO que devuelva sprites se usan

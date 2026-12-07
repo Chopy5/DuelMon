@@ -1,15 +1,15 @@
 package gal.usc.etse.es.servicios.model.entity;
 
-import gal.usc.etse.es.servicios.model.dto.MovementResponse;
+import gal.usc.etse.es.servicios.model.dto.MoveResponse;
 import lombok.Getter;
 
 public class PokemonMovement {
     // Warning de Lombok Getter??
     @Getter
-    private MovementResponse movementData;
+    private MoveResponse movementData;
     private int remaining_pp;
 
-    public PokemonMovement(MovementResponse movementData) {
+    public PokemonMovement(MoveResponse movementData) {
 
         this.movementData = movementData;
         this.remaining_pp = movementData.pp();

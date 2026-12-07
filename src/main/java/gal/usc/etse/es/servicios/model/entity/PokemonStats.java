@@ -10,4 +10,8 @@ public record PokemonStats(
     int spa,
     int spd,
     int spe
-) {}
+) {
+    public int total() {
+        return hp + atk + def + spa + spd + spe;
+    }
+}
