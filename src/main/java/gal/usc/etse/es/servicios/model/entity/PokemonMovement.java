@@ -12,22 +12,21 @@ import java.util.List;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PokemonMovement {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "move_id", nullable = false)
-    private MovementData movementData;
+    private Move movementData;
 
     @Column(name = "remaining_pp", nullable = false)
     private int remainingPP;
 
-    public PokemonMovement(MovementData movementData) {
+    public PokemonMovement(Move movementData) {
         // Invariante técnica: fallo de programación si es null
         if (movementData == null) {
-            throw new IllegalArgumentException("MovementData cannot be null");
+            throw new IllegalArgumentException("Move cannot be null");
         }
         this.movementData = movementData;
         this.remainingPP = movementData.getPp();

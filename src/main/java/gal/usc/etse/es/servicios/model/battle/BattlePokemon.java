@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.model.battle;
 
-import gal.usc.etse.es.servicios.model.entity.PokemonData;
+import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.entity.PokemonInTeam;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.entity.PokemonStats;
@@ -25,7 +25,7 @@ public class BattlePokemon {
 
     public static final int MAX_STAGE = 6;
 
-    private final PokemonData species;
+    private final Species species;
     private final PokemonStats stats;           // stats finales del Pokémon (sin niveles de combate)
     private final List<PokemonMovement> moves;  // copias nuevas: PP completos
 
@@ -48,7 +48,7 @@ public class BattlePokemon {
     private boolean mustRecharge;
     private int chargingMoveSlot = -1;          // -1 = no está cargando ningún movimiento
 
-    private BattlePokemon(PokemonData species, PokemonStats stats, List<PokemonMovement> moves) {
+    private BattlePokemon(Species species, PokemonStats stats, List<PokemonMovement> moves) {
         this.species = species;
         this.stats = stats;
         this.moves = moves;
@@ -64,7 +64,7 @@ public class BattlePokemon {
     }
 
     // ---- Datos ----
-    public PokemonData getSpecies() { return species; }
+    public Species getSpecies() { return species; }
     public PokemonStats getStats() { return stats; }
     public List<PokemonMovement> getMoves() { return moves; }
     public int getMaxHp() { return stats.hp(); }

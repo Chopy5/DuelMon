@@ -1,5 +1,6 @@
 package gal.usc.etse.es.servicios.model.entity;
 
+import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,40 +9,75 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
-@Table(name = "users")
+@Table(name = "trainers")
 @Getter
-@Setter
+// SIN SETTERS
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Trainer {
+
+    public static final int USERNAME_MAX = 50;
+    public static final int EMAIL_MAX = 150;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "password_hash", nullable = false, length = 255)
-    private String hashPasswd;
+    @Column(nullable = false, length = USERNAME_MAX)
+    private String username;
 
-    @Column(name = "name", nullable = false, length = 100)
-    private String name;
+    // Distingue usuarios por versión lowercase
+    @Column(name = "username_lower", nullable = false, unique = true, length = USERNAME_MAX)
+    private String usernameLower;
 
-    @Column(nullable = false, unique = true, length = 150)
+    @Column(nullable = false, unique = true, length = EMAIL_MAX)
     private String mail;
 
+    @Column(name = "password_hash", nullable = false, length = 100)
+    private String passwordHash;
+
     @CreationTimestamp
-    @Column(name = "register_date", nullable = false, updatable = false)
-    private Instant registerDate;
+    @Column(name = "registered_at", nullable = false, updatable = false)
+    private Instant registeredAt;
 
-    @Column(name = "coins", nullable = false)
-    private int coins = 0;
+    @Column(name = "deleted_at", nullable = true)
+    private Instant deletedAt;
 
+    @Column(nullable = false)
+    private int coins;
 
-    @OneToMany(mappedBy = "trainer", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<TrainerStat> stats = new ArrayList<>();
+    // Cuando se guarda un entrenador, se guardan tb sus estadísticas -> sino habría que guardarlas por separado
+    @OneToMany(mappedBy = "trainer", cascade = CascadeType.PERSIST)
+    @MapKey(name = "mode") // Indicamos a Hibernate que la clave es el atributo mode de BattleMode -> sino no sabe donde buscarlo en la BD
+    private Map<BattleMode, TrainerStat> stats = new HashMap<>();
 
+    public Trainer(String username, String mail, String passwordHash) {
+        this.username = username.trim();
+        this.usernameLower = username.trim().toLowerCase(Locale.ROOT);
+        this.mail = mail.trim().toLowerCase(Locale.ROOT);
+        this.passwordHash = passwordHash;
+        this.coins = 0;
+
+        // Por cada modo creamos entrada
+        for (BattleMode mode : BattleMode.values()) {
+            this.stats.put(mode, new TrainerStat(this, mode));
+        }
+
+    }
+
+    // Función para borrar los datos personales de un usuario
+    public void anonymize() {
+        this.deletedAt = Instant.now();
+        this.username = "deleted-" + id; // Guarda el nombre con el id
+        this.usernameLower = this.username;     // libera el nombre original
+        this.mail = id + "@deleted.invalid";   // libera el correo
+        this.passwordHash = "!";                // ningún login puede coincidir con esto
+    }
+
+    // Función para ver si un usuario ha sido borrado
+    public boolean isDeleted() { return deletedAt != null; }
 
 }

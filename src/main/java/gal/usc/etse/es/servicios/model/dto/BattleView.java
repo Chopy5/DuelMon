@@ -5,7 +5,7 @@ import gal.usc.etse.es.servicios.model.battle.BattlePokemon;
 import gal.usc.etse.es.servicios.model.battle.BattleSession;
 import gal.usc.etse.es.servicios.model.battle.BattleSide;
 import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
-import gal.usc.etse.es.servicios.model.entity.MovementData;
+import gal.usc.etse.es.servicios.model.entity.Move;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
@@ -78,7 +78,7 @@ public record BattleView(
     private static OwnPokemon ownPokemon(BattlePokemon p, boolean active) {
         List<MoveView> moves = new ArrayList<>();
         for (PokemonMovement pm : p.getMoves()) {
-            MovementData md = pm.getMovementData();
+            Move md = pm.getMovementData();
             moves.add(new MoveView(md.getId(), md.getName(), md.getType(), md.getCategory(),
                     md.getPower(), pm.getRemainingPP(), md.getPp()));
         }

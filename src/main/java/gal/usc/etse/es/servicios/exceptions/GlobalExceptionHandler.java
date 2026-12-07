@@ -1,9 +1,13 @@
 package gal.usc.etse.es.servicios.exceptions;
 
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -15,8 +19,10 @@ import org.slf4j.Logger;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -28,8 +34,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // Prefijo para todos los errores de la API
     private static final String TYPE_BASE = "urn:duelmon:error:";
 
-    // Contiene el campo y el error que sucedió
-    public record InvalidField(String field, String message) {}
 
     // Metodo para crear un problem detail con los datos completos
     private static ProblemDetail createProblem(HttpStatus status, String title, String type, String detail) {
@@ -65,21 +69,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // ---PARÁMETROS EN LA URL---
     // Manejador para fallos en la conversión de tipos de los parámetros de la URL
     // Debe sacar un 400, fallos sintácticos
-    // No tiene manejador por defecto -> la respuesta por defecto de Spring muestra trazas internas que revelan detalles de implementación
+    // SOLO PARA API PUBLICA, PARA OCULTAR DETALLES
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
 
+        // Cogemos la excepción máx específica capturada
         Throwable cause = ex.getMostSpecificCause();
 
-        // Comprobamos si es concretamente un enum, en cuyo caso cogemos el mensaje que nos daba
+        // Comprobamos si es concretamente un enum, en cuyo caso cogemos el mensaje que traía
         String detail = (cause instanceof InvalidEnumValueException) ? cause.getMessage() : String.format("Formato no válido para el parámetro '%s'", ex.getName());
 
         return createProblem(HttpStatus.BAD_REQUEST, "Parámetro no válido", "type-mismatch", detail);
     }
 
-    // Fallos de validacion en los parámetros tomados de la URL -> si tienen restricciones como @Size...
-    // Debe sacar un 400, son los parámetros de la URL, no el cuerpo
-    // El por defecto de Spring saca 400, y no explicita los parámetros concretos que fallan y por qué
+    // Fallos de validacion en los parámetros tomados de la URL
+    // Debe sacar un 422, es un fallo de validación, aunque sea del query
+    // El por defecto de Spring saca 400, y no explicita lo suficiente
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(
             HandlerMethodValidationException ex,
@@ -87,36 +92,43 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request) {
 
-        // Crea lista con errores para cada parametro
-        List<InvalidField> errors = new ArrayList<>();
-        ex.getParameterValidationResults().forEach(result -> {
-            String paramName = result.getMethodParameter().getParameterName();
-            String field = paramName != null ? paramName : "desconocido";
+        // Crea mapa con errores para cada parametro -> linked para que mantenga el orden
+        Map<String, List<String>> errors = new LinkedHashMap<>();
 
-            result.getResolvableErrors().forEach(error -> {
-                errors.add(new InvalidField(
-                        field,
-                        error.getDefaultMessage() != null ? error.getDefaultMessage() : "valor no válido"
-                ));
-            });
-        });
+        for (ParameterValidationResult result : ex.getParameterValidationResults()) {
+            // Si el nombre del parámetro es null, ponemos "desconocido" para que no falle
+            String paramName = result.getMethodParameter().getParameterName();
+            String field = (paramName != null) ? paramName : "desconocido";
+
+            for (MessageSourceResolvable error : result.getResolvableErrors()) {
+
+                // Cgemos mensaje default, si no hay metemos uno genérico
+                String message = error.getDefaultMessage() != null ? error.getDefaultMessage() : "valor no válido";
+
+                if(errors.get(field) == null) {
+                    errors.put(field, new ArrayList<>());
+                }
+
+                errors.get(field).add(message);
+            }
+        }
 
         ProblemDetail problem = createProblem(
-                HttpStatus.BAD_REQUEST,
-                "Parámetros de consulta no válidos",
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "Parámetros de petición no válidos",
                 "query-validation-error",
                 "La validación de los parámetros de la URL ha fallado"
         );
         problem.setProperty("invalidParams", errors);
 
-        return ResponseEntity.status(problem.getStatus()).body(problem);
+        return ResponseEntity.unprocessableContent().body(problem);
     }
 
-    // ---CUERPO---
+    // ---CUERPO JSON---
 
-    // Manejador para fallos de lectura/deserialización del JSON del cuerpo
-    // Devuelve 400
-    // POr defecto Spring no especifica suficiente
+    // Manejador para fallos de JSON del cuerpo malformado
+    // Devuelve 400, JSON malformado
+    // No rayarse son HttpMessageNotReadableException -> ya la hace bien Spring
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex,
@@ -124,11 +136,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request) {
 
+        Throwable cause = ex.getMostSpecificCause();
+
+        // Comprobamos si es concretamente un enum, en cuyo caso cogemos el mensaje que traía
+        String detail = (cause instanceof InvalidEnumValueException) ? cause.getMessage() : "El cuerpo de la petición no tiene un formato JSON válido o contiene datos ilegibles";
+
+
         ProblemDetail problem = createProblem(
                 HttpStatus.BAD_REQUEST,
                 "Cuerpo de petición mal formado",
                 "malformed-body",
-                "El cuerpo de la petición no tiene un formato JSON válido o contiene datos ilegibles"
+                detail
         );
 
         return ResponseEntity.status(problem.getStatus()).body(problem);
@@ -137,7 +155,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // Manejador para excepciones de validación en el cuerpo -> si tienen restricciones como @Size...
     // Debe sacar un 422, fallos semánticos
     // El por defecto de Spring saca 400, y no explicita los campos concretos que fallan y por qué
-    // Sobreescribimos el método de ResponseEntityExceptionHandler
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex,
@@ -146,12 +163,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
 
         // Crea una lista de errores, con los errores de cada campo
-        List<InvalidField> errors = new ArrayList<>();
+        Map<String,List<String>> errors = new LinkedHashMap<>();
+
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            errors.add(new InvalidField(
-                    fieldError.getField(),
-                    fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "valor no válido"
-            ));
+
+            String field = fieldError.getField();
+            // Cgemos mensaje default, si no hay metemos uno genérico
+            String message = fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "valor no válido";
+
+            // Si no está el campo todavía en el Mapa, se crea su lista
+            if(errors.get(field) == null) {
+                errors.put(field, new ArrayList<>());
+            }
+
+            // se añade el error a la lista
+            errors.get(field).add(message);
         }
 
         ProblemDetail problem = createProblem(
@@ -165,8 +191,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(problem.getStatus()).body(problem);
     }
 
-    // ---REGLAS DE NEGOCIO Y DOMINIO---
 
+    // ---REGLAS DE NEGOCIO Y DOMINIO---
 
     // Manejador para excepciones de validación en las entidades JPA -> cuando una entrada es sintácticamente correcta para el controlador, pero viola una regla lógica del sistema
     // Devuelve 400
@@ -202,17 +228,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "battle-conflict", ex.getMessage());
     }
 
-    /*
-    // Manejador para conflictos de recursos o restricciones únicas de base de datos
-    // Devuelve 409 Conflict
-    @ExceptionHandler({DataIntegrityViolationException.class, DuplicateResourceException.class})
-    public ResponseEntity<ProblemDetail> handleConflict(Exception ex) {
-        String detail = "El recurso ya existe o entra en conflicto con los datos actuales";
-        if (ex instanceof DuplicateResourceException) {
-            detail = ex.getMessage();
-        }
+    // Metemos un manejador para las excepciones de conflicto
+    // Pueden ser de tipo DuplicateResourceException (nuestra) o DataIntegrityViolationException (de Spring Data)
+    @ExceptionHandler({DuplicateResourceException.class, DataIntegrityViolationException.class})
+    public ProblemDetail conflict(RuntimeException ex) {
 
-        ProblemDetail problem = createProblem(HttpStatus.CONFLICT, "Conflicto con el recurso", "resource-conflict", detail);
-        return ResponseEntity.status(problem.getStatus()).body(problem);
-    }*/
+        // Si es nuestra excepción, usamos el mensaje que le pasamos al constructor, si es de Spring Data, ponemos un mensaje genérico
+        String detail = ex instanceof DuplicateResourceException ? ex.getMessage() : "Ya existe un recurso con esos datos unicos";
+        return createProblem(HttpStatus.CONFLICT, "Conflicto", "duplicate-resource", detail);
+    }
+
+    // Contraseña incorrecta. 403 por ahora; cuando haya login será 401
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
+        return createProblem(HttpStatus.FORBIDDEN, "Credenciales no válidas", "invalid-credentials", ex.getMessage());
+    }
+
 }

@@ -84,7 +84,7 @@ public class PokemonTeam {
             errors.add("You can't have more than 6 Pokémon in your team.");
         }
 
-        Set<PokemonData> includedSpecies = new HashSet<>();
+        Set<Species> includedSpecies = new HashSet<>();
 
         for (PokemonInTeam pokemon : pokemonList) {
             if (pokemon == null) {
@@ -92,7 +92,7 @@ public class PokemonTeam {
                 continue; // Evita NullPointerException y sigue revisando el resto del equipo
             }
 
-            PokemonData species = pokemon.getPokemonData();
+            Species species = pokemon.getPokemonData();
             if (!includedSpecies.add(species)) {
                 errors.add(species.getName() + " has already been included. (You can't have two Pokémon of the same species.)");
             }

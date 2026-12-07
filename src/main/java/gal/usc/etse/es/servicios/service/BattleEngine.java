@@ -15,7 +15,7 @@ import gal.usc.etse.es.servicios.model.battle.BattleSide;
 import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
 import gal.usc.etse.es.servicios.model.battle.TypeChart;
 import gal.usc.etse.es.servicios.model.entity.MoveEffect;
-import gal.usc.etse.es.servicios.model.entity.MovementData;
+import gal.usc.etse.es.servicios.model.entity.Move;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.entity.PokemonStats;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
@@ -48,7 +48,7 @@ public class BattleEngine {
     public static final int LEVEL = 50;
 
     // Movimiento de último recurso cuando a un Pokémon no le quedan PP en ninguno (sin tipo, retroceso = 1/4 de su HP máx.)
-    private static final MovementData STRUGGLE = new MovementData("struggle", "Struggle",
+    private static final Move STRUGGLE = new Move("struggle", "Struggle",
             PokemonType.NORMAL, MoveClass.PHYSICAL, 50, null, 1, 0, Target.FOE,
             List.of(new MoveEffect.Recoil(0.25)));
 
@@ -64,12 +64,12 @@ public class BattleEngine {
         final PlayerSlot foeSlot;
         final BattlePokemon user;
         final BattlePokemon foe;
-        final MovementData move;
+        final Move move;
         final boolean struggle;
         final Set<PlayerSlot> acted;
         int damageDealt = 0;
 
-        MoveContext(BattleSession session, PlayerSlot userSlot, MovementData move, boolean struggle, Set<PlayerSlot> acted) {
+        MoveContext(BattleSession session, PlayerSlot userSlot, Move move, boolean struggle, Set<PlayerSlot> acted) {
             this.session = session;
             this.userSlot = userSlot;
             this.foeSlot = userSlot.opposite();
@@ -290,7 +290,7 @@ public class BattleEngine {
 
         // 2. Qué movimiento se usa realmente
         PokemonMovement pm = user.getMoves().get(moveIdx);
-        MovementData md;
+        Move md;
         boolean struggle = false;
         if (continuingCharge) {
             md = pm.getMovementData();
@@ -329,7 +329,7 @@ public class BattleEngine {
     // Devuelve true si el movimiento "conectó" (para daño: hizo contacto con efecto; para estado: algo se aplicó)
     private boolean performMove(MoveContext c) {
         BattleSession s = c.session;
-        MovementData md = c.move;
+        Move md = c.move;
         boolean targetsFoe = md.getTarget() == Target.FOE;
 
         // Precisión (null = no falla nunca). Los movimientos sobre uno mismo o el campo no fallan.
@@ -355,7 +355,7 @@ public class BattleEngine {
 
     private boolean performDamagingMove(MoveContext c) {
         BattleSession s = c.session;
-        MovementData md = c.move;
+        Move md = c.move;
         BattleSide foeSide = s.side(c.foeSlot);
 
         MoveEffect.Ohko ohko = findEffect(md, MoveEffect.Ohko.class);
@@ -659,7 +659,7 @@ public class BattleEngine {
     // =====================================================================
 
     // Daño de un golpe (fórmula de la última generación, truncando en cada paso como el juego)
-    private static int calculateDamage(Random rng, BattlePokemon user, BattlePokemon foe, MovementData md,
+    private static int calculateDamage(Random rng, BattlePokemon user, BattlePokemon foe, Move md,
                                        boolean struggle, double effectiveness, boolean crit,
                                        BattleSide foeSide, int power) {
         boolean physical = md.getCategory() == MoveClass.PHYSICAL;
@@ -762,7 +762,7 @@ public class BattleEngine {
         return false;
     }
 
-    private static <T extends MoveEffect> @Nullable T findEffect(MovementData md, Class<T> type) {
+    private static <T extends MoveEffect> @Nullable T findEffect(Move md, Class<T> type) {
         for (MoveEffect e : md.getEffects()) {
             if (type.isInstance(e)) return type.cast(e);
         }

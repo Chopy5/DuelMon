@@ -10,8 +10,8 @@ import gal.usc.etse.es.servicios.model.battle.BattleSession;
 import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
 import gal.usc.etse.es.servicios.model.battle.TypeChart;
 import gal.usc.etse.es.servicios.model.entity.MoveEffect;
-import gal.usc.etse.es.servicios.model.entity.MovementData;
-import gal.usc.etse.es.servicios.model.entity.PokemonData;
+import gal.usc.etse.es.servicios.model.entity.Move;
+import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.entity.PokemonInTeam;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.entity.PokemonStats;
@@ -42,8 +42,8 @@ class BattleEngineTest {
 
     @Test
     void sameSeedAndActionsProduceIdenticalBattleLog() {
-        MovementData tackle = physicalMove("tackle", PokemonType.NORMAL, 50, 100, 35, 0, List.of());
-        MovementData quick = physicalMove("quick-attack", PokemonType.NORMAL, 40, 100, 30, 1, List.of());
+        Move tackle = physicalMove("tackle", PokemonType.NORMAL, 50, 100, 35, 0, List.of());
+        Move quick = physicalMove("quick-attack", PokemonType.NORMAL, 40, 100, 30, 1, List.of());
         UUID p1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
         UUID p2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
@@ -73,8 +73,8 @@ class BattleEngineTest {
 
     @Test
     void turnOrderRespectsSwitchPrioritySpeedAndParalysis() {
-        MovementData slowMove = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 35, 0, List.of());
-        MovementData priorityMove = physicalMove("quick-attack", PokemonType.NORMAL, 40, 100, 30, 1, List.of());
+        Move slowMove = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 35, 0, List.of());
+        Move priorityMove = physicalMove("quick-attack", PokemonType.NORMAL, 40, 100, 30, 1, List.of());
 
         PokemonInTeam p1Lead = mon("fast", 1, PokemonType.NORMAL, null, stats(100, 80, 80, 80, 80, 120), slowMove);
         PokemonInTeam p1Bench = mon("bench", 2, PokemonType.NORMAL, null, stats(100, 80, 80, 80, 80, 50), slowMove);
@@ -134,9 +134,9 @@ class BattleEngineTest {
         assertThat(TypeChart.effectiveness(PokemonType.ELECTRIC, List.of(PokemonType.GROUND))).isEqualTo(0.0);
         assertThat(TypeChart.effectiveness(PokemonType.FIGHTING, List.of(PokemonType.GHOST))).isEqualTo(0.0);
 
-        MovementData thunderWave = statusMove("thunder-wave", PokemonType.ELECTRIC, Target.FOE,
+        Move thunderWave = statusMove("thunder-wave", PokemonType.ELECTRIC, Target.FOE,
                 List.of(new MoveEffect.PrimaryStatus(PrimaryStatusType.PARALYSIS, 100, List.of())));
-        MovementData growl = statusMove("growl", PokemonType.NORMAL, Target.FOE,
+        Move growl = statusMove("growl", PokemonType.NORMAL, Target.FOE,
                 List.of(new MoveEffect.StatChange(StatType.ATK, -1, 100, Target.FOE)));
 
         BattleSession session = createSession(10L,
@@ -154,8 +154,8 @@ class BattleEngineTest {
 
     @Test
     void struggleTriggersWhenAllMovesHaveZeroPpAndDealsQuarterMaxHpRecoil() {
-        MovementData tackle = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 1, 0, List.of());
-        MovementData splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
+        Move tackle = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 1, 0, List.of());
+        Move splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
 
         PokemonInTeam p1 = mon("p1", 1, PokemonType.NORMAL, null, stats(100, 80, 80, 80, 80, 100), tackle);
         PokemonInTeam p2 = mon("p2", 2, PokemonType.GHOST, null, stats(100, 80, 80, 80, 80, 50), splash);
@@ -186,11 +186,11 @@ class BattleEngineTest {
 
     @Test
     void rechargeAndChargeMovesLockNextTurnAndResolve() {
-        MovementData hyperBeam = specialMove("hyper-beam", PokemonType.NORMAL, 150, 100, 5, 0,
+        Move hyperBeam = specialMove("hyper-beam", PokemonType.NORMAL, 150, 100, 5, 0,
                 List.of(new MoveEffect.Recharge()));
-        MovementData solarBeam = specialMove("solar-beam", PokemonType.GRASS, 120, 100, 10, 0,
+        Move solarBeam = specialMove("solar-beam", PokemonType.GRASS, 120, 100, 10, 0,
                 List.of(new MoveEffect.Charge()));
-        MovementData splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
+        Move splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
 
         // 1) Hyper Beam obliga a recargar en el turno siguiente (sin pedir acción al jugador)
         BattleSession rechargeSession = createSession(7L,
@@ -240,11 +240,11 @@ class BattleEngineTest {
 
     @Test
     void forcedSwitchAndToxicResetAndTieHandling() {
-        MovementData fireBlast = specialMove("fire-blast", PokemonType.FIRE, 120, 100, 5, 0, List.of());
-        MovementData toxic = statusMove("toxic", PokemonType.POISON, Target.FOE,
+        Move fireBlast = specialMove("fire-blast", PokemonType.FIRE, 120, 100, 5, 0, List.of());
+        Move toxic = statusMove("toxic", PokemonType.POISON, Target.FOE,
                 List.of(new MoveEffect.PrimaryStatus(PrimaryStatusType.TOXIC, 100, List.of())));
-        MovementData splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
-        MovementData explosion = physicalMove("explosion", PokemonType.NORMAL, 250, 100, 5, 0,
+        Move splash = statusMove("splash", PokemonType.NORMAL, Target.SELF, List.of());
+        Move explosion = physicalMove("explosion", PokemonType.NORMAL, 250, 100, 5, 0,
                 List.of(new MoveEffect.SelfFaint()));
 
         // 1) Cambio forzoso tras K.O. con banquillo vivo
@@ -307,15 +307,15 @@ class BattleEngineTest {
 
     @Test
     void sideConditionsFixedOhkoAndLeechSeedWork() {
-        MovementData reflect = statusMove("reflect", PokemonType.PSYCHIC, Target.ALLY_SIDE,
+        Move reflect = statusMove("reflect", PokemonType.PSYCHIC, Target.ALLY_SIDE,
                 List.of(new MoveEffect.SideCondition(SideConditionType.REFLECT, 2)));
-        MovementData leechSeed = statusMove("leech-seed", PokemonType.GRASS, Target.FOE,
+        Move leechSeed = statusMove("leech-seed", PokemonType.GRASS, Target.FOE,
                 List.of(new MoveEffect.VolatileStatus(VolatileStatusType.LEECH_SEED, 100, List.of())));
-        MovementData seismicToss = physicalMove("seismic-toss", PokemonType.FIGHTING, 1, 100, 20, 0,
+        Move seismicToss = physicalMove("seismic-toss", PokemonType.FIGHTING, 1, 100, 20, 0,
                 List.of(new MoveEffect.FixedDamage("level", List.of(PokemonType.GHOST))));
-        MovementData fissure = physicalMove("fissure", PokemonType.GROUND, 1, 100, 5, 0,
+        Move fissure = physicalMove("fissure", PokemonType.GROUND, 1, 100, 5, 0,
                 List.of(new MoveEffect.Ohko(List.of(PokemonType.FLYING))));
-        MovementData tackle = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 35, 0, List.of());
+        Move tackle = physicalMove("tackle", PokemonType.NORMAL, 40, 100, 35, 0, List.of());
 
         BattleSession session = createSession(15L,
                 team(mon("bulba", 1, PokemonType.GRASS, null, stats(100, 80, 80, 80, 80, 100),
@@ -372,24 +372,24 @@ class BattleEngineTest {
         return new PokemonStats(hp, atk, def, spa, spd, spe);
     }
 
-    private static MovementData physicalMove(String id, PokemonType type, int power, Integer acc,
+    private static Move physicalMove(String id, PokemonType type, int power, Integer acc,
                                              int pp, int priority, List<MoveEffect> effects) {
-        return new MovementData(id, id, type, MoveClass.PHYSICAL, power, acc, pp, priority, Target.FOE, effects);
+        return new Move(id, id, type, MoveClass.PHYSICAL, power, acc, pp, priority, Target.FOE, effects);
     }
 
-    private static MovementData specialMove(String id, PokemonType type, int power, Integer acc,
+    private static Move specialMove(String id, PokemonType type, int power, Integer acc,
                                             int pp, int priority, List<MoveEffect> effects) {
-        return new MovementData(id, id, type, MoveClass.SPECIAL, power, acc, pp, priority, Target.FOE, effects);
+        return new Move(id, id, type, MoveClass.SPECIAL, power, acc, pp, priority, Target.FOE, effects);
     }
 
-    private static MovementData statusMove(String id, PokemonType type, Target target, List<MoveEffect> effects) {
-        return new MovementData(id, id, type, MoveClass.STATUS, null, 100, 20, 0, target, effects);
+    private static Move statusMove(String id, PokemonType type, Target target, List<MoveEffect> effects) {
+        return new Move(id, id, type, MoveClass.STATUS, null, 100, 20, 0, target, effects);
     }
 
     private static PokemonInTeam mon(String id, int number, PokemonType primary, @Nullable PokemonType secondary,
-                                     PokemonStats stats, MovementData... moves) {
-        Set<MovementData> learnset = new LinkedHashSet<>(List.of(moves));
-        PokemonData data = new PokemonData(id, number, id, primary, secondary, stats, learnset);
+                                     PokemonStats stats, Move... moves) {
+        Set<Move> learnset = new LinkedHashSet<>(List.of(moves));
+        Species data = new Species(id, number, id, primary, secondary, stats, learnset);
         List<PokemonMovement> moveList = List.of(moves).stream().map(PokemonMovement::new).toList();
         return new PokemonInTeam(data, moveList);
     }

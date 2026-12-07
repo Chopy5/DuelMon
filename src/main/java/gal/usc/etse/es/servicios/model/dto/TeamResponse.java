@@ -1,7 +1,7 @@
 package gal.usc.etse.es.servicios.model.dto;
 
-import gal.usc.etse.es.servicios.model.entity.MovementData;
-import gal.usc.etse.es.servicios.model.entity.PokemonData;
+import gal.usc.etse.es.servicios.model.entity.Move;
+import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.entity.PokemonInTeam;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.entity.PokemonStats;
@@ -35,7 +35,7 @@ public record TeamResponse(
             List<TeamMoveResponse> moves
     ) {
         public static TeamPokemonResponse from(PokemonInTeam member, String baseSpriteUrl, String baseCryUrl) {
-            PokemonData species = member.getPokemonData();
+            Species species = member.getPokemonData();
             List<TeamMoveResponse> moves = member.getPokemonMovements().stream()
                     .map(TeamMoveResponse::from)
                     .toList();
@@ -66,7 +66,7 @@ public record TeamResponse(
             int priority
     ) {
         public static TeamMoveResponse from(PokemonMovement movement) {
-            MovementData data = movement.getMovementData();
+            Move data = movement.getMovementData();
             return new TeamMoveResponse(
                     data.getId(),
                     data.getName(),

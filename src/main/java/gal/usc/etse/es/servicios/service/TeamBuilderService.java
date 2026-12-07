@@ -6,13 +6,13 @@ import gal.usc.etse.es.servicios.exceptions.PokemonNotFoundException;
 import gal.usc.etse.es.servicios.exceptions.TeamNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.TeamRequest;
 import gal.usc.etse.es.servicios.model.dto.TeamResponse;
-import gal.usc.etse.es.servicios.model.entity.MovementData;
-import gal.usc.etse.es.servicios.model.entity.PokemonData;
+import gal.usc.etse.es.servicios.model.entity.Move;
+import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.entity.PokemonInTeam;
 import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
-import gal.usc.etse.es.servicios.repository.MovementDataRepository;
-import gal.usc.etse.es.servicios.repository.PokemonDataRepository;
+import gal.usc.etse.es.servicios.repository.MoveRepository;
+import gal.usc.etse.es.servicios.repository.SpeciesRepository;
 import gal.usc.etse.es.servicios.repository.PokemonTeamRepository;
 import gal.usc.etse.es.servicios.utils.FormatUtils;
 import org.hibernate.Hibernate;
@@ -31,15 +31,15 @@ public class TeamBuilderService {
     private static final Pattern DIGITS = Pattern.compile("[0-9]+");
 
     private final PokemonTeamRepository teamRepository;
-    private final PokemonDataRepository pokemonRepository;
-    private final MovementDataRepository moveRepository;
+    private final SpeciesRepository pokemonRepository;
+    private final MoveRepository moveRepository;
     private final String baseSpriteUrl;
     private final String baseCryUrl;
 
     public TeamBuilderService(
             PokemonTeamRepository teamRepository,
-            PokemonDataRepository pokemonRepository,
-            MovementDataRepository moveRepository,
+            SpeciesRepository pokemonRepository,
+            MoveRepository moveRepository,
             @Value("${duelmon.app.base-url}") String baseUrl,
             @Value("${duelmon.sprites.base-url}") String spriteUrl,
             @Value("${duelmon.cries.base-url}") String cryUrl) {
@@ -103,12 +103,12 @@ public class TeamBuilderService {
 
         List<PokemonInTeam> detachedMembers = new ArrayList<>();
         for (PokemonInTeam member : stored.getPokemonList()) {
-            PokemonData species = (PokemonData) Hibernate.unproxy(member.getPokemonData());
+            Species species = (Species) Hibernate.unproxy(member.getPokemonData());
             Hibernate.initialize(species.getLearnset());
 
             List<PokemonMovement> detachedMoves = new ArrayList<>();
             for (PokemonMovement pm : member.getPokemonMovements()) {
-                MovementData move = (MovementData) Hibernate.unproxy(pm.getMovementData());
+                Move move = (Move) Hibernate.unproxy(pm.getMovementData());
                 detachedMoves.add(new PokemonMovement(move));
             }
             detachedMembers.add(new PokemonInTeam(species, detachedMoves));
@@ -122,7 +122,7 @@ public class TeamBuilderService {
     private List<PokemonInTeam> buildMembers(List<TeamRequest.TeamPokemonRequest> requests) {
         List<PokemonInTeam> members = new ArrayList<>();
         for (TeamRequest.TeamPokemonRequest req : requests) {
-            PokemonData species = resolvePokemon(req.speciesId());
+            Species species = resolvePokemon(req.speciesId());
             List<PokemonMovement> moves = new ArrayList<>();
             for (String moveId : req.moves()) {
                 moves.add(new PokemonMovement(resolveMove(moveId)));
@@ -132,7 +132,7 @@ public class TeamBuilderService {
         return members;
     }
 
-    private PokemonData resolvePokemon(String pokemonIdentifier) {
+    private Species resolvePokemon(String pokemonIdentifier) {
         if (pokemonIdentifier == null || pokemonIdentifier.isBlank()) {
             throw new InvalidInputException("La entrada del Pokémon no puede estar vacía");
         }
@@ -157,7 +157,7 @@ public class TeamBuilderService {
                 .orElseThrow(() -> new PokemonNotFoundException("Pokémon no encontrado con ID: " + id));
     }
 
-    private MovementData resolveMove(String moveId) {
+    private Move resolveMove(String moveId) {
         String id = FormatUtils.toSlug(moveId);
         if (id.isEmpty()) {
             throw new InvalidInputException("El ID del movimiento no puede estar vacío o no es válido");

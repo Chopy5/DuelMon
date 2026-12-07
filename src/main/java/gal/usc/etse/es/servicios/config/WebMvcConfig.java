@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.convert.converter.ConverterFactory;
 import org.springframework.format.FormatterRegistry;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.HandlerTypePredicate;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /*
@@ -18,40 +21,30 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
+    public static final String V1 = "/api/v1"; // Path para v1
+
+    // Le ponemos type = v1
+    @Override
+    public void configurePathMatch(PathMatchConfigurer configurer) {
+        configurer.addPathPrefix(V1, HandlerTypePredicate.forBasePackage("gal.usc.etse.es.servicios.controller"));
+    }
+
     // Metodo que llama Spring para registrar los conversores
     @Override
     public void addFormatters(FormatterRegistry registry) {
-        registry.addConverterFactory(new StringToEnumConverterFactory());
-    }
-
-    // Fabrica de conversores para convertir Strings a Enums
-    private static class StringToEnumConverterFactory implements ConverterFactory<String, Enum> {
-
-        // Metodo que devuelve el conversor
-        @Override
-        public <T extends Enum> Converter<String, T> getConverter(Class<T> targetType) {
-            return new StringToEnumConverter<>(targetType);
-        }
-
-        // Clase conversor concreto
-        private static class StringToEnumConverter<T extends Enum<T>> implements Converter<String, T> {
-
-            private final Class<T> enumType;
-
-            public StringToEnumConverter(Class<T> enumType) {
-                this.enumType = enumType;
-            }
-
-            // Convierte un String el enum del tipo
+        registry.addConverterFactory(new ConverterFactory<String, Enum>() {
             @Override
-            public T convert(String source) {
-                // Si el parámetro viene vacío lo tratamos como nulo
-                if (source == null || source.isBlank()) {
-                    return null;
-                }
+            public <T extends Enum> Converter<String, T> getConverter(Class<T> targetType) {
+                return source -> {
+                    // Si el parámetro viene vacío lo tratamos como nulo (no se filtra por ese campo)
+                    if (source == null || source.isBlank()) {
+                        return null;
+                    }
 
-                return FormatUtils.toEnum(enumType, source);
+
+                    return (T) FormatUtils.toEnum(targetType, source);
+                };
             }
-        }
+        });
     }
 }

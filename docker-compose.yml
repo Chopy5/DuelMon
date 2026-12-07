@@ -3,13 +3,18 @@ services:
     image: postgres:16-alpine
     container_name: duelmon-db
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      # Ponemos valores por defecto si no están las variables en el .env
+      POSTGRES_DB: ${DB_NAME:-duelmon_db}
+      POSTGRES_USER: ${DB_USER:-duelmon}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-duelmon_dev}
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 volumes:
   pgdata:

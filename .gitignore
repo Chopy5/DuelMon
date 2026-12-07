@@ -38,3 +38,6 @@ out/
 
 ### AI Agent Skills ###
 skills/
+.env
+.env.*
+!.env.example

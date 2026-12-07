@@ -22,7 +22,7 @@ public class PokemonInTeam {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "species_id", nullable = false)
-    private PokemonData pokemonData;
+    private Species pokemonData;
 
     @Embedded
     private PokemonStats finalStats;
@@ -36,10 +36,10 @@ public class PokemonInTeam {
 
     // ou múltiples variables "efecto_primario", "efectos_secundarios", "cambios_estado"...?
 
-    public PokemonInTeam(PokemonData pokemonData, List<PokemonMovement> pokemonMovements) {
+    public PokemonInTeam(Species pokemonData, List<PokemonMovement> pokemonMovements) {
         // Invariante técnica: fallo de programación si es null
         if (pokemonData == null) {
-            throw new IllegalArgumentException("PokemonData cannot be null");
+            throw new IllegalArgumentException("Species cannot be null");
         }
         this.pokemonData = pokemonData;
         this.pokemonMovements = (pokemonMovements != null) ? new ArrayList<>(pokemonMovements) : new ArrayList<>();
@@ -53,8 +53,8 @@ public class PokemonInTeam {
             errors.add(name + " doesn't have four moves. (Every Pokémon must have four moves.)");
         }
 
-        Set<MovementData> uniqueMoves = new HashSet<>();
-        Set<MovementData> learnset = pokemonData.getLearnset();
+        Set<Move> uniqueMoves = new HashSet<>();
+        Set<Move> learnset = pokemonData.getLearnset();
 
         for (PokemonMovement movement : pokemonMovements) {
             if (movement == null) {
@@ -65,7 +65,7 @@ public class PokemonInTeam {
             // Delega al nivel hoja
             movement.validate(errors, name);
 
-            MovementData moveData = movement.getMovementData();
+            Move moveData = movement.getMovementData();
             if (!uniqueMoves.add(moveData)) {
                 errors.add(name + " has duplicate move: " + moveData.getName() + ".");
             }
