@@ -11,22 +11,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface TrainerRepository extends JpaRepository<Trainer, UUID>{
+public interface TrainerRepository extends JpaRepository<Trainer, UUID> {
 
-    // findById y findAll vienen ya por defecto
-
-    // Para busquedas internas de la API
     @EntityGraph(attributePaths = "stats")
     Optional<Trainer> findWithStatsByIdAndDeletedAtIsNull(UUID id);
 
+    @EntityGraph(attributePaths = "stats")
+    Optional<Trainer> findWithStatsByMailAndDeletedAtIsNull(String mail);
 
-    // Para ver si hay un usuario con el mismo nombre
+    @EntityGraph(attributePaths = "stats")
+    Optional<Trainer> findWithStatsByUsernameLowerAndDeletedAtIsNull(String usernameLower);
+
     boolean existsByUsernameLower(String usernameLower);
 
-    // Buscar por prefijo de nombre
-    Page<Trainer> findByUsernameLowerStartingWithAndDeletedAtIsNull(String prefix, Pageable pageable);
-
-    // Para ver si hay un usuario con el mismo email
     boolean existsByMail(String mail);
 
+    Page<Trainer> findByUsernameLowerStartingWithAndDeletedAtIsNull(String prefix, Pageable pageable);
 }

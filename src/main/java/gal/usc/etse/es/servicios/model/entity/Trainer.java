@@ -80,4 +80,31 @@ public class Trainer {
     // Función para ver si un usuario ha sido borrado
     public boolean isDeleted() { return deletedAt != null; }
 
+    public void setUsername(String username) {
+        this.username = username;
+        this.usernameLower = username.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    // Dentro de Trainer.java
+    public void changeUsername(String newUsername) {
+        this.username = newUsername;
+        this.usernameLower = newUsername.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public void changeMail(String newMail) {
+        this.mail = newMail;
+    }
+
+    public void changePasswordHash(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+    }
+
+    public void setMail(String mail) {
+        this.mail = mail;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
 }
