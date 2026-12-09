@@ -1,47 +1,52 @@
 package gal.usc.etse.es.servicios.security;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
-import java.util.Date;
-import java.util.UUID;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 
+// Servicio que genera los access tokens
 @Service
 public class JwtService {
 
-    // Clave mínima de 32 caracteres (256 bits) requerida por el algoritmo HS256
-    @Value("${jwt.secret:DuelMonSuperSecretKeyParaDesarrollo2026!}")
-    private String secret;
+    private final JwtEncoder jwtEncoder;
+    private final Duration expiration;
 
-    @Value("${jwt.expiration-ms:86400000}") // 24 horas en milisegundos
-    private long expirationMs;
-
-    private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    public JwtService(JwtEncoder jwtEncoder,
+                      @Value("${duelmon.auth.access-ttl}") Duration expiration) {
+        this.jwtEncoder = jwtEncoder;
+        this.expiration = expiration;
     }
 
-    public String generateToken(UUID trainerId, String username) {
-        Date now = new Date();
-        return Jwts.builder()
-                .subject(trainerId.toString())
-                .claim("username", username)
+    // Metodo para generar un access token
+    public String generateToken(String trainerId, List<String> roles) {
+        Instant now = Instant.now();
+
+        // Crea los claims del token
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("duelmon-api")
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + expirationMs))
-                .signWith(getSigningKey())
-                .compact();
+                .expiresAt(now.plus(expiration))
+                .subject(trainerId)
+                .claim("roles", roles)
+                .build();
+
+
+        // La cabecera del token indica el algoritmo con el que se firma -> debe ser el mismo que el del decoder
+        var header = JwsHeader.with(MacAlgorithm.HS256).build();
+
+        // Codifica el token con cabecera y claims juntos -> saca el texto final
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
-    public UUID extractTrainerId(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-        return UUID.fromString(claims.getSubject());
-    }
+
+
 }
+

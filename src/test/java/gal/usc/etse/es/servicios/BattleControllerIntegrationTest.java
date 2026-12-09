@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -26,6 +27,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -33,8 +36,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 class BattleControllerIntegrationTest {
-
-    private static final String PLAYER_HEADER = "X-Player-Id";
 
     @Autowired
     private WebApplicationContext context;
@@ -57,7 +58,7 @@ class BattleControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
     @AfterEach
@@ -107,11 +108,11 @@ class BattleControllerIntegrationTest {
         createdBattleIds.add(battleId);
 
         // Intruso recibe 404 (no revelamos existencia del combate)
-        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, intruder.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).with(player(intruder)))
                 .andExpect(status().isNotFound());
 
         // Vista inicial desde P1 (los enums se serializan como slug en minúsculas)
-        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, p1.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).with(player(p1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("waiting-actions"))
                 .andExpect(jsonPath("$.turn").value(1))
@@ -123,7 +124,7 @@ class BattleControllerIntegrationTest {
 
         // Polling inicial (after=0) devuelve BattleStarted, SwitchedIn x2 y TurnStarted
         MvcResult poll1 = mockMvc.perform(get("/api/v1/battles/{id}/events", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .param("after", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.events.length()").value(4))
@@ -132,62 +133,62 @@ class BattleControllerIntegrationTest {
 
         // Acción ilegal: índice de movimiento inexistente -> 400 Bad Request
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":9,\"turn\":1}"))
                 .andExpect(status().isBadRequest());
 
         // Turno desfasado -> 409 Conflict
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":2}"))
                 .andExpect(status().isConflict());
 
         // P1 envía Flamethrower (slot 0) -> 202 Accepted
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
         // P1 intenta enviar segunda acción en el mismo turno -> 409 Conflict
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":1,\"turn\":1}"))
                 .andExpect(status().isConflict());
 
         // P2 envía acción -> turno 1 se resuelve, Parasect cae, fase pasa a WAITING_SWITCH
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p2.toString())
+                        .with(player(p2))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
         // P1 no debe actuar en WAITING_SWITCH -> 409 Conflict
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isConflict());
 
         // P2 intenta cambiar al slot debilitado (0) -> 400 Bad Request
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p2.toString())
+                        .with(player(p2))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"switch\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isBadRequest());
 
         // P2 cambia a Blastoise (slot 1) -> avanza a turno 2
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p2.toString())
+                        .with(player(p2))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"switch\",\"index\":1,\"turn\":1}"))
                 .andExpect(status().isAccepted());
 
         MvcResult viewAfterSwitch = mockMvc.perform(get("/api/v1/battles/{id}", battleId)
-                        .header(PLAYER_HEADER, p1.toString()))
+                        .with(player(p1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("waiting-actions"))
                 .andExpect(jsonPath("$.turn").value(2))
@@ -200,7 +201,7 @@ class BattleControllerIntegrationTest {
 
         // Polling incremental desde seqAfterStart solo trae los eventos nuevos
         mockMvc.perform(get("/api/v1/battles/{id}/events", battleId)
-                        .header(PLAYER_HEADER, p1.toString())
+                        .with(player(p1))
                         .param("after", String.valueOf(seqAfterStart)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.turn").value(2))
@@ -231,20 +232,20 @@ class BattleControllerIntegrationTest {
         createdBattleIds.add(battleId);
 
         // P1 se rinde -> 204 No Content, gana P2
-        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p1.toString()))
+        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).with(player(p1)))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/battles/{id}", battleId).header(PLAYER_HEADER, p2.toString()))
+        mockMvc.perform(get("/api/v1/battles/{id}", battleId).with(player(p2)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("finished"))
                 .andExpect(jsonPath("$.winner").value("p2"));
 
         // Rendirse de nuevo o enviar acción tras terminar -> 409 Conflict
-        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).header(PLAYER_HEADER, p2.toString()))
+        mockMvc.perform(post("/api/v1/battles/{id}/forfeit", battleId).with(player(p2)))
                 .andExpect(status().isConflict());
 
         mockMvc.perform(post("/api/v1/battles/{id}/actions", battleId)
-                        .header(PLAYER_HEADER, p2.toString())
+                        .with(player(p2))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"move\",\"index\":0,\"turn\":1}"))
                 .andExpect(status().isConflict());
@@ -255,7 +256,7 @@ class BattleControllerIntegrationTest {
 
     private UUID createTeam(UUID ownerId, TeamRequest request) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/teams")
-                        .header(PLAYER_HEADER, ownerId.toString())
+                        .with(player(ownerId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -263,5 +264,10 @@ class BattleControllerIntegrationTest {
         TeamResponse response = objectMapper.readValue(result.getResponse().getContentAsString(), TeamResponse.class);
         createdTeamIds.add(response.id());
         return response.id();
+    }
+
+    // Simula una petición autenticada con un JWT cuyo sub (authentication.getName()) es el id del jugador
+    private static RequestPostProcessor player(UUID id) {
+        return jwt().jwt(j -> j.subject(id.toString()));
     }
 }

@@ -13,14 +13,18 @@ public record TeamRequest(
         String name,
 
         @NotNull(message = "La lista de Pokémon no puede ser nula")
+        @Size(max = 6, message = "Un equipo no puede tener más de 6 Pokémon")
         @Valid
         List<TeamPokemonRequest> pokemon
 ) {
     public record TeamPokemonRequest(
             @NotBlank(message = "El identificador del Pokémon no puede estar vacío")
+            @Size(max = 50, message = "El identificador del Pokémon no puede superar los 50 caracteres")
             String speciesId,
 
             @NotNull(message = "La lista de movimientos no puede ser nula")
-            List<@NotBlank(message = "El identificador del movimiento no puede estar vacío") String> moves
+            @Size(max = 4, message = "Un Pokémon no puede tener más de 4 movimientos")
+            List<@NotBlank(message = "El identificador del movimiento no puede estar vacío")
+            @Size(max = 50, message = "El identificador del movimiento no puede superar los 50 caracteres") String> moves
     ) {}
 }

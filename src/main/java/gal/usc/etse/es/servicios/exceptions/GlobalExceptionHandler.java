@@ -6,6 +6,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -238,10 +239,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return createProblem(HttpStatus.CONFLICT, "Conflicto", "duplicate-resource", detail);
     }
 
-    // Contraseña incorrecta. 403 por ahora; cuando haya login será 401
+    // Credenciales inválidas: 401
     @ExceptionHandler(InvalidCredentialsException.class)
     public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
-        return createProblem(HttpStatus.FORBIDDEN, "Credenciales no válidas", "invalid-credentials", ex.getMessage());
+        return createProblem(HttpStatus.UNAUTHORIZED, "Credenciales no válidas", "invalid-credentials", ex.getMessage());
     }
+
+    // Contraseña incorrecta
+    @ExceptionHandler(WrongPasswordException.class)
+    public ProblemDetail handleWrongPassword(WrongPasswordException ex) {
+        return createProblem(HttpStatus.BAD_REQUEST, "Contraseña incorrecta", "wrong-password", ex.getMessage());
+    }
+
+    // Cogemos el 401 de spring y lo devolvemos con un problem detail
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(AuthenticationException ex) {
+        return createProblem(HttpStatus.UNAUTHORIZED, "No autenticado", "unauthenticated",
+                "Falta el token de acceso, no es válido o ha caducado");
+    }
+
+    // NO TENEMOS FORBIDDEN (403) -> no hay roles, solo usuarios normales, al menos por ahora
 
 }

@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
+
 @RestController
-@RequestMapping("/api/v1/dex") //RequestMapping define la ruta base para toda la clase
+@RequestMapping(V1 + "/dex") //RequestMapping define la ruta base para toda la clase
 public class DexController {
 
     // Longitud máxima de un identificador

@@ -1,15 +1,26 @@
 package gal.usc.etse.es.servicios.security;
 
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 
 import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 
@@ -17,27 +28,91 @@ import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtFilter;
+    // Secret del servidor
+    @Value("${duelmon.jwt.secret}")
+    private String jwtSecret;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
-        this.jwtFilter = jwtFilter;
+    private final RestAuthenticationEntryPoint authenticationEntryPoint;
+
+    public SecurityConfig(RestAuthenticationEntryPoint authenticationEntryPoint) {
+        this.authenticationEntryPoint = authenticationEntryPoint;
     }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(V1 + "/auth/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
-    }
-
+    // Hash BCrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    // AuthenthicationManager del propio Spring
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        // Spring lo configura solo, enlazando TrainerUserDetailsService y el PasswordEncoder
+        return config.getAuthenticationManager();
+    }
+
+    // Cadena de filtros de seguridad por la que pasa cada petición HTTP
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .csrf(csrf -> csrf.disable())   // Desactiva CSRF -> no nos afecta, no hay cookies de sesión
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Política stateless
+
+                // Permitimos peticiones a /auth, lo demás requiere estar autenticado
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(V1 + "/auth/**").permitAll()                  // cosas de autenticación
+                        .requestMatchers(HttpMethod.GET, V1 + "/dex/**").permitAll()   // pokedex
+                        .requestMatchers("/sprites/**", "/cries/**").permitAll()       // los sprites y sonidos
+                        .anyRequest().authenticated())
+
+                // Petición sin token va aquí
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
+
+                // Activa o filtro nativo de Spring para validar Bearer Tokens
+                // Indicamos que son JWT (usa nuestros decoder y encoder)
+                // Le indicamos el converter para obtener la autenticación a partir del token
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        // Token presente pero inválido o caducado
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .build();
+    }
+
+    // Decodificador de JWT -> verificar tokens
+    @Bean
+    public JwtDecoder jwtDecoder() {
+
+        // Usa la clave secreta para verificar
+        SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    // Codificador de JWT -> firmar tokens
+    @Bean
+    public JwtEncoder jwtEncoder() {
+
+        // Usa la clave secreta pero para firmar
+        SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
+    }
+
+    // Obtiene la autenticación de una petición, a partir del JWT ya validado -> Spring lo llama después de comprobar la firma y caducidad
+    private JwtAuthenticationConverter jwtAuthenticationConverter() {
+
+        // Obtiene la lista de autoridades/permisos
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+
+        // Le decimos que lea el claim roles -> es el que ponemos con JwtService al crear el token
+        authorities.setAuthoritiesClaimName("roles");
+        authorities.setAuthorityPrefix("ROLE_");
+
+        // Crea conversor para extraer la autenticacion del token
+        JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
+
+        // le asignamos el conversor de permisos
+        jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
+
+        // Devuelve el conversor
+        return jwtConverter;
     }
 }

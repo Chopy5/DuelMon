@@ -3,8 +3,10 @@ package gal.usc.etse.es.servicios.service;
 import gal.usc.etse.es.servicios.exceptions.DuplicateResourceException;
 import gal.usc.etse.es.servicios.exceptions.InvalidCredentialsException;
 import gal.usc.etse.es.servicios.exceptions.TrainerNotFoundException;
+import gal.usc.etse.es.servicios.exceptions.WrongPasswordException;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.JwtService; // Clase de utilidad JWT (ver nota abajo)
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,61 +27,15 @@ public class TrainerService {
 
     private final TrainerRepository trainerRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
                           PasswordEncoder passwordEncoder,
-                          JwtService jwtService) {
+                          RefreshTokenRepository refreshTokenRepository) {
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-    }
-
-    // Registro (devuelve token directamente para auto-login)
-    public AuthResponse register(RegisterRequest request) {
-        String username = request.username().trim();
-        String mail = request.mail().trim().toLowerCase(Locale.ROOT);
-
-        if (trainerRepository.existsByMail(mail)) {
-            throw new DuplicateResourceException("Ese correo ya está registrado");
-        }
-        if (trainerRepository.existsByUsernameLower(username.toLowerCase(Locale.ROOT))) {
-            throw new DuplicateResourceException("Ese nombre de usuario ya existe");
-        }
-
-        Trainer trainer = new Trainer(username, mail, passwordEncoder.encode(request.password()));
-
-        try {
-            trainerRepository.saveAndFlush(trainer);
-        } catch (DataIntegrityViolationException e) {
-            throw new DuplicateResourceException("El nombre de usuario o el correo ya existen");
-        }
-
-        // TODO: Aquí enlazarás la creación de los Pokémon iniciales del entrenador
-
-        String token = jwtService.generateToken(trainer.getId(), trainer.getUsername());
-        return AuthResponse.of(token, MyTrainerResponse.from(trainer));
-    }
-
-    // Login por email o username
-    @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
-        String cleanId = request.identifier().trim().toLowerCase(Locale.ROOT);
-
-        Optional<Trainer> trainerOpt = cleanId.contains("@")
-                ? trainerRepository.findWithStatsByMailAndDeletedAtIsNull(cleanId)
-                : trainerRepository.findWithStatsByUsernameLowerAndDeletedAtIsNull(cleanId);
-
-        Trainer trainer = trainerOpt
-                .orElseThrow(() -> new InvalidCredentialsException("Credenciales incorrectas"));
-
-        if (!passwordEncoder.matches(request.password(), trainer.getPasswordHash())) {
-            throw new InvalidCredentialsException("Credenciales incorrectas");
-        }
-
-        String token = jwtService.generateToken(trainer.getId(), trainer.getUsername());
-        return AuthResponse.of(token, MyTrainerResponse.from(trainer));
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     // Perfil privado (/me)
@@ -117,6 +73,7 @@ public class TrainerService {
         if (request.newPassword() != null && !request.newPassword().isBlank()) {
             verifyCurrentPassword(request.currentPassword(), trainer);
             trainer.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+            refreshTokenRepository.deleteAllOf(trainerId);  // Reiniciamos tokens tras cambiar contraseña
         }
 
         return MyTrainerResponse.from(trainer);
@@ -145,11 +102,14 @@ public class TrainerService {
 
         verifyCurrentPassword(request.password(), trainer);
         trainer.anonymize();
+        refreshTokenRepository.deleteAllOf(trainerId); // Borrar tokens al borrar la cuenta
     }
 
+    // Para verificar la contraseña si se pide una confirmación de una operación delicada -> WrongPasswordExcepcion
+    // En el login no se usa esta excepcion -> sino exponemos quien tiene cuenta y quien no
     private void verifyCurrentPassword(String rawPassword, Trainer trainer) {
         if (rawPassword == null || !passwordEncoder.matches(rawPassword, trainer.getPasswordHash())) {
-            throw new InvalidCredentialsException("Contraseña actual incorrecta");
+            throw new WrongPasswordException("Contraseña incorrecta introducida");
         }
     }
 }

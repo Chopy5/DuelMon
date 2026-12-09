@@ -21,10 +21,18 @@ public class Trainer {
     public static final int USERNAME_MAX = 50;
     public static final int EMAIL_MAX = 150;
 
+    // Rol fijo usuario para todos
+    public static final String ROLE_USER = "USER";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(nullable = false, updatable = false)
     private UUID id;
+
+    @Column(nullable = false)
+    private String role = ROLE_USER;
+
+    public String getRole() { return role; }
 
     @Column(nullable = false, length = USERNAME_MAX)
     private String username;
