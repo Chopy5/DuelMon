@@ -22,19 +22,17 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
-import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
+import static gal.usc.etse.es.servicios.config.WebMvcConfig.API;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // Secret del servidor
-    @Value("${duelmon.jwt.secret}")
-    private String jwtSecret;
-
+    private final String jwtSecret;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
 
-    public SecurityConfig(RestAuthenticationEntryPoint authenticationEntryPoint) {
+    public SecurityConfig(@Value("${duelmon.jwt.secret}") String jwtSecret, RestAuthenticationEntryPoint authenticationEntryPoint) {
+        this.jwtSecret = jwtSecret;
         this.authenticationEntryPoint = authenticationEntryPoint;
     }
 
@@ -58,11 +56,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())   // Desactiva CSRF -> no nos afecta, no hay cookies de sesión
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Política stateless
 
-                // Permitimos peticiones a /auth, lo demás requiere estar autenticado
+                // Permitimos peticiones a /auth y catálogos, lo demás requiere estar autenticado
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(V1 + "/auth/**").permitAll()                  // cosas de autenticación
-                        .requestMatchers(HttpMethod.GET, V1 + "/dex/**").permitAll()   // pokedex
-                        .requestMatchers("/sprites/**", "/cries/**").permitAll()       // los sprites y sonidos
+                        .requestMatchers(API + "/auth/**").permitAll()                  // cosas de autenticación
+                        .requestMatchers(HttpMethod.GET, API + "/dex/**").permitAll()   // pokedex
+                        .requestMatchers("/sprites/**", "/cries/**", "/avatars/**").permitAll()       // los sprites, sonidos y avatares
                         .anyRequest().authenticated())
 
                 // Petición sin token va aquí

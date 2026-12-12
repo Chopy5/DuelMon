@@ -5,8 +5,6 @@ import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.UUID;
-
 @Embeddable
 @Getter
 @Setter
@@ -23,4 +21,3 @@ public class HeadToHead {
         if (trainer1Won) trainer1Wins++; else trainer2Wins++;
     }
 }
-

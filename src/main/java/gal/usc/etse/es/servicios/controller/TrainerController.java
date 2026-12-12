@@ -7,18 +7,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
-
 @RestController
-@RequestMapping(V1 + "/trainers")
+@RequestMapping("/trainers")
 public class TrainerController {
 
     private final TrainerService trainerService;
@@ -28,43 +24,56 @@ public class TrainerController {
         this.trainerService = trainerService;
     }
 
-    // Ver datos propios
-    @GetMapping("/me")
+    // Ver datos propios completos
+    @GetMapping(path = "/me", version = "1.0+")
     public ResponseEntity<MyTrainerResponse> getMyProfile(Authentication authentication) {
+
+        // Coge el UUID de los datos de autenticación
         UUID currentId = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(trainerService.getMyProfile(currentId));
     }
 
     // Modificar datos propios (PATCH)
-    @PatchMapping("/me")
+    // No usamos json-patch, porque para cambiar email o contraseña hay que comprobar la contraseña antes
+    // Además al cambiar cobtraseña hay que borrar los tokens, complicado si usamos json patch
+    @PatchMapping(path = "/me", version = "1.0+")
     public ResponseEntity<MyTrainerResponse> updateMyProfile(
             Authentication authentication,
             @RequestBody @Valid UpdateTrainerRequest request) {
+
+        // Coge el UUID de los datos de autenticación
         UUID currentId = UUID.fromString(authentication.getName());
+
+        // Actualiza perfil
         return ResponseEntity.ok(trainerService.updateProfile(currentId, request));
     }
 
     // Baja de cuenta propia (anonimiza)
-    @DeleteMapping("/me")
+    @DeleteMapping(path = "/me", version = "1.0+")
     public ResponseEntity<Void> deleteMyAccount(
             Authentication authentication,
             @RequestBody @Valid DeleteAccountRequest request) {
+
+        // Coge el UUID de los datos de autenticación
         UUID currentId = UUID.fromString(authentication.getName());
+
+        // Borra la cuenta y devuelve 204
         trainerService.deleteTrainer(currentId, request);
         return ResponseEntity.noContent().build();
     }
 
-    // Perfil público por UUID
-    @GetMapping("/{id}")
+    // Perfil público por UUID -> solo devuelve datos públicos
+    @GetMapping(path = "/{id}", version = "1.0+")
     public ResponseEntity<PublicTrainerResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(trainerService.getTrainerById(id));
     }
 
-    // Buscar por prefijo de nombre
-    @GetMapping
-    public PageResponse<TrainerSummary> search(
-            @RequestParam @NotBlank @Size(min = 2, max = Trainer.USERNAME_MAX) String name,
-            @PageableDefault(size = 20) Pageable pageable) {
-        return trainerService.searchTrainers(name, pageable);
+    // Buscar por prefijo de nombre -> solo devuelve resumen (summary)
+    // Solo permitimos buscar en 1 página fija, así que solo pedimos el nombre
+    @GetMapping(version = "1.0+")
+    public ResponseEntity<PageResponse<TrainerSummary>> search(
+            @RequestParam @NotBlank @Size(min = 2, max = Trainer.USERNAME_MAX) String name
+    ) {
+        return ResponseEntity.ok(trainerService.searchTrainers(name));
     }
 }

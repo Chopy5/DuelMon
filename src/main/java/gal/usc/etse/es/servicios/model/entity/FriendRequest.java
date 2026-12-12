@@ -6,19 +6,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "friend_requests", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"sender_id", "receiver_id"})
 })
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class FriendRequest {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "sender_id")
@@ -31,9 +32,17 @@ public class FriendRequest {
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
-    public FriendRequest(Trainer sender, Trainer receiver) {
+    @Column(nullable = false, updatable = false)
+    private Instant expiresAt;
+
+    public FriendRequest(Trainer sender, Trainer receiver, Duration ttl) {
         this.sender = sender;
         this.receiver = receiver;
         this.createdAt = Instant.now();
+        this.expiresAt = createdAt.plus(ttl);
+    }
+
+    public boolean isExpired() {
+        return expiresAt.isBefore(Instant.now());
     }
 }

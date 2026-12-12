@@ -10,10 +10,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
+import static gal.usc.etse.es.servicios.config.WebMvcConfig.API;
 import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 
 @RestController
-@RequestMapping(V1 + "/auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -23,30 +24,30 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/register")
+    @PostMapping(path = "/register", version = "1.0+")
     public ResponseEntity<MyTrainerResponse> register(@RequestBody @Valid RegisterRequest request) {
         MyTrainerResponse created = authService.register(request);
 
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path(V1 + "/trainers/{id}")
+                .path(V1 + "/trainers/{id}")    // PERO Y SI LA API PASA A V2 NO PODEMOS MANTENR EL METODO DE v1???
                 .buildAndExpand(created.id())
                 .toUri();
 
         return ResponseEntity.created(location).body(created);  // Devuelve 201 con location del nuevo creado
     }
 
-    @PostMapping("/login")
+    @PostMapping(path = "/login", version = "1.0+")
     public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
-    @PostMapping("/refresh")
+    @PostMapping(path = "/refresh", version = "1.0+")
     public ResponseEntity<TokenResponse> refresh(@RequestBody @Valid RefreshRequest request) {
         return ResponseEntity.ok(authService.refresh(request.refreshToken()));
     }
 
 
-    @PostMapping("/logout")
+    @PostMapping(path = "/logout", version = "1.0+")
     public ResponseEntity<Void> logout(@RequestBody @Valid RefreshRequest request) {
         authService.logout(request.refreshToken());
         return ResponseEntity.noContent().build();

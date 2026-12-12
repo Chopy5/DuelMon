@@ -1,0 +1,48 @@
+package gal.usc.etse.es.servicios.repository;
+
+import gal.usc.etse.es.servicios.model.entity.FriendRequest;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface FriendRequestRepository extends JpaRepository<FriendRequest, UUID> {
+
+    // Buscar todas las recibidas (IN)
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    List<FriendRequest> findByReceiverIdAndExpiresAtAfter(UUID receiverId, Instant now);
+
+    // Buscar todas las enviadas (OUT)
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    List<FriendRequest> findBySenderIdAndExpiresAtAfter(UUID senderId, Instant now);
+
+    // Encontrar por id con datos completos de entrenadores
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    Optional<FriendRequest> findWithTrainersById(UUID id);
+
+    // Comprobar si ya hay una solicitud de a a b
+    boolean existsBySenderIdAndReceiverId(UUID senderId, UUID receiverId);
+
+
+    // Borra todas las solicitudes caducadas entre 2 personas concretas
+    @Modifying
+    @Query("delete from FriendRequest r where r.expiresAt < :now and " +
+            "((r.sender.id = :a and r.receiver.id = :b) or (r.sender.id = :b and r.receiver.id = :a))")
+    void deleteExpiredBetween(@Param("a") UUID a, @Param("b") UUID b, @Param("now") Instant now);
+
+    // Borrar todas las solicitudes de uno -> para cuando borra la cuenta
+    @Modifying
+    @Query("delete from FriendRequest r where r.sender.id = :id or r.receiver.id = :id")
+    void deleteAllOf(@Param("id") UUID id);
+
+    // Borrar todas las solicitudes caducadas
+    @Modifying
+    @Query("delete from FriendRequest r where r.expiresAt < :now")
+    int deleteAllExpired(@Param("now") Instant now);
+}

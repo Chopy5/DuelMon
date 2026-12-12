@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.convert.converter.ConverterFactory;
 import org.springframework.format.FormatterRegistry;
+import org.springframework.web.method.HandlerTypePredicate;
+import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /*
@@ -18,7 +21,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
-    public static final String V1 = "/api/v1"; // Path para v1
+    public static final String API = "/api/v{version}"; // Path para versionado
+
+    public static final String V1 = "/api/v1";
 
     // Metodo que llama Spring para registrar los conversores
     @Override
@@ -37,5 +42,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 };
             }
         });
+    }
+
+
+    // Configuramos prefijo base /api/version para todos los controladores
+    @Override
+    public void configurePathMatch(PathMatchConfigurer configurer) {
+        configurer.addPathPrefix(API, HandlerTypePredicate.forBasePackage("gal.usc.etse.es.servicios.controller"));
+    }
+
+    // Configuramos versionado
+    @Override
+    public void configureApiVersioning(ApiVersionConfigurer configurer) {
+        configurer
+                .usePathSegment(1)
+                .addSupportedVersions("1.0");
+                // .setVersionRequired(false); como version va en la ruta, tiene que venir SI o SI
     }
 }

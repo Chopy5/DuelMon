@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,11 +22,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
-
-
 @RestController
-@RequestMapping(V1 + "/teams")
+@RequestMapping("/teams/me") // ME para que sea solo del usuario
 public class TeamController {
 
 
@@ -37,20 +33,20 @@ public class TeamController {
         this.teamBuilderService = teamBuilderService;
     }
 
-    @GetMapping
+    @GetMapping(version = "1.0+")
     public ResponseEntity<List<TeamResponse>> getTeams(Authentication authentication) {
         UUID playerId = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(teamBuilderService.getTeams(playerId));
     }
 
-    @GetMapping("/{teamId}")
+    @GetMapping(path = "/{teamId}", version = "1.0+")
     public ResponseEntity<TeamResponse> getTeam(@PathVariable UUID teamId,
                                                 Authentication authentication) {
         UUID playerId = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(teamBuilderService.getTeam(playerId, teamId));
     }
 
-    @PostMapping
+    @PostMapping(version = "1.0+")
     public ResponseEntity<TeamResponse> createTeam(Authentication authentication,
                                                    @Valid @RequestBody TeamRequest request) {
         UUID playerId = UUID.fromString(authentication.getName());
@@ -62,7 +58,7 @@ public class TeamController {
         return ResponseEntity.created(location).body(created);
     }
 
-    @PutMapping("/{teamId}")
+    @PutMapping(path = "/{teamId}", version = "1.0+")
     public ResponseEntity<TeamResponse> updateTeam(@PathVariable UUID teamId,
                                                    Authentication authentication,
                                                    @Valid @RequestBody TeamRequest request) {
@@ -70,7 +66,7 @@ public class TeamController {
         return ResponseEntity.ok(teamBuilderService.updateTeam(playerId, teamId, request));
     }
 
-    @DeleteMapping("/{teamId}")
+    @DeleteMapping(path = "/{teamId}", version = "1.0+")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTeam(@PathVariable UUID teamId,
                            Authentication authentication) {
