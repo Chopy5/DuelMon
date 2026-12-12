@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/teams/me") // ME para que sea solo del usuario
+@RequestMapping("/me/teams") // ME para que sea solo del usuario
 public class TeamController {
 
 
