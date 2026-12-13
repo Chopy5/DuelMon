@@ -27,26 +27,11 @@ public class BattleService {
     private final BattleRegistry registry;
     private final BattleEngine engine;
     private final ApplicationEventPublisher publisher;
-    private final TeamBuilderService teamBuilderService;
 
-    public BattleService(BattleRegistry registry,
-                         BattleEngine engine,
-                         ApplicationEventPublisher publisher,
-                         TeamBuilderService teamBuilderService) {
+    public BattleService(BattleRegistry registry, BattleEngine engine, ApplicationEventPublisher publisher) {
         this.registry = registry;
         this.engine = engine;
         this.publisher = publisher;
-        this.teamBuilderService = teamBuilderService;
-    }
-
-    // Crea un combate entre dos jugadores a partir de los IDs de sus equipos guardados.
-    public UUID createBattle(BattleMode mode, UUID player1, UUID team1Id, UUID player2, UUID team2Id) {
-        if (player1.equals(player2)) {
-            throw new InvalidInputException("Un jugador no puede combatir contra sí mismo");
-        }
-        PokemonTeam team1 = teamBuilderService.getTeamForBattle(player1, team1Id);
-        PokemonTeam team2 = teamBuilderService.getTeamForBattle(player2, team2Id);
-        return createBattle(mode, player1, team1, player2, team2);
     }
 
     // Crea un combate entre dos jugadores con equipos ya construidos.
@@ -104,6 +89,7 @@ public class BattleService {
             int before = session.lastSeq();
             session.finish(slot.opposite(), BattleEvent.EndReason.FORFEIT);
             publishIfChanged(session, before);
+            publishFinished(session);
         }
     }
 
@@ -133,11 +119,20 @@ public class BattleService {
             engine.resolve(session);
         }
         publishIfChanged(session, before);
-        // TODO: si el combate ha terminado, guardar el historial (UUID, usuarios, ganador, equipos, timestamp)
+        if (session.getPhase() == BattlePhase.FINISHED) publishFinished(session);
     }
 
     private void publishIfChanged(BattleSession session, int seqBefore) {
         if (session.lastSeq() > seqBefore) publishUpdate(session);
+    }
+
+    // Se llama una sola vez por combate (solo se puede terminar desde un estado no terminado).
+    // Lo escuchan FriendshipService (cara a cara) y, mañana, el historial de combates.
+    private void publishFinished(BattleSession session) {
+        PlayerSlot winner = session.getWinner();
+        publisher.publishEvent(new BattleFinishedEvent(session.getId(), session.getMode(),
+                session.side(PlayerSlot.P1).getPlayerId(), session.side(PlayerSlot.P2).getPlayerId(),
+                winner == null ? null : session.side(winner).getPlayerId()));
     }
 
     private void publishUpdate(BattleSession session) {

@@ -1,0 +1,88 @@
+package gal.usc.etse.es.servicios.controller;
+
+import gal.usc.etse.es.servicios.model.dto.BattleInviteAcceptRequest;
+import gal.usc.etse.es.servicios.model.dto.BattleInviteRequest;
+import gal.usc.etse.es.servicios.model.dto.BattleInviteResponse;
+import gal.usc.etse.es.servicios.model.enums.InviteBox;
+import gal.usc.etse.es.servicios.service.MatchingService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
+
+// Invitaciones de combate. El que consulta el resultado de su invitación (ACCEPTED + battleId) hace polling
+// sobre GET /{id}, igual que en los combates.
+@RestController
+@RequestMapping(V1 + "/battle-invites")
+public class MatchingController {
+
+    private final MatchingService matchingService;
+
+    public MatchingController(MatchingService matchingService) {
+        this.matchingService = matchingService;
+    }
+
+    @PostMapping
+    public ResponseEntity<BattleInviteResponse> send(Authentication authentication,
+                                                     @Valid @RequestBody BattleInviteRequest request) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        BattleInviteResponse created = matchingService.send(trainerId, request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{inviteId}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    // Pendientes recibidas (por defecto) o enviadas: ?box=received | ?box=sent
+    @GetMapping
+    public ResponseEntity<List<BattleInviteResponse>> list(Authentication authentication,
+                                                           @RequestParam(defaultValue = "received") InviteBox box) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        return ResponseEntity.ok(matchingService.list(trainerId, box));
+    }
+
+    @GetMapping("/{inviteId}")
+    public ResponseEntity<BattleInviteResponse> get(@PathVariable UUID inviteId, Authentication authentication) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        return ResponseEntity.ok(matchingService.get(trainerId, inviteId));
+    }
+
+    @PostMapping("/{inviteId}/accept")
+    public ResponseEntity<BattleInviteResponse> accept(@PathVariable UUID inviteId,
+                                                       Authentication authentication,
+                                                       @Valid @RequestBody BattleInviteAcceptRequest request) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        return ResponseEntity.ok(matchingService.accept(trainerId, inviteId, request));
+    }
+
+    @PostMapping("/{inviteId}/decline")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void decline(@PathVariable UUID inviteId, Authentication authentication) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        matchingService.decline(trainerId, inviteId);
+    }
+
+    @DeleteMapping("/{inviteId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable UUID inviteId, Authentication authentication) {
+        UUID trainerId = UUID.fromString(authentication.getName());
+        matchingService.cancel(trainerId, inviteId);
+    }
+}
