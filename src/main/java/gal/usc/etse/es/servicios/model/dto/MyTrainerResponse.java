@@ -7,7 +7,6 @@ import gal.usc.etse.es.servicios.model.entity.TrainerStat;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // DTO para respuesta de entrenador para el propio usuario

@@ -24,7 +24,7 @@ public sealed interface BattleEvent {
     enum HealCause { MOVE, DRAIN, LEECH_SEED }
     enum EffectivenessLevel { SUPER_EFFECTIVE, NOT_VERY_EFFECTIVE, NO_EFFECT }
     enum CannotMoveReason { SLEEP, FREEZE, PARALYSIS, FLINCH, RECHARGE }
-    enum EndReason { ALL_FAINTED, FORFEIT }
+    enum EndReason { ALL_FAINTED, FORFEIT, TIMEOUT }
 
     // --- Ciclo del combate ---
     record BattleStarted(UUID player1, UUID player2) implements BattleEvent {}

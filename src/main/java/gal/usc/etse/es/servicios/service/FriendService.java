@@ -7,11 +7,14 @@ import gal.usc.etse.es.servicios.model.dto.PageResponse;
 import gal.usc.etse.es.servicios.model.entity.FriendRequest;
 import gal.usc.etse.es.servicios.model.entity.Friendship;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
-import gal.usc.etse.es.servicios.model.enums.FriendRequestDirection;
+import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.repository.FriendRequestRepository;
 import gal.usc.etse.es.servicios.repository.FriendshipRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 @Transactional(readOnly = true) // DIFERENCIA ENTRE PONERLO Y NO PONERLO??
@@ -31,6 +33,7 @@ public class FriendService {
     private final TrainerRepository trainerRepository;
     private final Duration requestTtl;
     private final String baseAvatarUrl;
+    private static final Logger log = LoggerFactory.getLogger(FriendService.class);
 
     private static final int MAX_PENDING_SENT = 50;
 
@@ -56,9 +59,9 @@ public class FriendService {
 
         // Obtiene ambos
         Trainer sender = trainerRepository.findByIdAndDeletedAtIsNull(me)
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado"));
+                .orElseThrow(() -> new TrainerNotFoundException(me));
         Trainer receiver = trainerRepository.findByIdAndDeletedAtIsNull(other)
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado"));
+                .orElseThrow(() -> new TrainerNotFoundException(other));
 
         // Borra expiradas entre ellos
         requestRepository.deleteExpiredBetween(me, other, Instant.now());
@@ -86,14 +89,14 @@ public class FriendService {
         return FriendRequestResponse.from(saved, baseAvatarUrl);
     }
 
-    public PageResponse<FriendRequestResponse> listRequests(UUID me, FriendRequestDirection direction, Pageable pageable) {
+    public PageResponse<FriendRequestResponse> listRequests(UUID me, InboxDirection direction, Pageable pageable) {
         Instant now = Instant.now();
 
         Page<FriendRequest> found;
-        if (direction == FriendRequestDirection.IN) {
-            found = requestRepository.findByReceiverIdAndExpiresAtAfterOrderByCreatedAtDesc(me, now, pageable);
+        if (direction == InboxDirection.IN) {
+            found = requestRepository.findByReceiverIdAndExpiresAtAfter(me, now, pageable);
         } else {
-            found = requestRepository.findBySenderIdAndExpiresAtAfterOrderByCreatedAtDesc(me, now, pageable);
+            found = requestRepository.findBySenderIdAndExpiresAtAfter(me, now, pageable);
         }
 
         return PageResponse.of(found, r -> FriendRequestResponse.from(r, baseAvatarUrl));
@@ -114,7 +117,9 @@ public class FriendService {
 
         request.accept(); // Cambiamos a accepted (no se usa)
 
-        requestRepository.delete(request);
+        // Borra requests en ambos sentidos
+        requestRepository.deleteBetween(request.getSender().getId(), request.getReceiver().getId());
+
         return FriendResponse.from(request.getSender(), friendship.getCreatedAt(), baseAvatarUrl);
     }
 
@@ -163,7 +168,21 @@ public class FriendService {
         friendshipRepository.deleteAllOf(trainerId);
     }
 
-
-
-
+    @EventListener
+    @Transactional
+    public void onBattleFinished(BattleFinishedEvent event) {
+        UUID winner = event.winnerId();
+        if (winner == null) return;                       // empate: no suma nadie
+        try {
+            UUID loser = winner.equals(event.player1()) ? event.player2() : event.player1();
+            friendshipRepository.findBetween(winner, loser)
+                    .ifPresent(friendship -> friendship.recordWin(winner, event.mode()));
+        } catch (RuntimeException e) {
+            log.error("No se pudo registrar el resultado cara a cara del combate {}", event.battleId(), e);
+        }
     }
+
+
+
+
+}

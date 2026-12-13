@@ -124,4 +124,10 @@ public class BattleSession {
         }
         return new BattleUpdate(List.copyOf(visible), log.size(), phase, turn, isWaitingFor(slot), winner);
     }
+
+    // Para saber si está involucrado un jugador
+    public boolean involves(UUID playerId) {
+        return side(PlayerSlot.P1).getPlayerId().equals(playerId)
+                || side(PlayerSlot.P2).getPlayerId().equals(playerId);
+    }
 }

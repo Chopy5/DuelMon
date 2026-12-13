@@ -1,8 +1,10 @@
 package gal.usc.etse.es.servicios.model.dto;
 
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.model.entity.TrainerStat;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +21,7 @@ public record PublicTrainerResponse (
     public static PublicTrainerResponse from(Trainer trainer, String baseAvatarUrl) {
         // Pasamos a resposta todas as estadísticas do usuario
         List<TrainerStatResponse> stats = trainer.getStats().values().stream()
+                .sorted(Comparator.comparing(TrainerStat::getMode))
                 .map(TrainerStatResponse::from)
                 .toList();
 

@@ -5,6 +5,7 @@ import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
@@ -255,6 +256,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleAuthentication(AuthenticationException ex) {
         return createProblem(HttpStatus.UNAUTHORIZED, "No autenticado", "unauthenticated",
                 "Falta el token de acceso, no es válido o ha caducado");
+    }
+
+    // Fallos de concurrencia de hibernate
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ProblemDetail handleConcurrentUpdate(ObjectOptimisticLockingFailureException ex) {
+        return createProblem(HttpStatus.CONFLICT, "Conflicto de concurrencia", "concurrent-update",
+                "Otra petición ha modificado este recurso a la vez, inténtalo de nuevo");
     }
 
     // NO TENEMOS FORBIDDEN (403) -> no hay roles, solo usuarios normales, al menos por ahora

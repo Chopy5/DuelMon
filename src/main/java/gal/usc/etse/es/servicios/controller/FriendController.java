@@ -2,7 +2,7 @@ package gal.usc.etse.es.servicios.controller;
 
 import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
 import gal.usc.etse.es.servicios.model.dto.*;
-import gal.usc.etse.es.servicios.model.enums.FriendRequestDirection;
+import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.model.enums.FriendRequestStatus;
 import gal.usc.etse.es.servicios.service.FriendService;
 import jakarta.validation.Valid;
@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -55,13 +54,13 @@ public class FriendController {
 
     @GetMapping(path = "/friend-requests", version = "1.0+")
     public ResponseEntity<PageResponse<FriendRequestResponse>> listRequests(Authentication authentication,
-                                                                            @RequestParam FriendRequestDirection direction,
+                                                                            @RequestParam InboxDirection direction,
                                                                             @RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
                                                                             @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(PAGE_SIZE_MAX) int size) {
         UUID me = UUID.fromString(authentication.getName());
 
         // Creamos pageable de mas nuevo a mas viejo
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id")));
 
         return ResponseEntity.ok(friendService.listRequests(me, direction, pageable));
     }

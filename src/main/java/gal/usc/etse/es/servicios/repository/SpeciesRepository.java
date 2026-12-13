@@ -19,7 +19,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -43,7 +42,7 @@ public interface SpeciesRepository extends JpaRepository<Species, String> {
         SELECT s FROM Species s
         WHERE s.id LIKE CONCAT(:idPrefix, '%')
           AND (:type IS NULL OR :type IN (s.primaryType, s.secondaryType))
-        ORDER BY s.name
+        ORDER BY s.id
     """)
     Page<Species> search(@Param("idPrefix") String idPrefix, @Param("type") @Nullable PokemonType type, Pageable pageable);
 }

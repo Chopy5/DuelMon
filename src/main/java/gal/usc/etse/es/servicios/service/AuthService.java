@@ -2,6 +2,7 @@ package gal.usc.etse.es.servicios.service;
 
 import gal.usc.etse.es.servicios.exceptions.DuplicateResourceException;
 import gal.usc.etse.es.servicios.exceptions.InvalidCredentialsException;
+import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.RefreshToken;
@@ -21,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -64,6 +66,11 @@ public class AuthService {
     @Transactional
     public MyTrainerResponse register(RegisterRequest request) {
 
+        // Que se ajuste a los 72 bytes de BCrypt
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidInputException("La contraseña es demasiado larga");
+        }
+
         // Limpiamos usuario y correo
         String username = request.username().trim();
         String mail = request.mail().trim().toLowerCase(Locale.ROOT);
@@ -83,12 +90,8 @@ public class AuthService {
         // Construimos el usuario, con la contraseña cifrada
         Trainer trainer = new Trainer(username, mail, passwordEncoder.encode(request.password()), avatar);
 
-
-
         // Guardamos el entrenador
         Trainer saved = trainerRepository.save(trainer);
-
-        // TODO -> falta darle los pokemon iniciales
 
         return MyTrainerResponse.from(saved, baseAvatarUrl);
     }
@@ -96,6 +99,11 @@ public class AuthService {
     // Para iniciar sesión -> devuelve los tokens solo
     @Transactional
     public TokenResponse login(LoginRequest request) {
+
+        // Que no se pase de longitud
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new InvalidCredentialsException("Credenciales incorrectas");
+        }
 
         Authentication auth;
         try {
@@ -149,9 +157,17 @@ public class AuthService {
         }
 
 
+        // Como aqui no tenemos token que validar por tanto no se mira que el usuario no se haya borrado
+        // Tenemos que comprobarlo a mano
+        Trainer trainer = rt.getTrainer();
+        if (trainer.isDeleted()) {
+            refreshTokenRepository.deleteByToken(hash);
+            throw new InvalidCredentialsException("Refresh token inválido o revocado");
+        }
+
 
         // Si delete borra algo, devuelve 1 fila borrada
-        // Si devuelve 0 es que alguien ya había consumido el token (evitamos carreras)
+        // Si devuelve 0 es que alguien ya había consumido el token (evitamos carreras y lo rechazamos)
         if (refreshTokenRepository.deleteByToken(hash) == 0) {
             throw new InvalidCredentialsException("Refresh token inválido o revocado");
         }
@@ -159,8 +175,6 @@ public class AuthService {
         // El access token no se revoca -> no se guarda en ningun sitio, serviria hasta que caducase, por eso es corto
 
         // Generamos nuevos tokens
-        Trainer trainer = rt.getTrainer();
-
         return issueTokens(trainer.getId().toString(), List.of(trainer.getRole())); // Coge el rol del entrenador
     }
 

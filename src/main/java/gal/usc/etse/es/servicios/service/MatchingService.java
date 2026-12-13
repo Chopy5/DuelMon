@@ -14,11 +14,12 @@ import gal.usc.etse.es.servicios.model.dto.BattleInviteResponse;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
-import gal.usc.etse.es.servicios.model.enums.InviteBox;
+import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.model.enums.InviteStatus;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -83,7 +84,7 @@ public class MatchingService {
         Instant now = clock.instant();
 
         Trainer sender = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(senderId)
-                .orElseThrow(() -> new TrainerNotFoundException(senderId.toString()));
+                .orElseThrow(() -> new TrainerNotFoundException(senderId));
 
         String targetName = request.username().trim();
         Trainer target = trainerRepository
@@ -129,11 +130,11 @@ public class MatchingService {
     // ---------------------------------------------------------------------
 
     // Invitaciones pendientes (no caducadas) de la bandeja pedida, las más recientes primero
-    public List<BattleInviteResponse> list(UUID trainerId, InviteBox box) {
+    public List<BattleInviteResponse> list(UUID trainerId, InboxDirection direction) {
         Instant now = clock.instant();
         List<BattleInvite> mine = new ArrayList<>();
         for (BattleInvite invite : registry.all()) {
-            UUID owner = box == InviteBox.SENT ? invite.getSenderId() : invite.getTargetId();
+            UUID owner = direction == InboxDirection.OUT ? invite.getSenderId() : invite.getTargetId();
             if (owner.equals(trainerId) && invite.isPendingAt(now)) mine.add(invite);
         }
         mine.sort(Comparator.comparing(BattleInvite::getCreatedAt).reversed());
@@ -226,5 +227,16 @@ public class MatchingService {
             case CANCELLED -> "La invitación se canceló";
             case PENDING -> throw new IllegalStateException();
         });
+    }
+
+    // Para cancelar todas las batallas pendientes de un usuario
+    public void cancelAllOf(UUID trainerId) {
+        registry.cancelAllOf(trainerId, clock.instant());
+    }
+
+    // Cada 10 minutos retira las invitaciones terminadas hace más de RETENTION
+    @Scheduled(fixedDelayString = "PT10M")
+    public void purgeInvites() {
+        registry.purge(clock.instant().minus(RETENTION));
     }
 }

@@ -14,4 +14,8 @@ public interface PokemonTeamRepository extends JpaRepository<PokemonTeam, UUID> 
     List<PokemonTeam> findAllByOwnerIdOrderByCreatedAtAsc(UUID ownerId);
 
     Optional<PokemonTeam> findByIdAndOwnerId(UUID id, UUID ownerId);
+
+    void deleteAllByOwnerId(UUID ownerId);
+
+    long countByOwnerId(UUID ownerId);
 }

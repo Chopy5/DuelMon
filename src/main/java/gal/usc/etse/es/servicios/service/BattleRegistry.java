@@ -1,9 +1,11 @@
 package gal.usc.etse.es.servicios.service;
 
 import gal.usc.etse.es.servicios.exceptions.BattleNotFoundException;
+import gal.usc.etse.es.servicios.model.battle.BattlePhase;
 import gal.usc.etse.es.servicios.model.battle.BattleSession;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -28,5 +30,13 @@ public class BattleRegistry {
 
     public void remove(UUID battleId) {
         battles.remove(battleId);
+    }
+
+    // Devuelve batallas activas para un jugador con Id
+    public List<BattleSession> activeOf(UUID playerId) {
+        return battles.values().stream()
+                .filter(s -> s.getPhase() != BattlePhase.FINISHED)
+                .filter(s -> s.involves(playerId))
+                .toList();
     }
 }

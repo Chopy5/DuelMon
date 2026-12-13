@@ -31,6 +31,8 @@ public interface TrainerRepository extends JpaRepository<Trainer, UUID> {
     Optional<Trainer> findByMailAndDeletedAtIsNull(String mail); // Correo
     Optional<Trainer> findByUsernameLowerAndDeletedAtIsNull(String usernameLower); // Usuario
 
+    // Para comprobar si existe el usurio con el id
+    boolean existsByIdAndDeletedAtIsNull(UUID id);
 
     // Para comprobar si ya existe el usuario
     boolean existsByUsernameLower(String usernameLower);

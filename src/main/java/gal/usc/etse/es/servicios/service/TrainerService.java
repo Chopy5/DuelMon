@@ -2,9 +2,7 @@ package gal.usc.etse.es.servicios.service;
 
 import gal.usc.etse.es.servicios.exceptions.*;
 import gal.usc.etse.es.servicios.model.dto.*;
-import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
-import gal.usc.etse.es.servicios.repository.AvatarRepository;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +14,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Locale;
+
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -31,6 +30,9 @@ public class TrainerService {
     private final String baseAvatarUrl;
 
     private final FriendService friendService;
+    private final TeamBuilderService teamBuilderService;   // removeAllOf: borra los equipos al dar de baja
+    private final MatchingService matchingService;         // cancelAllOf: cancela las invitaciones en memoria
+    private final BattleService battleService;             // forfeitAllOf: rinde los combates en curso
 
     // Tamaño fijo de pagina de usuarios
     private static final int USERS_SEARCH_PAGE_SIZE = 20;
@@ -40,20 +42,26 @@ public class TrainerService {
                           PasswordEncoder passwordEncoder,
                           RefreshTokenRepository refreshTokenRepository, AvatarService avatarService,
                           @Value("${duelmon.app.base-url}${duelmon.avatars.base-url}") String baseAvatarUrl,
-                          FriendService friendService) {
+                          FriendService friendService,
+                          TeamBuilderService teamBuilderService,
+                          MatchingService matchingService,
+                          BattleService battleService) {
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
         this.refreshTokenRepository = refreshTokenRepository;
         this.avatarService = avatarService;
         this.baseAvatarUrl = baseAvatarUrl;
         this.friendService = friendService;
+        this.teamBuilderService = teamBuilderService;
+        this.matchingService = matchingService;
+        this.battleService = battleService;
     }
 
     // Obtener datos completos de MI entrenador
     @Transactional(readOnly = true)
     public MyTrainerResponse getMyProfile(UUID trainerId) {
         Trainer trainer = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(trainerId)
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado"));
+                .orElseThrow(() -> new TrainerNotFoundException(trainerId));
         return MyTrainerResponse.from(trainer, baseAvatarUrl);
     }
 
@@ -62,7 +70,7 @@ public class TrainerService {
 
         // Obtenemos el entrenador
         Trainer trainer = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(trainerId)
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado"));
+                .orElseThrow(() -> new TrainerNotFoundException(trainerId));
 
 
         // Como son opcionales, hay que comprobar cada uno
@@ -98,6 +106,12 @@ public class TrainerService {
             if (request.newPassword().isBlank()) {
                 throw new InvalidInputException("La nueva contraseña no puede estar en blanco");   // 400
             }
+
+            // Recortamos para que se ajuste a los 72 bytes de BCrypt
+            if (request.newPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new InvalidInputException("La contraseña es demasiado larga");
+            }
+
             // Verifia que pasó su contraseña anterior
             verifyCurrentPassword(request.currentPassword(), trainer);
 
@@ -119,7 +133,7 @@ public class TrainerService {
     public PublicTrainerResponse getTrainerById(UUID id) {
         return trainerRepository.findWithStatsByIdAndDeletedAtIsNull(id)
                 .map(t -> PublicTrainerResponse.from(t, baseAvatarUrl))
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado con id: " + id));
+                .orElseThrow(() -> new TrainerNotFoundException(id));
     }
 
     // Búsqueda por prefijo
@@ -137,11 +151,22 @@ public class TrainerService {
     // Borrado de MI cuenta (anonimiza realmente, para que sigan los datos para las repeticiones) EN ALGUN MOMENTO TENDREMOS QUE BORRARLO NO???
     public void deleteTrainer(UUID trainerId, DeleteAccountRequest request) {
         Trainer trainer = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(trainerId)
-                .orElseThrow(() -> new TrainerNotFoundException("Entrenador no encontrado"));
+                .orElseThrow(() -> new TrainerNotFoundException(trainerId));
+
+        // Si tiene un combate en curso, tiene que rendirse (es mas facil asi para nosotros)
+        if (battleService.hasActiveBattle(trainerId)) {
+            throw new BattleConflictException("Tienes un combate en curso: ríndete antes de borrar la cuenta");
+        }
 
         // Comprueba contraseña antes de anonimizar
         verifyCurrentPassword(request.password(), trainer);
+
+        // Cancelamos invitaciones antes de comprobar combates -> asi no puede entrar en un combate despues de la comprobacion
+        matchingService.cancelAllOf(trainerId);
+
+
         friendService.removeAllOf(trainerId);
+        teamBuilderService.removeAllOf(trainerId);
         trainer.anonymize();
         refreshTokenRepository.deleteAllOf(trainerId); // Borrar tokens al borrar la cuenta
     }

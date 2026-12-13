@@ -1,18 +1,10 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
-import gal.usc.etse.es.servicios.exceptions.MoveNotFoundException;
-import gal.usc.etse.es.servicios.exceptions.PokemonNotFoundException;
-import gal.usc.etse.es.servicios.exceptions.TeamNotFoundException;
+import gal.usc.etse.es.servicios.exceptions.*;
 import gal.usc.etse.es.servicios.model.dto.TeamRequest;
 import gal.usc.etse.es.servicios.model.dto.TeamResponse;
-import gal.usc.etse.es.servicios.model.entity.Move;
-import gal.usc.etse.es.servicios.model.entity.Species;
-import gal.usc.etse.es.servicios.model.entity.PokemonInTeam;
-import gal.usc.etse.es.servicios.model.entity.PokemonMovement;
-import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
+import gal.usc.etse.es.servicios.model.entity.*;
 import gal.usc.etse.es.servicios.repository.MoveRepository;
-import gal.usc.etse.es.servicios.repository.SpeciesRepository;
 import gal.usc.etse.es.servicios.repository.PokemonTeamRepository;
 import gal.usc.etse.es.servicios.utils.FormatUtils;
 import org.hibernate.Hibernate;
@@ -23,31 +15,30 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 @Service
 public class TeamBuilderService {
 
-    private static final Pattern DIGITS = Pattern.compile("[0-9]+");
+    private static final int MAX_TEAMS = 30;
 
     private final PokemonTeamRepository teamRepository;
-    private final SpeciesRepository pokemonRepository;
     private final MoveRepository moveRepository;
     private final String baseSpriteUrl;
     private final String baseCryUrl;
+    private final SpeciesService speciesService;
 
     public TeamBuilderService(
             PokemonTeamRepository teamRepository,
-            SpeciesRepository pokemonRepository,
             MoveRepository moveRepository,
             @Value("${duelmon.app.base-url}") String baseUrl,
             @Value("${duelmon.sprites.base-url}") String spriteUrl,
-            @Value("${duelmon.cries.base-url}") String cryUrl) {
+            @Value("${duelmon.cries.base-url}") String cryUrl,
+            SpeciesService speciesService) {
         this.teamRepository = teamRepository;
-        this.pokemonRepository = pokemonRepository;
         this.moveRepository = moveRepository;
         this.baseSpriteUrl = baseUrl + spriteUrl;
         this.baseCryUrl = baseUrl + cryUrl;
+        this.speciesService = speciesService;
     }
 
     @Transactional(readOnly = true)
@@ -66,6 +57,12 @@ public class TeamBuilderService {
 
     @Transactional
     public TeamResponse createTeam(UUID ownerId, TeamRequest request) {
+
+
+        if (teamRepository.countByOwnerId(ownerId) >= MAX_TEAMS) {
+            throw new InvalidInputException("Has alcanzado el máximo de " + MAX_TEAMS + " equipos, borra uno");
+        }
+
         List<PokemonInTeam> members = buildMembers(request.pokemon());
         PokemonTeam team = new PokemonTeam(ownerId, request.name(), members);
         team.validate();
@@ -136,25 +133,7 @@ public class TeamBuilderService {
         if (pokemonIdentifier == null || pokemonIdentifier.isBlank()) {
             throw new InvalidInputException("La entrada del Pokémon no puede estar vacía");
         }
-
-        String clean = pokemonIdentifier.trim();
-        if (DIGITS.matcher(clean).matches()) {
-            int number;
-            try {
-                number = Integer.parseInt(clean);
-            } catch (NumberFormatException e) {
-                throw new InvalidInputException("El número del Pokémon no es válido: " + clean);
-            }
-            return pokemonRepository.findWithLearnsetByNumber(number)
-                    .orElseThrow(() -> new PokemonNotFoundException("Pokémon no encontrado con número: " + number));
-        }
-
-        String id = FormatUtils.toSlug(clean);
-        if (id.isEmpty()) {
-            throw new InvalidInputException("El identificador del Pokémon no es válido: '" + pokemonIdentifier + "'");
-        }
-        return pokemonRepository.findWithLearnsetById(id)
-                .orElseThrow(() -> new PokemonNotFoundException("Pokémon no encontrado con ID: " + id));
+        return speciesService.dispatchPokemon(pokemonIdentifier);
     }
 
     private Move resolveMove(String moveId) {
@@ -164,5 +143,11 @@ public class TeamBuilderService {
         }
         return moveRepository.findById(id)
                 .orElseThrow(() -> new MoveNotFoundException("Movimiento no encontrado con ID: " + id));
+    }
+
+    // Borra todos los equipos del ususario
+    @Transactional
+    public void removeAllOf(UUID ownerId) {
+        teamRepository.deleteAllByOwnerId(ownerId);
     }
 }

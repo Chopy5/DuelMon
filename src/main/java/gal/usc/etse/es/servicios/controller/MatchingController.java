@@ -3,7 +3,7 @@ package gal.usc.etse.es.servicios.controller;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteAcceptRequest;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteRequest;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteResponse;
-import gal.usc.etse.es.servicios.model.enums.InviteBox;
+import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.service.MatchingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,7 +27,7 @@ import java.util.UUID;
 // Invitaciones de combate. El que consulta el resultado de su invitación (ACCEPTED + battleId) hace polling
 // sobre GET /{id}, igual que en los combates.
 @RestController
-@RequestMapping("/battle-invites")
+@RequestMapping("/me/battle-invites")
 public class MatchingController {
 
     private final MatchingService matchingService;
@@ -51,9 +51,9 @@ public class MatchingController {
     // Pendientes recibidas (por defecto) o enviadas: ?box=received | ?box=sent
     @GetMapping(version = "1.0+")
     public ResponseEntity<List<BattleInviteResponse>> list(Authentication authentication,
-                                                           @RequestParam(defaultValue = "received") InviteBox box) {
+                                                           @RequestParam(defaultValue = "IN") InboxDirection direction) {
         UUID trainerId = UUID.fromString(authentication.getName());
-        return ResponseEntity.ok(matchingService.list(trainerId, box));
+        return ResponseEntity.ok(matchingService.list(trainerId, direction));
     }
 
     @GetMapping(path = "/{inviteId}", version = "1.0+")

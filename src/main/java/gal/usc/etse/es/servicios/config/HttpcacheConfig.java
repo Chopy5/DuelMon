@@ -8,8 +8,6 @@ import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
 import java.util.List;
 
-import static gal.usc.etse.es.servicios.config.WebMvcConfig.API;
-
 // Ponemos filtro para etags, que calcula hash del cuerpo de la petición
 @Configuration
 public class HttpcacheConfig {

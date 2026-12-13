@@ -3,12 +3,11 @@ services:
     image: postgres:16-alpine
     container_name: duelmon-db
     environment:
-      # Defaults reproducibles para instalaciones nuevas
       POSTGRES_DB: ${DB_NAME:-duelmon_db}
       POSTGRES_USER: ${DB_USER:-duelmon}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-duelmon_dev}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

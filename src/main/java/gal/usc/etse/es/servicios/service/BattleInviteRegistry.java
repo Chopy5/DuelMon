@@ -35,4 +35,11 @@ public class BattleInviteRegistry {
     public void purge(Instant cutoff) {
         invites.values().removeIf(invite -> invite.getExpiresAt().isBefore(cutoff));
     }
+
+    // Cancela todas las invitaciones que tiene un usuario
+    public void cancelAllOf(UUID trainerId, Instant now) {
+        for (BattleInvite invite : all()) {
+            if (invite.involves(trainerId)) invite.cancel(now);
+        }
+    }
 }

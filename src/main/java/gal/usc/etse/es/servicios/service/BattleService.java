@@ -12,6 +12,7 @@ import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
 import gal.usc.etse.es.servicios.model.dto.BattleView;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
+import gal.usc.etse.es.servicios.security.ActiveTrainerChecker;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -28,13 +29,15 @@ public class BattleService {
     private final BattleEngine engine;
     private final ApplicationEventPublisher publisher;
     private final TeamBuilderService teamBuilderService;
+    private final ActiveTrainerChecker activeTrainerChecker;
 
     public BattleService(BattleRegistry registry, BattleEngine engine, ApplicationEventPublisher publisher,
-                         TeamBuilderService teamBuilderService) {
+                         TeamBuilderService teamBuilderService, ActiveTrainerChecker activeTrainerChecker) {
         this.registry = registry;
         this.engine = engine;
         this.publisher = publisher;
         this.teamBuilderService = teamBuilderService;
+        this.activeTrainerChecker = activeTrainerChecker;
     }
 
     // Crea un combate entre dos jugadores a partir de los IDs de sus equipos guardados.
@@ -59,6 +62,12 @@ public class BattleService {
         BattleSession session = new BattleSession(UUID.randomUUID(), mode,
                 player1, team1, player2, team2, ThreadLocalRandom.current().nextLong());
         engine.start(session);          // aún no está compartida con nadie: no hace falta bloquear
+
+        // Comprueba que ninguno haya borrado su cuenta (ya serian cabrones)
+        if (!activeTrainerChecker.isActive(player1) || !activeTrainerChecker.isActive(player2)) {
+            throw new BattleConflictException("Uno de los jugadores ya no está disponible");
+        }
+
         registry.register(session);
         publishUpdate(session);
         return session.getId();
@@ -150,5 +159,10 @@ public class BattleService {
 
     private void publishUpdate(BattleSession session) {
         publisher.publishEvent(new BattleUpdatedEvent(session.getId(), session.lastSeq()));
+    }
+
+    // Devuelve si usuario con un id tiene alguna batalla activa
+    public boolean hasActiveBattle(UUID playerId) {
+        return !registry.activeOf(playerId).isEmpty();
     }
 }

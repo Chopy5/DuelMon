@@ -29,7 +29,7 @@ public class AuthController {
         MyTrainerResponse created = authService.register(request);
 
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path(V1 + "/trainers/{id}")    // PERO Y SI LA API PASA A V2 NO PODEMOS MANTENR EL METODO DE v1???
+                .path(API + "/trainers/{id}")
                 .buildAndExpand(created.id())
                 .toUri();
 
