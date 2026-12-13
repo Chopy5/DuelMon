@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 public final class FormatUtils {
 
     private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");      // acentos
-    private static final Pattern PUNCTUATION = Pattern.compile("['’.:]");          // puntuacion
+    private static final Pattern PUNCTUATION = Pattern.compile("['’.:%]");          // puntuacion
     private static final Pattern SEPARATORS = Pattern.compile("[\\s_\\-]+");   // espacios, _ y - (uno o varios)
     private static final Pattern EDGE_DASHES = Pattern.compile("^-+|-+$");  // - que queden en los extemos
 

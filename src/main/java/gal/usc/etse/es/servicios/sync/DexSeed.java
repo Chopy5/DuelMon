@@ -5,7 +5,7 @@ import gal.usc.etse.es.servicios.model.entity.PokemonStats;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import gal.usc.etse.es.servicios.model.enums.Target;
-import jakarta.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 

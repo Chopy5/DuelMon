@@ -3,13 +3,14 @@ package gal.usc.etse.es.servicios.service;
 import gal.usc.etse.es.servicios.exceptions.DuplicateResourceException;
 import gal.usc.etse.es.servicios.exceptions.InvalidCredentialsException;
 import gal.usc.etse.es.servicios.model.dto.*;
+import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.RefreshToken;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.repository.AvatarRepository;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.JwtService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -34,19 +35,25 @@ public class AuthService {
     private final TrainerRepository trainerRepository;
     private final PasswordEncoder passwordEncoder;
     private final Duration refreshTtl;
+    private final AvatarRepository avatarRepository;
+    private final String baseAvatarUrl;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtService jwtService,
                        RefreshTokenRepository refreshTokenRepository,
                        TrainerRepository trainerRepository,
                        PasswordEncoder passwordEncoder,
-                       @Value("${duelmon.auth.refresh-ttl:7d}") Duration refreshTtl) {
+                       @Value("${duelmon.auth.refresh-ttl:7d}") Duration refreshTtl,
+                        AvatarRepository avatarRepository,
+                       @Value("${duelmon.app.base-url}${duelmon.avatars.base-url}") String baseAvatarUrl) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
         this.refreshTtl = refreshTtl;
+        this.avatarRepository = avatarRepository;
+        this.baseAvatarUrl = baseAvatarUrl;
     }
 
     // Para registrarse -> devuelve el entrenador, no tokens (eso cuando login)
@@ -67,8 +74,12 @@ public class AuthService {
             throw new DuplicateResourceException("Ese nombre de usuario ya existe");
         }
 
+        Avatar avatar = avatarRepository.findById(Avatar.DEFAULT_ID)
+                .orElseThrow(() -> new IllegalStateException("Falta el avatar por defecto en la BD"));
+
         // Construimos el usuario, con la contraseña cifrada
-        Trainer trainer = new Trainer(username, mail, passwordEncoder.encode(request.password()));
+        Trainer trainer = new Trainer(username, mail, passwordEncoder.encode(request.password()), avatar);
+
 
 
         // Guardamos el entrenador
@@ -76,7 +87,7 @@ public class AuthService {
 
         // TODO -> falta darle los pokemon iniciales
 
-        return MyTrainerResponse.from(saved);
+        return MyTrainerResponse.from(saved, baseAvatarUrl);
     }
 
     // Para iniciar sesión -> devuelve los tokens solo

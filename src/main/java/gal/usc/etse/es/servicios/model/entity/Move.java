@@ -61,7 +61,7 @@ public class Move {
 
     // Constructor completo
     public Move(String id, String name, PokemonType type, MoveClass category,
-                Integer power, Integer accuracy, int pp, int priority,
+                @Nullable Integer power, @Nullable Integer accuracy, int pp, int priority,
                 Target target, List<MoveEffect> effects) {
         this.id = id;
         this.updateFrom(name, type, category, power, accuracy, pp, priority, target, effects);
@@ -70,7 +70,7 @@ public class Move {
 
     // Metodo para actualizacion
     public void updateFrom(String name, PokemonType type, MoveClass category,
-                           Integer power, Integer accuracy, int pp, int priority,
+                           @Nullable Integer power, @Nullable Integer accuracy, int pp, int priority,
                            Target target, List<MoveEffect> effects) {
         this.name = name;
         this.type = type;

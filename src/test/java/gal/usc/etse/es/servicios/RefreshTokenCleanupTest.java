@@ -1,7 +1,9 @@
 package gal.usc.etse.es.servicios;
 
+import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.RefreshToken;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.repository.AvatarRepository;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.RefreshTokenCleanup;
@@ -24,11 +26,14 @@ class RefreshTokenCleanupTest {
     private RefreshTokenRepository refreshTokenRepository;
     @Autowired
     private TrainerRepository trainerRepository;
+    @Autowired
+    private AvatarRepository avatarRepository;
 
     @Test
     void purgeExpired_removesOnlyExpiredTokens() {
+        Avatar avatar = avatarRepository.findById(Avatar.DEFAULT_ID).orElseThrow();
         String name = "c_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        Trainer trainer = trainerRepository.save(new Trainer(name, name + "@test.local", "$2a$10$hashDeRelleno"));
+        Trainer trainer = trainerRepository.save(new Trainer(name, name + "@test.local", "$2a$10$hashDeRelleno", avatar));
 
         RefreshToken expired = refreshTokenRepository.save(
                 new RefreshToken(UUID.randomUUID().toString(), trainer, Instant.now().minusSeconds(60)));

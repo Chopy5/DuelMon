@@ -1,9 +1,11 @@
 package gal.usc.etse.es.servicios.model.dto;
 
+import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
@@ -14,20 +16,23 @@ public record UpdateTrainerRequest(
 
         @Size(min = 2, max = Trainer.USERNAME_MAX, message = "El nombre debe tener entre 2 y " + Trainer.USERNAME_MAX +  " caracteres")
         @Pattern(regexp = "[A-Za-z0-9_-]+", message = "El nombre de usuario solo admite letras, números, guion y guion bajo")
-        String username,
-
+        @Nullable String username,
 
         @Size(min = 2, max = Trainer.EMAIL_MAX, message = "El correo debe tener entre 2 y " + Trainer.EMAIL_MAX + " caracteres")
         @Email(message = "El formato del correo no es válido")
-        String mail,
+        @Nullable String mail,
 
         @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
-        String newPassword,
+        @Nullable String newPassword,
 
         @Size(max = 72, message = "La contraseña no puede superar los 72 caracteres")
-        String currentPassword // Requerida si se cambia contraseña o correo
+        @Nullable String currentPassword, // Requerida si se cambia contraseña o correo
+
+        @Pattern(regexp = "[a-z0-9_-]+", message = "El avatar solo admite minúsculas, números, guion y guion bajo")
+        @Size(min = 1, max = Avatar.ID_MAX_LEN, message = "El avatar debe tener entre 1 y " + Avatar.ID_MAX_LEN + " caracteres")
+        @Nullable String avatar
 ) {
-        // Constructos sin argumentos implementado por nosotros para limpiar las entradas antes de hacer la valicación
+        // Constructos compacto implementado por nosotros para limpiar las entradas antes de hacer la valicación
         public UpdateTrainerRequest {
                 if (username != null) {
                         username = username.trim();
@@ -37,6 +42,8 @@ public record UpdateTrainerRequest(
                         mail = mail.trim().toLowerCase(Locale.ROOT);
                 }
 
-                // Java ya asigna los valores ahora por nosotros
+                if (avatar != null) {
+                        avatar = avatar.trim().toLowerCase(Locale.ROOT);
+                }
         }
 }

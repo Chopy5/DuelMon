@@ -14,10 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
-
 @RestController
-@RequestMapping(V1 + "/dex") //RequestMapping define la ruta base para toda la clase
+@RequestMapping("/dex") //RequestMapping define la ruta base para toda la clase
 public class DexController {
 
     // Longitud máxima de un identificador
@@ -37,7 +35,7 @@ public class DexController {
         this.dexService = dexService;
     }
 
-    @GetMapping("/species")  //GetMapping es para rutas de endpoints concretos, en este caso GET
+    @GetMapping(path = "/species", version = "1.0+")  //GetMapping es para rutas de endpoints concretos, en este caso GET
     public ResponseEntity<List<SpeciesSummary>> getPokemons(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
                                                @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
                                                @RequestParam(value = "type", required = false) @Nullable PokemonType type) { // parametro opcional de tipo del query, String
@@ -45,14 +43,14 @@ public class DexController {
         return ResponseEntity.ok(dexService.searchSpecies(prefix, type));
     }
 
-    @GetMapping("/species/{pokemonId}")
+    @GetMapping(path = "/species/{pokemonId}", version = "1.0+")
     public ResponseEntity<SpeciesResponse> getPokemon(
         @PathVariable("pokemonId") @NotBlank @Size(max = ID_MAX) String pokemonId) {
 
         return ResponseEntity.ok(this.dexService.getPokemon(pokemonId));
     }
 
-    @GetMapping("/species/{pokemonId}/moves")
+    @GetMapping(path = "/species/{pokemonId}/moves", version = "1.0+")
     public ResponseEntity<List<MoveResponse>> getPokemonMoves(
         @PathVariable("pokemonId") @NotBlank @Size(max = ID_MAX) String pokemonId,    // No hace falta poner required = true porque es parte de la ruta, si no está presente ya da 404
         @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
@@ -62,7 +60,7 @@ public class DexController {
         return ResponseEntity.ok(this.dexService.searchPokemonMoves(pokemonId,prefix,type,category));
     }
 
-    @GetMapping("/moves")
+    @GetMapping(path = "/moves", version = "1.0+")
     public ResponseEntity<List<MoveResponse>> getMoves(
         @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
         @RequestParam(value = "type", required = false) @Nullable PokemonType type,
@@ -71,7 +69,7 @@ public class DexController {
         return ResponseEntity.ok(this.dexService.searchMoves(prefix,type,category));
     }
 
-    @GetMapping("/moves/{moveId}")
+    @GetMapping(path = "/moves/{moveId}", version = "1.0+")
     public ResponseEntity<MoveResponse> getMove(
         @PathVariable("moveId") @NotBlank @Size(max = ID_MAX) String moveId) {
 

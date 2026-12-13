@@ -14,9 +14,10 @@ public record MyTrainerResponse(
         String mail,
         int coins,
         Instant registeredAt,
-        List<TrainerStatResponse> stats
+        List<TrainerStatResponse> stats,
+        AvatarResponse avatar
 ) {
-    public static MyTrainerResponse from(Trainer trainer) {
+    public static MyTrainerResponse from(Trainer trainer, String baseAvatarUrl) {
 
         // Pasamos a resposta todas as estadísticas do usuario
         List<TrainerStatResponse> stats = trainer.getStats().values().stream()
@@ -25,6 +26,7 @@ public record MyTrainerResponse(
 
         return new MyTrainerResponse(
                 trainer.getId(), trainer.getUsername(), trainer.getMail(),
-                trainer.getCoins(), trainer.getRegisteredAt(), stats);
+                trainer.getCoins(), trainer.getRegisteredAt(), stats,
+                AvatarResponse.from(baseAvatarUrl, trainer.getAvatar().getId()));
     }
 }

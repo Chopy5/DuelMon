@@ -97,7 +97,7 @@ class TeamBuilderIntegrationTest {
                 )
         );
 
-        MvcResult createResult = mockMvc.perform(post("/api/v1/teams")
+        MvcResult createResult = mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(player1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createRequest)))
@@ -118,21 +118,21 @@ class TeamBuilderIntegrationTest {
         createdTeamIds.add(created.id());
 
         // GET list para player1 y aislamiento para player2
-        mockMvc.perform(get("/api/v1/teams").with(player(player1)))
+        mockMvc.perform(get("/api/v1/me/teams").with(player(player1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(created.id().toString()));
 
-        mockMvc.perform(get("/api/v1/teams").with(player(player2)))
+        mockMvc.perform(get("/api/v1/me/teams").with(player(player2)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 
         // GET por ID: player1 ve su equipo, player2 recibe 404
-        mockMvc.perform(get("/api/v1/teams/{id}", created.id()).with(player(player1)))
+        mockMvc.perform(get("/api/v1/me/teams/{id}", created.id()).with(player(player1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(created.id().toString()));
 
-        mockMvc.perform(get("/api/v1/teams/{id}", created.id()).with(player(player2)))
+        mockMvc.perform(get("/api/v1/me/teams/{id}", created.id()).with(player(player2)))
                 .andExpect(status().isNotFound());
 
         // PUT actualiza nombre y sustituye los Pokémon (probando orphanRemoval + @OrderColumn)
@@ -146,7 +146,7 @@ class TeamBuilderIntegrationTest {
                 )
         );
 
-        mockMvc.perform(put("/api/v1/teams/{id}", created.id())
+        mockMvc.perform(put("/api/v1/me/teams/{id}", created.id())
                         .with(player(player1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
@@ -157,16 +157,16 @@ class TeamBuilderIntegrationTest {
                 .andExpect(jsonPath("$.pokemon[0].moves[0].id").value("surf"));
 
         // player2 no puede borrar equipo ajeno
-        mockMvc.perform(delete("/api/v1/teams/{id}", created.id()).with(player(player2)))
+        mockMvc.perform(delete("/api/v1/me/teams/{id}", created.id()).with(player(player2)))
                 .andExpect(status().isNotFound());
 
         // player1 sí puede borrarlo
-        mockMvc.perform(delete("/api/v1/teams/{id}", created.id()).with(player(player1)))
+        mockMvc.perform(delete("/api/v1/me/teams/{id}", created.id()).with(player(player1)))
                 .andExpect(status().isNoContent());
 
         createdTeamIds.remove(created.id());
 
-        mockMvc.perform(get("/api/v1/teams/{id}", created.id()).with(player(player1)))
+        mockMvc.perform(get("/api/v1/me/teams/{id}", created.id()).with(player(player1)))
                 .andExpect(status().isNotFound());
     }
 
@@ -176,7 +176,7 @@ class TeamBuilderIntegrationTest {
 
         // Equipo vacío
         TeamRequest emptyTeam = new TeamRequest("Vacío", List.of());
-        mockMvc.perform(post("/api/v1/teams")
+        mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(player))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(emptyTeam)))
@@ -198,7 +198,7 @@ class TeamBuilderIntegrationTest {
                 )
         );
 
-        mockMvc.perform(post("/api/v1/teams")
+        mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(player))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(illegalTeam)))
@@ -211,7 +211,7 @@ class TeamBuilderIntegrationTest {
                 "Desconocido",
                 List.of(new TeamRequest.TeamPokemonRequest("missingno", List.of("surf", "bite", "toxic", "reflect")))
         );
-        mockMvc.perform(post("/api/v1/teams")
+        mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(player))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(unknownSpecies)))
@@ -267,13 +267,13 @@ class TeamBuilderIntegrationTest {
         assertThat(update.entries()).isNotEmpty();
 
         // El equipo guardado en BD permanece intacto (con sus stats y PP originales)
-        mockMvc.perform(get("/api/v1/teams/{id}", team2Id).with(player(player2)))
+        mockMvc.perform(get("/api/v1/me/teams/{id}", team2Id).with(player(player2)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pokemon[0].moves[2].pp").value(20));
     }
 
     private UUID createTeamAndTrack(UUID playerId, TeamRequest request) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/teams")
+        MvcResult result = mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(playerId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))

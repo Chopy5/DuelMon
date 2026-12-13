@@ -29,9 +29,9 @@ public class TrainerUserDetailsService implements UserDetailsService {
 
         // Permitimos hacerlo por email o por nombre de usuario
         if(cleanUsername.contains("@")) {
-            t = trainerRepository.findWithStatsByMailAndDeletedAtIsNull(cleanUsername).orElseThrow(() -> new UsernameNotFoundException("Entrenador no encontrado"));
+            t = trainerRepository.findByMailAndDeletedAtIsNull(cleanUsername).orElseThrow(() -> new UsernameNotFoundException("Entrenador no encontrado"));
         } else {
-            t = trainerRepository.findWithStatsByUsernameLowerAndDeletedAtIsNull(cleanUsername).orElseThrow(() -> new UsernameNotFoundException("Entrenador no encontrado"));
+            t = trainerRepository.findByUsernameLowerAndDeletedAtIsNull(cleanUsername).orElseThrow(() -> new UsernameNotFoundException("Entrenador no encontrado"));
         }
 
         // Construimos el UserDetails

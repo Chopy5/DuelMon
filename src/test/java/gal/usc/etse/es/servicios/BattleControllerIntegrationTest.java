@@ -255,7 +255,7 @@ class BattleControllerIntegrationTest {
     }
 
     private UUID createTeam(UUID ownerId, TeamRequest request) throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/teams")
+        MvcResult result = mockMvc.perform(post("/api/v1/me/teams")
                         .with(player(ownerId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))

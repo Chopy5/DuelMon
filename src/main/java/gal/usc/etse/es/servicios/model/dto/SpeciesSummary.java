@@ -3,7 +3,7 @@ package gal.usc.etse.es.servicios.model.dto;
 import gal.usc.etse.es.servicios.model.entity.PokemonStats;
 import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
-import jakarta.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 // DTO para pokemon en búsqueda resumida
 public record SpeciesSummary(

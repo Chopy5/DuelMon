@@ -1,10 +1,8 @@
 package gal.usc.etse.es.servicios.sync;
 
-import gal.usc.etse.es.servicios.model.dto.MoveResponse;
 import gal.usc.etse.es.servicios.model.entity.Move;
 import gal.usc.etse.es.servicios.model.entity.MoveEffect;
 import gal.usc.etse.es.servicios.model.entity.Species;
-import gal.usc.etse.es.servicios.model.entity.PokemonStats;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import gal.usc.etse.es.servicios.repository.MoveRepository;
 import gal.usc.etse.es.servicios.repository.SpeciesRepository;
@@ -47,7 +45,7 @@ public class DexSyncService {   // ApplicationRunner es una interfaz que se ejec
         this.speciesRepository = speciesRepository;
     }
 
-    // Una sola transacción: si algo falla, la BD queda como estaba y la app no arranca
+    // Una sola transacción -> si algo falla, la BD queda como estaba y la app no arranca
     @Transactional
     public void sync() {
         DexSeed.MovesFile moves = read(movesResource, DexSeed.MovesFile.class);

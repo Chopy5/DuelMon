@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -23,9 +24,8 @@ import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 
 // Transporte HTTP del combate (versión polling). Solo traduce HTTP <-> BattleService.
 // Migrar a SSE = añadir otro controlador con SseEmitter; este puede quedarse como respaldo.
-// El jugador es el usuario autenticado (el sujeto del JWT es el UUID del entrenador).
 @RestController
-@RequestMapping(V1 + "/battles")
+@RequestMapping( V1+ "/battles")
 public class BattleController {
 
     private final BattleService battleService;
@@ -36,8 +36,10 @@ public class BattleController {
 
     // Foto completa desde mi perspectiva (para pintar la pantalla o reconectar)
     @GetMapping("/{battleId}")
-    public BattleView getBattle(@PathVariable UUID battleId, Authentication authentication) {
-        return battleService.getView(battleId, playerId(authentication));
+    public BattleView getBattle(@PathVariable UUID battleId,
+                                Authentication authentication) {
+        UUID playerId = UUID.fromString(authentication.getName());
+        return battleService.getView(battleId, playerId);
     }
 
     // POLLING: eventos posteriores a "after". Primera llamada: after=0
@@ -45,7 +47,8 @@ public class BattleController {
     public BattleEventsResponse getEvents(@PathVariable UUID battleId,
                                           Authentication authentication,
                                           @RequestParam(defaultValue = "0") @Min(0) int after) {
-        return BattleEventsResponse.from(battleService.poll(battleId, playerId(authentication), after));
+        UUID playerId = UUID.fromString(authentication.getName());
+        return BattleEventsResponse.from(battleService.poll(battleId, playerId, after));
     }
 
     // 202: la acción se ha registrado; el resultado se ve por los eventos
@@ -54,16 +57,15 @@ public class BattleController {
     public void submitAction(@PathVariable UUID battleId,
                              Authentication authentication,
                              @Valid @RequestBody BattleActionRequest request) {
-        battleService.submitAction(battleId, playerId(authentication), request.turn(), request.toAction());
+        UUID playerId = UUID.fromString(authentication.getName());
+        battleService.submitAction(battleId, playerId, request.turn(), request.toAction());
     }
 
     @PostMapping("/{battleId}/forfeit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void forfeit(@PathVariable UUID battleId, Authentication authentication) {
-        battleService.forfeit(battleId, playerId(authentication));
-    }
-
-    private static UUID playerId(Authentication authentication) {
-        return UUID.fromString(authentication.getName());
+    public void forfeit(@PathVariable UUID battleId,
+                        Authentication authentication) {
+        UUID playerId = UUID.fromString(authentication.getName());
+        battleService.forfeit(battleId, playerId);
     }
 }

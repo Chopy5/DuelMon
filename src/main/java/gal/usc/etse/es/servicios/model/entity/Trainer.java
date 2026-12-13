@@ -5,21 +5,26 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.hibernate.annotations.Check;
 import org.hibernate.annotations.CreationTimestamp;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.*;
 
 @Entity
-@Table(name = "trainers")
+@Table(name = "trainers",check = @CheckConstraint(
+        name = "trainers_personal_data_check", // Check de que solo tenga los atributos a null si es una cuenta borrada
+        constraint = "deleted_at IS NOT NULL OR (username IS NOT NULL AND username_lower IS NOT NULL AND mail IS NOT NULL AND password_hash IS NOT NULL)"))
 @Getter
-// SIN SETTERS
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Trainer {
 
     public static final int USERNAME_MAX = 50;
     public static final int EMAIL_MAX = 150;
+
+    // Nombre para usuarios eliminados
+    public static final String DELETED_NAME = "Usuario eliminado";
 
     // Rol fijo usuario para todos
     public static final String ROLE_USER = "USER";
@@ -34,25 +39,29 @@ public class Trainer {
 
     public String getRole() { return role; }
 
-    @Column(nullable = false, length = USERNAME_MAX)
-    private String username;
+    @Column(nullable = true, length = USERNAME_MAX)
+    private @Nullable String username;
 
     // Distingue usuarios por versión lowercase
-    @Column(name = "username_lower", nullable = false, unique = true, length = USERNAME_MAX)
-    private String usernameLower;
+    @Column(name = "username_lower", nullable = true, unique = true, length = USERNAME_MAX)
+    private @Nullable String usernameLower;
 
-    @Column(nullable = false, unique = true, length = EMAIL_MAX)
-    private String mail;
+    @Column(nullable = true, unique = true, length = EMAIL_MAX)
+    private @Nullable String mail;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
-    private String passwordHash;
+    @Column(name = "password_hash", nullable = true, length = 100)
+    private @Nullable String passwordHash;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "avatar_id", nullable = false)
+    private Avatar avatar;
 
     @CreationTimestamp
     @Column(name = "registered_at", nullable = false, updatable = false)
     private Instant registeredAt;
 
     @Column(name = "deleted_at", nullable = true)
-    private Instant deletedAt;
+    private @Nullable Instant deletedAt;
 
     @Column(nullable = false)
     private int coins;
@@ -62,7 +71,7 @@ public class Trainer {
     @MapKey(name = "mode") // Indicamos a Hibernate que la clave es el atributo mode de BattleMode -> sino no sabe donde buscarlo en la BD
     private Map<BattleMode, TrainerStat> stats = new HashMap<>();
 
-    public Trainer(String username, String mail, String passwordHash) {
+    public Trainer(String username, String mail, String passwordHash, Avatar avatar) {
         this.username = username.trim();
         this.usernameLower = username.trim().toLowerCase(Locale.ROOT);
         this.mail = mail.trim().toLowerCase(Locale.ROOT);
@@ -74,15 +83,17 @@ public class Trainer {
             this.stats.put(mode, new TrainerStat(this, mode));
         }
 
+        this.avatar = avatar;
+
     }
 
     // Función para borrar los datos personales de un usuario
     public void anonymize() {
         this.deletedAt = Instant.now();
-        this.username = "deleted-" + id; // Guarda el nombre con el id
-        this.usernameLower = this.username;     // libera el nombre original
-        this.mail = id + "@deleted.invalid";   // libera el correo
-        this.passwordHash = "!";                // ningún login puede coincidir con esto
+        this.username = null;
+        this.usernameLower = null;
+        this.mail = null;
+        this.passwordHash = null;
     }
 
     // Función para ver si un usuario ha sido borrado
@@ -93,20 +104,6 @@ public class Trainer {
         this.usernameLower = username.toLowerCase(java.util.Locale.ROOT);
     }
 
-    // Dentro de Trainer.java
-    public void changeUsername(String newUsername) {
-        this.username = newUsername;
-        this.usernameLower = newUsername.toLowerCase(java.util.Locale.ROOT);
-    }
-
-    public void changeMail(String newMail) {
-        this.mail = newMail;
-    }
-
-    public void changePasswordHash(String newPasswordHash) {
-        this.passwordHash = newPasswordHash;
-    }
-
     public void setMail(String mail) {
         this.mail = mail;
     }
@@ -114,5 +111,10 @@ public class Trainer {
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
+
+    public void setAvatar(Avatar avatar) {
+        this.avatar = avatar;
+    }
+
 
 }
