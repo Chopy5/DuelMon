@@ -1,0 +1,104 @@
+Avatares de entrenador para DuelMon (88 imagenes)
+
+Dónde ponerlos: src/main/resources/static/avatars/ (solo copia las que quieras usar)
+Nombres: minúsculas, sin espacios ni tildes. Avatar por defecto del Doc: cynthia (Trainer.DEFAULT_AVATAR).
+Origen: repositorio de sprites de Smogon / Pokémon Showdown (github.com/smogon/sprites).
+Es arte de Nintendo / Game Freak: úsalo solo en la práctica, sin publicarlo.
+Tamaño: unos 40 x 80 px por imagen.
+
+
+Protagonistas y rivales:
+  cynthia.png
+  lucas.png
+  dawn.png
+  barry.png
+  red.png
+  blue.png
+  ethan.png
+  lyra.png
+  silver.png
+  brendan.png
+  may.png
+  hilbert.png
+  hilda.png
+  nate.png
+  rosa.png
+  n.png
+  cheren.png
+  bianca.png
+  leaf.png
+  oak.png
+
+Campeones y Alto Mando:
+  lance.png
+  steven.png
+  wallace.png
+  iris.png
+  alder.png
+  karen.png
+  will.png
+  bruno.png
+  drake.png
+  glacia.png
+  phoebe.png
+  sidney.png
+  lorelei.png
+  agatha.png
+  caitlin.png
+  shauntal.png
+  grimsley.png
+  marshal.png
+
+Lideres de gimnasio:
+  brock.png
+  misty.png
+  erika.png
+  sabrina.png
+  koga.png
+  blaine.png
+  giovanni.png
+  lt_surge.png
+  falkner.png
+  bugsy.png
+  whitney.png
+  morty.png
+  chuck.png
+  jasmine.png
+  pryce.png
+  clair.png
+  roxanne.png
+  brawly.png
+  wattson.png
+  flannery.png
+  norman.png
+  winona.png
+  elesa.png
+  skyla.png
+  lenora.png
+  burgh.png
+  drayden.png
+  cilan.png
+  candice.png
+  fantina.png
+  volkner.png
+  crasher_wake.png
+  roark.png
+  gardenia.png
+  maylene.png
+  byron.png
+
+Villanos:
+  archie.png
+  maxie.png
+  cyrus.png
+  ghetsis.png
+  colress.png
+  courtney.png
+  tabitha.png
+  proton.png
+  petrel.png
+  ariana.png
+  archer.png
+  jupiter.png
+  mars.png
+  saturn.png
