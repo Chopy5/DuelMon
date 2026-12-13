@@ -1,6 +1,8 @@
 package gal.usc.etse.es.servicios.repository;
 
 import gal.usc.etse.es.servicios.model.entity.FriendRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -14,13 +16,16 @@ import java.util.UUID;
 
 public interface FriendRequestRepository extends JpaRepository<FriendRequest, UUID> {
 
-    // Buscar todas las recibidas (IN)
-    @EntityGraph(attributePaths = {"sender", "receiver"})
-    List<FriendRequest> findByReceiverIdAndExpiresAtAfter(UUID receiverId, Instant now);
+    // Cuenta numero de solicitudes enviadas por él pendientes
+    long countBySenderIdAndExpiresAtAfter(UUID senderId, Instant now);
 
-    // Buscar todas las enviadas (OUT)
+    // Buscar todas las recibidas (IN) ordenadas de nuevas a viejas
     @EntityGraph(attributePaths = {"sender", "receiver"})
-    List<FriendRequest> findBySenderIdAndExpiresAtAfter(UUID senderId, Instant now);
+    Page<FriendRequest> findByReceiverIdAndExpiresAtAfterOrderByCreatedAtDesc(UUID receiverId, Instant now, Pageable pageable);
+
+    // Buscar todas las enviadas (OUT) ordenadas de nuevas a viejas
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    Page<FriendRequest> findBySenderIdAndExpiresAtAfterOrderByCreatedAtDesc(UUID senderId, Instant now, Pageable pageable);
 
     // Encontrar por id con datos completos de entrenadores
     @EntityGraph(attributePaths = {"sender", "receiver"})

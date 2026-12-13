@@ -3,6 +3,7 @@ package gal.usc.etse.es.servicios.service;
 import gal.usc.etse.es.servicios.exceptions.*;
 import gal.usc.etse.es.servicios.model.dto.FriendRequestResponse;
 import gal.usc.etse.es.servicios.model.dto.FriendResponse;
+import gal.usc.etse.es.servicios.model.dto.PageResponse;
 import gal.usc.etse.es.servicios.model.entity.FriendRequest;
 import gal.usc.etse.es.servicios.model.entity.Friendship;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
@@ -11,9 +12,11 @@ import gal.usc.etse.es.servicios.repository.FriendRequestRepository;
 import gal.usc.etse.es.servicios.repository.FriendshipRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Pageable;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -28,6 +31,8 @@ public class FriendService {
     private final TrainerRepository trainerRepository;
     private final Duration requestTtl;
     private final String baseAvatarUrl;
+
+    private static final int MAX_PENDING_SENT = 50;
 
     public FriendService(FriendRequestRepository requestRepository,
                          FriendshipRepository friendshipRepository,
@@ -69,24 +74,29 @@ public class FriendService {
         }
 
         if (requestRepository.existsBySenderIdAndReceiverId(other, me)) {
-            throw new FriendRequestConflictException("Esa persona ya te ha enviado una solicitud: acéptala");
+            throw new FriendRequestConflictException("Esa persona ya te ha enviado una solicitud, acéptala");
+        }
+
+        // Nos aseguramos que no tieene más de 50 solicitudes pendientes enviadas
+        if (requestRepository.countBySenderIdAndExpiresAtAfter(me, Instant.now()) >= MAX_PENDING_SENT) {
+            throw new FriendRequestConflictException("Has alcanzado el máximo de solicitudes pendientes, cancela alguna para enviar más");
         }
 
         FriendRequest saved = requestRepository.save(new FriendRequest(sender, receiver, requestTtl));
         return FriendRequestResponse.from(saved, baseAvatarUrl);
     }
 
-    public List<FriendRequestResponse> listRequests(UUID me, FriendRequestDirection direction) {
+    public PageResponse<FriendRequestResponse> listRequests(UUID me, FriendRequestDirection direction, Pageable pageable) {
         Instant now = Instant.now();
 
-        List<FriendRequest> found;
+        Page<FriendRequest> found;
         if (direction == FriendRequestDirection.IN) {
-            found = requestRepository.findByReceiverIdAndExpiresAtAfter(me, now);
+            found = requestRepository.findByReceiverIdAndExpiresAtAfterOrderByCreatedAtDesc(me, now, pageable);
         } else {
-            found = requestRepository.findBySenderIdAndExpiresAtAfter(me, now);
+            found = requestRepository.findBySenderIdAndExpiresAtAfterOrderByCreatedAtDesc(me, now, pageable);
         }
 
-        return found.stream().map(r -> FriendRequestResponse.from(r, baseAvatarUrl)).toList();
+        return PageResponse.of(found, r -> FriendRequestResponse.from(r, baseAvatarUrl));
     }
 
     @Transactional
@@ -101,6 +111,9 @@ public class FriendService {
         }
 
         Friendship friendship = friendshipRepository.save(new Friendship(request));
+
+        request.accept(); // Cambiamos a accepted (no se usa)
+
         requestRepository.delete(request);
         return FriendResponse.from(request.getSender(), friendship.getCreatedAt(), baseAvatarUrl);
     }
@@ -117,16 +130,23 @@ public class FriendService {
             throw new FriendRequestNotFoundException(requestId);
         }
 
+        // Si era el receptor, pasa a rechazada (no se usa)
+        if (request.getReceiver().getId().equals(me)) {
+            request.reject();
+        }
+
         requestRepository.delete(request);
 
         }
 
-    public List<FriendResponse> listFriends(UUID me) {
-        return friendshipRepository.findAllOf(me).stream()
-                .map(f -> FriendResponse.from(
-                        f.getTrainer1().getId().equals(me) ? f.getTrainer2() : f.getTrainer1(),
-                        f.getCreatedAt(), baseAvatarUrl))
-                .toList();
+    public PageResponse<FriendResponse> listFriends(UUID me, Pageable pageable) {
+
+        Page<Friendship> friendships = friendshipRepository.findAllOf(me, pageable);
+
+        // Para cada amistad, el amigo es el que su id no es el del usuario actual
+        return PageResponse.of(friendships, f -> FriendResponse.from(
+                f.getTrainer1().getId().equals(me) ? f.getTrainer2() : f.getTrainer1(),
+                f.getCreatedAt(), baseAvatarUrl));
     }
 
     @Transactional

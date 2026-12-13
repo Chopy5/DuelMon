@@ -6,10 +6,11 @@ import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.RefreshToken;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
-import gal.usc.etse.es.servicios.repository.AvatarRepository;
+import gal.usc.etse.es.servicios.service.AvatarService;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.JwtService;
+import gal.usc.etse.es.servicios.security.TokenHasher;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,8 +36,9 @@ public class AuthService {
     private final TrainerRepository trainerRepository;
     private final PasswordEncoder passwordEncoder;
     private final Duration refreshTtl;
-    private final AvatarRepository avatarRepository;
+    private final AvatarService avatarService;
     private final String baseAvatarUrl;
+    private final TokenHasher tokenHasher;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtService jwtService,
@@ -44,16 +46,18 @@ public class AuthService {
                        TrainerRepository trainerRepository,
                        PasswordEncoder passwordEncoder,
                        @Value("${duelmon.auth.refresh-ttl:7d}") Duration refreshTtl,
-                        AvatarRepository avatarRepository,
-                       @Value("${duelmon.app.base-url}${duelmon.avatars.base-url}") String baseAvatarUrl) {
+                       AvatarService avatarService,
+                       @Value("${duelmon.app.base-url}${duelmon.avatars.base-url}") String baseAvatarUrl,
+                       TokenHasher tokenHasher) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
         this.refreshTtl = refreshTtl;
-        this.avatarRepository = avatarRepository;
+        this.avatarService = avatarService;
         this.baseAvatarUrl = baseAvatarUrl;
+        this.tokenHasher = tokenHasher;
     }
 
     // Para registrarse -> devuelve el entrenador, no tokens (eso cuando login)
@@ -74,8 +78,7 @@ public class AuthService {
             throw new DuplicateResourceException("Ese nombre de usuario ya existe");
         }
 
-        Avatar avatar = avatarRepository.findById(Avatar.DEFAULT_ID)
-                .orElseThrow(() -> new IllegalStateException("Falta el avatar por defecto en la BD"));
+        Avatar avatar = avatarService.getDefault();
 
         // Construimos el usuario, con la contraseña cifrada
         Trainer trainer = new Trainer(username, mail, passwordEncoder.encode(request.password()), avatar);
@@ -120,19 +123,24 @@ public class AuthService {
         // NO METEMOS SESIÓN ÚNICA, QUE PUEDA USAR VARIOS DISPOSITIVOS
         // refreshTokenRepository.deleteByUsuario(usuario);
 
+        String tokenId = UUID.randomUUID().toString();
         // En el tema usan setters -> nosotros mejor no lo exponemos y hacemos todo con constructor
-        RefreshToken rt = new RefreshToken(UUID.randomUUID().toString(), trainer, Instant.now().plus(refreshTtl));
+        // Hasheamos el UID del token al meterlo en la BD
+        RefreshToken rt = new RefreshToken(tokenHasher.sha256(tokenId), trainer, Instant.now().plus(refreshTtl));
 
         refreshTokenRepository.save(rt);
-        return rt.getToken();
+        return tokenId; // Al cliente le devolvemos el token sin hashear
     }
 
     // Valida un refresh token y emite un par nuevo aplicando rotación (invalida el usado anterior)
     @Transactional
     public TokenResponse refresh(String receivedToken) {
 
+        // Hasheamos el token
+        String hash = tokenHasher.sha256(receivedToken);
+
         // Buscamos token refresh en la BD y que no esté revocado
-        RefreshToken rt = refreshTokenRepository.findByTokenAndRevokedFalse(receivedToken)
+        RefreshToken rt = refreshTokenRepository.findByTokenAndRevokedFalse(hash)
                 .orElseThrow(() -> new InvalidCredentialsException("Refresh token inválido o revocado"));
 
         // Comprobamos que el token no esté caducado -> OJO QUE ESTOS NO SE BORRAN -> SE BORRAN CON CRON CADA X TIEMPO
@@ -140,8 +148,13 @@ public class AuthService {
             throw new InvalidCredentialsException("Refresh token caducado. Inicia sesión de nuevo");
         }
 
-        // Si el token está bien, se revoca (elimina)
-        refreshTokenRepository.delete(rt);
+
+
+        // Si delete borra algo, devuelve 1 fila borrada
+        // Si devuelve 0 es que alguien ya había consumido el token (evitamos carreras)
+        if (refreshTokenRepository.deleteByToken(hash) == 0) {
+            throw new InvalidCredentialsException("Refresh token inválido o revocado");
+        }
 
         // El access token no se revoca -> no se guarda en ningun sitio, serviria hasta que caducase, por eso es corto
 
@@ -154,8 +167,9 @@ public class AuthService {
     // Revoca el refresh token al cerrar sesión
     @Transactional
     public void logout(String receivedToken) {
-        refreshTokenRepository.findByTokenAndRevokedFalse(receivedToken)
-                .ifPresent(refreshTokenRepository::delete);
+        // Hasheamos el token
+        String hash = tokenHasher.sha256(receivedToken);
+        refreshTokenRepository.deleteByToken(hash);
     }
 
     // Metodo para emitir un par de tokens

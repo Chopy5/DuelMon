@@ -25,6 +25,7 @@ public record SpeciesResponse(
         // Pasamos solo los IDs de los movimientos, no la tabla completa
         List<String> moveIds = entity.getLearnset().stream()
                 .map(Move::getId)
+                .sorted()
                 .toList();
 
         return new SpeciesResponse(

@@ -1,5 +1,6 @@
 package gal.usc.etse.es.servicios.model.entity;
 
+import gal.usc.etse.es.servicios.model.enums.FriendRequestStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -20,6 +21,11 @@ public class FriendRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    // Ahora mismo no tiene uso, pero por si en el futuro
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private FriendRequestStatus status = FriendRequestStatus.PENDING;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "sender_id")
@@ -44,5 +50,13 @@ public class FriendRequest {
 
     public boolean isExpired() {
         return expiresAt.isBefore(Instant.now());
+    }
+
+    public void accept() {
+        this.status = FriendRequestStatus.ACCEPTED;
+    }
+
+    public void reject() {
+        this.status = FriendRequestStatus.REJECTED;
     }
 }

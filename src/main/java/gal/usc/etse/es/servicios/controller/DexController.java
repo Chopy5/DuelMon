@@ -1,17 +1,25 @@
 package gal.usc.etse.es.servicios.controller;
+import gal.usc.etse.es.servicios.model.dto.PageResponse;
 import gal.usc.etse.es.servicios.model.dto.SpeciesResponse;
 import gal.usc.etse.es.servicios.model.dto.SpeciesSummary;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import gal.usc.etse.es.servicios.model.dto.MoveResponse;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
-import gal.usc.etse.es.servicios.service.DexService;
+import gal.usc.etse.es.servicios.service.MovesService;
+import gal.usc.etse.es.servicios.service.SpeciesService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -21,7 +29,13 @@ public class DexController {
     // Longitud máxima de un identificador
     private static final int ID_MAX = 50;
 
-    private final DexService dexService;
+    // Usamos Etags para la pokedex -> cliente guarda la copia pero pregunta al servidor antes de usarla por si hay una mas nueva
+    private static final CacheControl DEX_CACHE = CacheControl.noCache().cachePublic();
+
+    private static final int PAGE_SIZE_MAX = 100;
+
+    private final SpeciesService speciesService;
+    private final MovesService movesService;
     //Autowired especifica que la clase necesita una instancia de un Service en este caso
     //Al arrancar, Spring hace una pasada por todo el codigo comprobando las anotaciones, generando un registro de definiciones
     //En esta caso, la anotacion @Service sigue el patron Singleton
@@ -31,23 +45,29 @@ public class DexController {
     // NO TENEMOS DEFAULTVALUE "" en los prefijos porque los nulls los gestiona el servicio
 
     @Autowired //No se necesita si hay un solo constructor pero bueno
-    public DexController(DexService dexService) {
-        this.dexService = dexService;
+    public DexController(SpeciesService speciesService, MovesService movesService) {
+        this.speciesService = speciesService;
+        this.movesService = movesService;
     }
 
     @GetMapping(path = "/species", version = "1.0+")  //GetMapping es para rutas de endpoints concretos, en este caso GET
-    public ResponseEntity<List<SpeciesSummary>> getPokemons(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
-                                               @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
-                                               @RequestParam(value = "type", required = false) @Nullable PokemonType type) { // parametro opcional de tipo del query, String
+    public ResponseEntity<PageResponse<SpeciesSummary>> getPokemons(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
+                                                       @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
+                                                       @RequestParam(value = "type", required = false) @Nullable PokemonType type,
+                                                       @RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
+                                                       @RequestParam(value = "size", defaultValue = "100") @Min(1) @Max(PAGE_SIZE_MAX) int size) {
 
-        return ResponseEntity.ok(dexService.searchSpecies(prefix, type));
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok()
+                .cacheControl(DEX_CACHE)
+                .body(speciesService.searchSpecies(prefix, type, pageable));
     }
 
     @GetMapping(path = "/species/{pokemonId}", version = "1.0+")
     public ResponseEntity<SpeciesResponse> getPokemon(
         @PathVariable("pokemonId") @NotBlank @Size(max = ID_MAX) String pokemonId) {
 
-        return ResponseEntity.ok(this.dexService.getPokemon(pokemonId));
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.speciesService.getPokemon(pokemonId));
     }
 
     @GetMapping(path = "/species/{pokemonId}/moves", version = "1.0+")
@@ -57,22 +77,25 @@ public class DexController {
         @RequestParam(value = "type", required = false) @Nullable PokemonType type,
         @RequestParam(value = "category", required = false) @Nullable MoveClass category) {
 
-        return ResponseEntity.ok(this.dexService.searchPokemonMoves(pokemonId,prefix,type,category));
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.searchPokemonMoves(pokemonId, prefix, type, category));
     }
 
     @GetMapping(path = "/moves", version = "1.0+")
-    public ResponseEntity<List<MoveResponse>> getMoves(
+    public ResponseEntity<PageResponse<MoveResponse>> getMoves(
         @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
         @RequestParam(value = "type", required = false) @Nullable PokemonType type,
-        @RequestParam(value = "category", required = false) @Nullable MoveClass category) { //special/physical/status
+        @RequestParam(value = "category", required = false) @Nullable MoveClass category,
+        @RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
+        @RequestParam(value = "size", defaultValue = "100") @Min(1) @Max(PAGE_SIZE_MAX) int size) { //special/physical/status
 
-        return ResponseEntity.ok(this.dexService.searchMoves(prefix,type,category));
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.searchMoves(prefix, type, category, pageable));
     }
 
     @GetMapping(path = "/moves/{moveId}", version = "1.0+")
     public ResponseEntity<MoveResponse> getMove(
         @PathVariable("moveId") @NotBlank @Size(max = ID_MAX) String moveId) {
 
-        return ResponseEntity.ok(this.dexService.getMove(moveId));
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.getMove(moveId));
     }
 }

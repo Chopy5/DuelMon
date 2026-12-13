@@ -1,10 +1,13 @@
 package gal.usc.etse.es.servicios.model.dto;
 
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.model.entity.TrainerStat;
 
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 // DTO para respuesta de entrenador para el propio usuario
@@ -21,6 +24,7 @@ public record MyTrainerResponse(
 
         // Pasamos a resposta todas as estadísticas do usuario
         List<TrainerStatResponse> stats = trainer.getStats().values().stream()
+                .sorted(Comparator.comparing(TrainerStat::getMode)) // Siempre en el mismo orden
                 .map(TrainerStatResponse::from)
                 .toList();
 

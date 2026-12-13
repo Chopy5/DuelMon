@@ -20,9 +20,9 @@ public class RefreshToken {
     @Column(nullable = false, updatable = false)
     private UUID id;
 
-    // El UUID guardado como token -> length 36 porque es lo que mide un UUID
+    // El UUID guardado como token -> length 64 porque es lo que mide el hash
     // Opaco y de larga duración -> NO es un JWT, es un UUID aleatorio
-    @Column(nullable = false, unique = true, updatable = false, length = 36)
+    @Column(nullable = false, unique = true, updatable = false, length = 64)
     private String token;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

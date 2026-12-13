@@ -5,6 +5,8 @@ import gal.usc.etse.es.servicios.model.entity.Move;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,7 +26,8 @@ public interface MoveRepository extends JpaRepository<Move, String> {
           AND (:category IS NULL OR m.category = :category)
         ORDER BY m.id
         """)
-    List<Move> search(@Param("idPrefix") String idPrefix,
+    Page<Move> search(@Param("idPrefix") String idPrefix,
                       @Nullable @Param("type") PokemonType type,
-                      @Nullable @Param("category") MoveClass category);
+                      @Nullable @Param("category") MoveClass category,
+                      Pageable pageable);
 }

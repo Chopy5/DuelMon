@@ -11,6 +11,8 @@ package gal.usc.etse.es.servicios.repository;
 import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -41,7 +43,7 @@ public interface SpeciesRepository extends JpaRepository<Species, String> {
         SELECT s FROM Species s
         WHERE s.id LIKE CONCAT(:idPrefix, '%')
           AND (:type IS NULL OR :type IN (s.primaryType, s.secondaryType))
-        ORDER BY s.number
+        ORDER BY s.name
     """)
-    List<Species> search(@Param("idPrefix") String idPrefix, @Param("type") @Nullable PokemonType type);
+    Page<Species> search(@Param("idPrefix") String idPrefix, @Param("type") @Nullable PokemonType type, Pageable pageable);
 }

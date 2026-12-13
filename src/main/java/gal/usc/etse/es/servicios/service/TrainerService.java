@@ -27,8 +27,7 @@ public class TrainerService {
     private final TrainerRepository trainerRepository;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final AvatarRepository avatarRepository;
-
+    private final AvatarService avatarService;
     private final String baseAvatarUrl;
 
     private final FriendService friendService;
@@ -39,13 +38,13 @@ public class TrainerService {
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
                           PasswordEncoder passwordEncoder,
-                          RefreshTokenRepository refreshTokenRepository, AvatarRepository avatarRepository,
+                          RefreshTokenRepository refreshTokenRepository, AvatarService avatarService,
                           @Value("${duelmon.app.base-url}${duelmon.avatars.base-url}") String baseAvatarUrl,
                           FriendService friendService) {
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
         this.refreshTokenRepository = refreshTokenRepository;
-        this.avatarRepository = avatarRepository;
+        this.avatarService = avatarService;
         this.baseAvatarUrl = baseAvatarUrl;
         this.friendService = friendService;
     }
@@ -109,10 +108,7 @@ public class TrainerService {
 
         // Lo mismo con el avatar
         if (request.avatar() != null) {
-            // Comprabamos que ese avatar existe
-            Avatar avatar = avatarRepository.findById(request.avatar())
-                    .orElseThrow(() -> new InvalidInputException("Ese avatar no existe"));
-            trainer.setAvatar(avatar);
+            trainer.setAvatar(avatarService.findById(request.avatar()));
         }
 
         return MyTrainerResponse.from(trainer, baseAvatarUrl);

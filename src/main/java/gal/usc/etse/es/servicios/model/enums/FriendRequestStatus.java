@@ -1,5 +1,5 @@
 package gal.usc.etse.es.servicios.model.enums;
 
 public enum FriendRequestStatus {
-    ACCEPTED // Por ahora solo hay esto jeje
+    ACCEPTED, PENDING, REJECTED // Por ahora no se usa realmetne pero lo dejamos por si en el futuro
 }

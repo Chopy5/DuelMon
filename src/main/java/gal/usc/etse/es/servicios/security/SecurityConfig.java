@@ -32,6 +32,12 @@ public class SecurityConfig {
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
 
     public SecurityConfig(@Value("${duelmon.jwt.secret}") String jwtSecret, RestAuthenticationEntryPoint authenticationEntryPoint) {
+
+        // Comprobamos que el secret es correcto
+        if (jwtSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("El secreto debe tener al menos 32 bytes");
+        }
+
         this.jwtSecret = jwtSecret;
         this.authenticationEntryPoint = authenticationEntryPoint;
     }
@@ -60,6 +66,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(API + "/auth/**").permitAll()                  // cosas de autenticación
                         .requestMatchers(HttpMethod.GET, API + "/dex/**").permitAll()   // pokedex
+                        .requestMatchers(HttpMethod.GET, API + "/avatars").permitAll() // avatares
                         .requestMatchers("/sprites/**", "/cries/**", "/avatars/**").permitAll()       // los sprites, sonidos y avatares
                         .anyRequest().authenticated())
 

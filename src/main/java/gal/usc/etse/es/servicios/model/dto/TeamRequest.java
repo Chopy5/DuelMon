@@ -14,8 +14,7 @@ public record TeamRequest(
 
         @NotNull(message = "La lista de Pokémon no puede ser nula")
         @Size(max = 6, message = "Un equipo no puede tener más de 6 Pokémon")
-        @Valid
-        List<TeamPokemonRequest> pokemon
+        List<@Valid TeamPokemonRequest> pokemon
 ) {
     public record TeamPokemonRequest(
             @NotBlank(message = "El identificador del Pokémon no puede estar vacío")
