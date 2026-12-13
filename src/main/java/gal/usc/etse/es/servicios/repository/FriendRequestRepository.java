@@ -6,43 +6,31 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface FriendRequestRepository extends JpaRepository<FriendRequest, UUID> {
+@Repository
+public interface FriendRequestRepository extends JpaRepository<FriendRequest, Long> {
 
-    // Buscar todas las recibidas (IN)
+    // Con emisor y receptor ya cargados (son LAZY en la entidad)
     @EntityGraph(attributePaths = {"sender", "receiver"})
-    List<FriendRequest> findByReceiverIdAndExpiresAtAfter(UUID receiverId, Instant now);
+    Optional<FriendRequest> findWithTrainersById(Long id);
 
-    // Buscar todas las enviadas (OUT)
+    // Solicitudes recibidas / enviadas que todavía no han caducado (createdAt > cutoff), las más recientes primero
     @EntityGraph(attributePaths = {"sender", "receiver"})
-    List<FriendRequest> findBySenderIdAndExpiresAtAfter(UUID senderId, Instant now);
+    List<FriendRequest> findByReceiverIdAndCreatedAtAfterOrderByCreatedAtDesc(UUID receiverId, Instant cutoff);
 
-    // Encontrar por id con datos completos de entrenadores
     @EntityGraph(attributePaths = {"sender", "receiver"})
-    Optional<FriendRequest> findWithTrainersById(UUID id);
+    List<FriendRequest> findBySenderIdAndCreatedAtAfterOrderByCreatedAtDesc(UUID senderId, Instant cutoff);
 
-    // Comprobar si ya hay una solicitud de a a b
     boolean existsBySenderIdAndReceiverId(UUID senderId, UUID receiverId);
 
-
-    // Borra todas las solicitudes caducadas entre 2 personas concretas
-    @Modifying
-    @Query("delete from FriendRequest r where r.expiresAt < :now and " +
-            "((r.sender.id = :a and r.receiver.id = :b) or (r.sender.id = :b and r.receiver.id = :a))")
-    void deleteExpiredBetween(@Param("a") UUID a, @Param("b") UUID b, @Param("now") Instant now);
-
-    // Borrar todas las solicitudes de uno -> para cuando borra la cuenta
-    @Modifying
-    @Query("delete from FriendRequest r where r.sender.id = :id or r.receiver.id = :id")
-    void deleteAllOf(@Param("id") UUID id);
-
-    // Borrar todas las solicitudes caducadas
-    @Modifying
-    @Query("delete from FriendRequest r where r.expiresAt < :now")
-    int deleteAllExpired(@Param("now") Instant now);
+    // Borra las caducadas (si no, la restricción única emisor+receptor impediría volver a enviar)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from FriendRequest r where r.createdAt < :cutoff")
+    int deleteExpired(@Param("cutoff") Instant cutoff);
 }
