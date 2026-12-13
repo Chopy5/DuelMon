@@ -18,6 +18,9 @@ public interface TrainerRepository extends JpaRepository<Trainer, UUID> {
     @EntityGraph(attributePaths = "stats")
     Optional<Trainer> findWithStatsByIdAndDeletedAtIsNull(UUID id);
 
+    @EntityGraph(attributePaths = "stats")
+    Optional<Trainer> findWithStatsByUsernameLowerAndDeletedAtIsNull(String usernameLower);
+
     // Encuentra entrenador, pero sin sus datos completos de estadisticas -> para amistades
     Optional<Trainer> findByIdAndDeletedAtIsNull(UUID id);
 

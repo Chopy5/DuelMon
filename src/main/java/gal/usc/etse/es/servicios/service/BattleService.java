@@ -29,9 +29,7 @@ public class BattleService {
     private final ApplicationEventPublisher publisher;
     private final TeamBuilderService teamBuilderService;
 
-    public BattleService(BattleRegistry registry,
-                         BattleEngine engine,
-                         ApplicationEventPublisher publisher,
+    public BattleService(BattleRegistry registry, BattleEngine engine, ApplicationEventPublisher publisher,
                          TeamBuilderService teamBuilderService) {
         this.registry = registry;
         this.engine = engine;
@@ -104,6 +102,7 @@ public class BattleService {
             int before = session.lastSeq();
             session.finish(slot.opposite(), BattleEvent.EndReason.FORFEIT);
             publishIfChanged(session, before);
+            publishFinished(session);
         }
     }
 
@@ -133,11 +132,20 @@ public class BattleService {
             engine.resolve(session);
         }
         publishIfChanged(session, before);
-        // TODO: si el combate ha terminado, guardar el historial (UUID, usuarios, ganador, equipos, timestamp)
+        if (session.getPhase() == BattlePhase.FINISHED) publishFinished(session);
     }
 
     private void publishIfChanged(BattleSession session, int seqBefore) {
         if (session.lastSeq() > seqBefore) publishUpdate(session);
+    }
+
+    // Se llama una sola vez por combate (solo se puede terminar desde un estado no terminado).
+    // Lo escuchan FriendshipService (cara a cara) y, mañana, el historial de combates.
+    private void publishFinished(BattleSession session) {
+        PlayerSlot winner = session.getWinner();
+        publisher.publishEvent(new BattleFinishedEvent(session.getId(), session.getMode(),
+                session.side(PlayerSlot.P1).getPlayerId(), session.side(PlayerSlot.P2).getPlayerId(),
+                winner == null ? null : session.side(winner).getPlayerId()));
     }
 
     private void publishUpdate(BattleSession session) {

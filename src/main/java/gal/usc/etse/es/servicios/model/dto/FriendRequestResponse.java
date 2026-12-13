@@ -7,10 +7,10 @@ import java.util.UUID;
 
 public record FriendRequestResponse(UUID id, TrainerSummary sender, TrainerSummary receiver,
                                     Instant createdAt, Instant expiresAt) {
-    public static FriendRequestResponse from(FriendRequest r, String baseAvatarUrl) {
-        return new FriendRequestResponse(r.getId(),
-                TrainerSummary.from(r.getSender(), baseAvatarUrl),
-                TrainerSummary.from(r.getReceiver(), baseAvatarUrl),
-                r.getCreatedAt(), r.getExpiresAt());
+    public static FriendRequestResponse from(FriendRequest request, String baseAvatarUrl) {
+        return new FriendRequestResponse(request.getId(),
+                TrainerSummary.from(request.getSender(), baseAvatarUrl),
+                TrainerSummary.from(request.getReceiver(), baseAvatarUrl),
+                request.getCreatedAt(), request.getExpiresAt());
     }
 }

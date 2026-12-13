@@ -8,12 +8,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public interface FriendRequestRepository extends JpaRepository<FriendRequest, UUID> {
 
     // Cuenta numero de solicitudes enviadas por él pendientes
@@ -27,13 +29,23 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, UU
     @EntityGraph(attributePaths = {"sender", "receiver"})
     Page<FriendRequest> findBySenderIdAndExpiresAtAfterOrderByCreatedAtDesc(UUID senderId, Instant now, Pageable pageable);
 
-    // Encontrar por id con datos completos de entrenadores
+    // Con emisor y receptor ya cargados (son LAZY en la entidad)
     @EntityGraph(attributePaths = {"sender", "receiver"})
     Optional<FriendRequest> findWithTrainersById(UUID id);
 
-    // Comprobar si ya hay una solicitud de a a b
+    // Solicitudes recibidas / enviadas que todavía no han caducado (createdAt > cutoff), las más recientes primero
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    List<FriendRequest> findByReceiverIdAndCreatedAtAfterOrderByCreatedAtDesc(UUID receiverId, Instant cutoff);
+
+    @EntityGraph(attributePaths = {"sender", "receiver"})
+    List<FriendRequest> findBySenderIdAndCreatedAtAfterOrderByCreatedAtDesc(UUID senderId, Instant cutoff);
+
     boolean existsBySenderIdAndReceiverId(UUID senderId, UUID receiverId);
 
+    // Borra las caducadas (si no, la restricción única emisor+receptor impediría volver a enviar)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from FriendRequest r where r.createdAt < :cutoff")
+    int deleteExpired(@Param("cutoff") Instant cutoff);
 
     // Borra todas las solicitudes caducadas entre 2 personas concretas
     @Modifying
