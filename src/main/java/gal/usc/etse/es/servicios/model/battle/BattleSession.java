@@ -139,4 +139,9 @@ public class BattleSession {
     public void touch(){
         this.lastActivityAt = Instant.now();
     }
+
+    // Dentro de BattleSession.java (adapta 'log' al nombre de tu lista de BattleLogEntry)
+    public int getLastSeq() {
+        return log.isEmpty() ? 0 : log.getLast().seq();
+    }
 }
