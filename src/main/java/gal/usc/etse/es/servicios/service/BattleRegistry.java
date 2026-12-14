@@ -39,4 +39,6 @@ public class BattleRegistry {
                 .filter(s -> s.involves(playerId))
                 .toList();
     }
+
+    public List<BattleSession> all() { return List.copyOf(battles.values()); }
 }

@@ -26,6 +26,7 @@ public class BattleSession {
     private final Random rng;                       // determinista a partir de la semilla (reproducible en tests)
     private final List<BattleLogEntry> log = new ArrayList<>();
     private final Instant startedAt = Instant.now();
+    private volatile Instant lastActivityAt = Instant.now();
 
     private BattlePhase phase = BattlePhase.WAITING_ACTIONS;
     private int turn = 1;
@@ -129,5 +130,13 @@ public class BattleSession {
     public boolean involves(UUID playerId) {
         return side(PlayerSlot.P1).getPlayerId().equals(playerId)
                 || side(PlayerSlot.P2).getPlayerId().equals(playerId);
+    }
+
+    public Instant getLastActivityAt(){
+        return lastActivityAt;
+    }
+
+    public void touch(){
+        this.lastActivityAt = Instant.now();
     }
 }

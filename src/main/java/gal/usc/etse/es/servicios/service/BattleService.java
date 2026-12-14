@@ -14,8 +14,11 @@ import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import gal.usc.etse.es.servicios.security.ActiveTrainerChecker;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -30,6 +33,8 @@ public class BattleService {
     private final ApplicationEventPublisher publisher;
     private final TeamBuilderService teamBuilderService;
     private final ActiveTrainerChecker activeTrainerChecker;
+    static final Duration FINISHED_RETENTION = Duration.ofMinutes(10);   // tiempo para que el rival lea los últimos eventos
+    static final Duration INACTIVITY_LIMIT = Duration.ofMinutes(30);
 
     public BattleService(BattleRegistry registry, BattleEngine engine, ApplicationEventPublisher publisher,
                          TeamBuilderService teamBuilderService, ActiveTrainerChecker activeTrainerChecker) {
@@ -95,6 +100,8 @@ public class BattleService {
 
             engine.validateAction(session, slot, action);   // 400 si es ilegal
             side.setPendingAction(action);
+
+            session.touch();
 
             resolveWhileReady(session);
         }
@@ -165,4 +172,25 @@ public class BattleService {
     public boolean hasActiveBattle(UUID playerId) {
         return !registry.activeOf(playerId).isEmpty();
     }
+
+    @Scheduled(fixedDelayString = "PT1M")
+    public void cleanup() {
+        Instant now = Instant.now();
+        for (BattleSession session : registry.all()) {
+            synchronized (session) {
+                if (session.getPhase() == BattlePhase.FINISHED) {
+                    Instant ended = session.getEndedAt();
+                    if (ended != null && ended.isBefore(now.minus(FINISHED_RETENTION))) {
+                        registry.remove(session.getId());
+                    }
+                } else if (session.getLastActivityAt().isBefore(now.minus(INACTIVITY_LIMIT))) {
+                    int before = session.lastSeq();
+                    session.finish(null, BattleEvent.EndReason.TIMEOUT);   // empate: nadie gana
+                    publishIfChanged(session, before);
+                    publishFinished(session);
+                }
+            }
+        }
+    }
+
 }

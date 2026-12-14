@@ -3,10 +3,12 @@ package gal.usc.etse.es.servicios.service;
 import gal.usc.etse.es.servicios.exceptions.*;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
+import gal.usc.etse.es.servicios.model.entity.TrainerStat;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +17,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -188,4 +191,31 @@ public class TrainerService {
             throw new WrongPasswordException("Contraseña incorrecta introducida");
         }
     }
+
+    /*
+
+    @EventListener
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void onBattleFinished(BattleFinishedEvent event) {
+        UUID winnerId = event.winnerId();
+        if (winnerId == null) return;                    // empate: no cuenta
+        UUID loserId = winnerId.equals(event.player1()) ? event.player2() : event.player1();
+        try {
+            transactionTemplate.executeWithoutResult(status -> {
+                TrainerStat w = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(winnerId)
+                        .orElseThrow().getStats().get(event.mode());
+                TrainerStat l = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(loserId)
+                        .orElseThrow().getStats().get(event.mode());
+                double expectedWin = 1.0 / (1 + Math.pow(10, (l.getElo() - w.getElo()) / 400.0));
+                int delta = (int) Math.round(32 * (1 - expectedWin));
+                w.recordWin(delta);
+                l.recordLoss(delta);
+            });
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron actualizar las estadísticas del combate {}", event.battleId(), e);
+        }
+    }
+
+     */
+
 }
