@@ -28,6 +28,7 @@ public record BattleView(
         UUID battleId,
         BattlePhase phase,
         int turn,
+        int lastSeq,
         PlayerSlot you,
         boolean actionRequired,        // ¿tienes que enviar una acción ahora?
         boolean waitingForOpponent,    // ya enviaste la tuya y falta el rival
@@ -67,8 +68,14 @@ public record BattleView(
         boolean waitingForOpponent = !actionRequired && session.isWaitingFor(you.opposite());
 
         return new BattleView(
-                session.getId(), session.getPhase(), session.getTurn(), you,
-                actionRequired, waitingForOpponent, session.getWinner(),
+                session.getId(),
+                session.getPhase(),
+                session.getTurn(),
+                session.getLastSeq(),  // <-- 2. Pasar aquí
+                you,
+                actionRequired,
+                waitingForOpponent,
+                session.getWinner(),
                 new OwnSide(team, mine.getActiveIndex(), List.copyOf(mine.getConditions().keySet())),
                 new OpponentSide(opponentPokemon(theirs.getActive()), theirs.aliveCount(),
                         theirs.getTeam().size(), List.copyOf(theirs.getConditions().keySet()))
