@@ -39,10 +39,10 @@ public interface SpeciesRepository extends JpaRepository<Species, String> {
     // Search es lazy siempre
     // Que empiece por prefijo y/o que uno de sus tipos sea el pasado
     @Query("""
-        SELECT s FROM Species s
-        WHERE s.id LIKE CONCAT(:idPrefix, '%')
-          AND (:type IS NULL OR :type IN (s.primaryType, s.secondaryType))
-        ORDER BY s.id
-    """)
-    Page<Species> search(@Param("idPrefix") String idPrefix, @Param("type") @Nullable PokemonType type, Pageable pageable);
+    SELECT s FROM Species s
+    WHERE s.id LIKE CONCAT(:prefix, '%')
+      AND (cast(:type as String) IS NULL OR :type IN (s.primaryType, s.secondaryType)) """)
+    Page<Species> search(@Param("prefix") String prefix,
+                         @Param("type") @Nullable PokemonType type,
+                         Pageable pageable);
 }
