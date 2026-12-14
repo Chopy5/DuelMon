@@ -9,6 +9,8 @@ import gal.usc.etse.es.servicios.repository.PokemonTeamRepository;
 import gal.usc.etse.es.servicios.utils.FormatUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +73,15 @@ public class TeamBuilderService {
         return TeamResponse.from(saved, baseSpriteUrl, baseCryUrl);
     }
 
+    // Si hay choque entre versiones reintentos
+    @Retryable(
+            maxRetries = 3,
+            delay = 100,
+            multiplier = 2.0,
+            maxDelay = 500,
+            jitter = 20,
+            includes = ObjectOptimisticLockingFailureException.class
+    )
     @Transactional
     public TeamResponse updateTeam(UUID ownerId, UUID teamId, TeamRequest request) {
         PokemonTeam team = teamRepository.findByIdAndOwnerId(teamId, ownerId)

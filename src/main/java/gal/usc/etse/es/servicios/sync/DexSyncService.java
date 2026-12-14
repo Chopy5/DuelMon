@@ -55,7 +55,7 @@ public class DexSyncService {   // ApplicationRunner es una interfaz que se ejec
         if (!errors.isEmpty()) {
             log.error("Pokédex no válida, no se sincroniza ({} errores):", errors.size());
             errors.forEach(error -> log.error(" - {}", error));
-            return;
+            throw new IllegalStateException("Pokédex no válida (" + errors.size() + " errores), revisa el log");
         }
 
         Map<String, Move> movesById = upsertMoves(moves);

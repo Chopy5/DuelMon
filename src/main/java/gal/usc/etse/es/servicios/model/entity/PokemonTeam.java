@@ -45,6 +45,9 @@ public class PokemonTeam {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    private Long version;
+
     public PokemonTeam(List<PokemonInTeam> pokemonList) {
         this.name = "Team";
         this.pokemonList = (pokemonList != null) ? new ArrayList<>(pokemonList) : new ArrayList<>();

@@ -6,6 +6,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
@@ -263,6 +264,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleConcurrentUpdate(ObjectOptimisticLockingFailureException ex) {
         return createProblem(HttpStatus.CONFLICT, "Conflicto de concurrencia", "concurrent-update",
                 "Otra petición ha modificado este recurso a la vez, inténtalo de nuevo");
+    }
+
+    // Límites de concurrencia -> 503
+    @ExceptionHandler(InvocationRejectedException.class)
+    public ResponseEntity<ProblemDetail> handleConcurrencyLimit(InvocationRejectedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE, "Servidor ocupado, inténtalo de nuevo en unos segundos");
+        problem.setType(URI.create("urn:duelmon:error:too-busy"));
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "2")
+                .body(problem);
     }
 
     // NO TENEMOS FORBIDDEN (403) -> no hay roles, solo usuarios normales, al menos por ahora

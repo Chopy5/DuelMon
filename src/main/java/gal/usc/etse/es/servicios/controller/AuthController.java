@@ -29,7 +29,7 @@ public class AuthController {
         MyTrainerResponse created = authService.register(request);
 
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path(API + "/trainers/{id}")
+                .path(V1 + "/trainers/{id}")    // Cuando tocase pasar a V2 creariamos un nuevo metodo con V2 (un poco feo pero bueno)
                 .buildAndExpand(created.id())
                 .toUri();
 

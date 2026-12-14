@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +68,15 @@ public class TrainerService {
     }
 
     // Actualización de MI perfil (PATCH) -> solo puede cambiar de nombre, correo, contraseña y avatar
+    // Si hay choque entre versiones reintentos
+    @Retryable(
+            maxRetries = 3,
+            delay = 100,
+            multiplier = 2.0,
+            maxDelay = 500,
+            jitter = 20,
+            includes = ObjectOptimisticLockingFailureException.class
+    )
     public MyTrainerResponse updateProfile(UUID trainerId, UpdateTrainerRequest request) {
 
         // Obtenemos el entrenador
@@ -153,17 +164,16 @@ public class TrainerService {
         Trainer trainer = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(trainerId)
                 .orElseThrow(() -> new TrainerNotFoundException(trainerId));
 
+        // Comprueba contraseña antes de anonimizar
+        verifyCurrentPassword(request.password(), trainer);
+
+        // Cancelamos invitaciones
+        matchingService.cancelAllOf(trainerId);
+
         // Si tiene un combate en curso, tiene que rendirse (es mas facil asi para nosotros)
         if (battleService.hasActiveBattle(trainerId)) {
             throw new BattleConflictException("Tienes un combate en curso: ríndete antes de borrar la cuenta");
         }
-
-        // Comprueba contraseña antes de anonimizar
-        verifyCurrentPassword(request.password(), trainer);
-
-        // Cancelamos invitaciones antes de comprobar combates -> asi no puede entrar en un combate despues de la comprobacion
-        matchingService.cancelAllOf(trainerId);
-
 
         friendService.removeAllOf(trainerId);
         teamBuilderService.removeAllOf(trainerId);

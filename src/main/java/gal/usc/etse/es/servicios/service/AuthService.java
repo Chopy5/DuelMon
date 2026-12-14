@@ -13,6 +13,7 @@ import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.JwtService;
 import gal.usc.etse.es.servicios.security.TokenHasher;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -62,6 +63,7 @@ public class AuthService {
         this.tokenHasher = tokenHasher;
     }
 
+    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.BLOCK)    // Operación pesada BCrypt
     // Para registrarse -> devuelve el entrenador, no tokens (eso cuando login)
     @Transactional
     public MyTrainerResponse register(RegisterRequest request) {
@@ -97,6 +99,7 @@ public class AuthService {
     }
 
     // Para iniciar sesión -> devuelve los tokens solo
+    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.BLOCK)    // Operación pesada BCrypt
     @Transactional
     public TokenResponse login(LoginRequest request) {
 

@@ -71,6 +71,9 @@ public class Trainer {
     @MapKey(name = "mode") // Indicamos a Hibernate que la clave es el atributo mode de BattleMode -> sino no sabe donde buscarlo en la BD
     private Map<BattleMode, TrainerStat> stats = new HashMap<>();
 
+    @Version
+    private Long version;
+
     public Trainer(String username, String mail, String passwordHash, Avatar avatar) {
         this.username = username.trim();
         this.usernameLower = username.trim().toLowerCase(Locale.ROOT);
