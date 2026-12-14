@@ -170,26 +170,17 @@ public class FriendService {
         friendshipRepository.deleteAllOf(trainerId);
     }
 
-    @EventListener
-    @Retryable(
-            includes = { ConcurrencyFailureException.class },
-            maxRetries = 3,
-            delay = 50,
-            multiplier = 2.0,
-            maxDelay = 500,
-            jitter = 20
-    )
+    // Actualizar H2H
     @Transactional
-    public void onBattleFinished(BattleFinishedEvent event) {
+    public void registerResult(BattleFinishedEvent event) {
         UUID winner = event.winnerId();
-        if (winner == null) return;                       // empate: no suma nadie
-        try {
-            UUID loser = winner.equals(event.player1()) ? event.player2() : event.player1();
-            friendshipRepository.findBetween(winner, loser)
-                    .ifPresent(friendship -> friendship.recordWin(winner, event.mode()));
-        } catch (RuntimeException e) {
-            log.error("No se pudo registrar el resultado cara a cara del combate {}", event.battleId(), e);
-        }
+        if (winner == null) return; // Si empate no suma nadie
+
+        // Obtiene perdedor
+        UUID loser = winner.equals(event.player1()) ? event.player2() : event.player1();
+
+        // Record su victoria
+        friendshipRepository.findBetween(winner, loser).ifPresent(friendship -> friendship.recordWin(winner, event.mode()));
     }
 
 

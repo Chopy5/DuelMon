@@ -12,8 +12,8 @@ import java.util.UUID;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
 
-    // Buscar un refresh token que no esté revocado, en base al texto del token -> refresh y logout
-    Optional<RefreshToken> findByTokenAndRevokedFalse(String token);
+    // Buscar un refresh token que no esté revocado, en base al texto del token, y cuyo entrenador no esté borrado -> refresh y logout
+    Optional<RefreshToken> findByTokenAndRevokedFalseAndTrainerDeletedAtIsNull(String token);
 
 
     // Borrar un token por completo -> al borrar cuenta o cambiar contraseña, invalidan todos los tokens asociados al usuario

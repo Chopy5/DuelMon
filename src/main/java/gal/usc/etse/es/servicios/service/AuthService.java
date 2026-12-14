@@ -151,7 +151,7 @@ public class AuthService {
         String hash = tokenHasher.sha256(receivedToken);
 
         // Buscamos token refresh en la BD y que no esté revocado
-        RefreshToken rt = refreshTokenRepository.findByTokenAndRevokedFalse(hash)
+        RefreshToken rt = refreshTokenRepository.findByTokenAndRevokedFalseAndTrainerDeletedAtIsNull(hash)
                 .orElseThrow(() -> new InvalidCredentialsException("Refresh token inválido o revocado"));
 
         // Comprobamos que el token no esté caducado -> OJO QUE ESTOS NO SE BORRAN -> SE BORRAN CON CRON CADA X TIEMPO
@@ -159,15 +159,7 @@ public class AuthService {
             throw new InvalidCredentialsException("Refresh token caducado. Inicia sesión de nuevo");
         }
 
-
-        // Como aqui no tenemos token que validar por tanto no se mira que el usuario no se haya borrado
-        // Tenemos que comprobarlo a mano
         Trainer trainer = rt.getTrainer();
-        if (trainer.isDeleted()) {
-            refreshTokenRepository.deleteByToken(hash);
-            throw new InvalidCredentialsException("Refresh token inválido o revocado");
-        }
-
 
         // Si delete borra algo, devuelve 1 fila borrada
         // Si devuelve 0 es que alguien ya había consumido el token (evitamos carreras y lo rechazamos)

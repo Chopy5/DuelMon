@@ -9,6 +9,7 @@ import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -170,9 +172,6 @@ public class TrainerService {
         // Comprueba contraseña antes de anonimizar
         verifyCurrentPassword(request.password(), trainer);
 
-        // Cancelamos invitaciones
-        matchingService.cancelAllOf(trainerId);
-
         // Si tiene un combate en curso, tiene que rendirse (es mas facil asi para nosotros)
         if (battleService.hasActiveBattle(trainerId)) {
             throw new BattleConflictException("Tienes un combate en curso: ríndete antes de borrar la cuenta");
@@ -182,6 +181,9 @@ public class TrainerService {
         teamBuilderService.removeAllOf(trainerId);
         trainer.anonymize();
         refreshTokenRepository.deleteAllOf(trainerId); // Borrar tokens al borrar la cuenta
+
+        // Cancelamos invitaciones
+        matchingService.cancelAllOf(trainerId);
     }
 
     // Para verificar la contraseña si se pide una confirmación de una operación delicada -> WrongPasswordExcepcion
@@ -192,30 +194,37 @@ public class TrainerService {
         }
     }
 
-    /*
 
-    @EventListener
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public void onBattleFinished(BattleFinishedEvent event) {
+    // Actualizar estadisticas con el evento de combate terminado
+    public void registerResult(BattleFinishedEvent event) {
+
         UUID winnerId = event.winnerId();
-        if (winnerId == null) return;                    // empate: no cuenta
+        if (winnerId == null) return;                     // empate no cuenta
         UUID loserId = winnerId.equals(event.player1()) ? event.player2() : event.player1();
-        try {
-            transactionTemplate.executeWithoutResult(status -> {
-                TrainerStat w = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(winnerId)
-                        .orElseThrow().getStats().get(event.mode());
-                TrainerStat l = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(loserId)
-                        .orElseThrow().getStats().get(event.mode());
-                double expectedWin = 1.0 / (1 + Math.pow(10, (l.getElo() - w.getElo()) / 400.0));
-                int delta = (int) Math.round(32 * (1 - expectedWin));
-                w.recordWin(delta);
-                l.recordLoss(delta);
-            });
-        } catch (RuntimeException e) {
-            log.warn("No se pudieron actualizar las estadísticas del combate {}", event.battleId(), e);
-        }
+
+        // Busca a los entrenadores
+        Optional<Trainer> ganadorOpt = trainerRepository.findById(winnerId);
+        Optional<Trainer> perdedorOpt = trainerRepository.findById(loserId);
+
+        if (ganadorOpt.isEmpty() || perdedorOpt.isEmpty()) return;
+
+        Trainer ganador = ganadorOpt.get();
+        Trainer perdedor = perdedorOpt.get();
+
+        // Obtiene stats
+        TrainerStat winnerStat = ganador.getStats().get(event.mode());
+        TrainerStat loserStat = perdedor.getStats().get(event.mode());
+
+        if (winnerStat == null || loserStat == null) return;
+
+        // Obtiene los ELOs
+        int winnerElo = winnerStat.getElo();
+        int loserElo = loserStat.getElo();
+
+        // Si no se borró ninguno
+        if (!ganador.isDeleted()) winnerStat.recordWin(loserElo);
+        if (!perdedor.isDeleted()) loserStat.recordLoss(winnerElo);
     }
 
-     */
 
 }

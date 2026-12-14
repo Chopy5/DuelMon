@@ -1,5 +1,6 @@
 package gal.usc.etse.es.servicios.controller;
 
+import gal.usc.etse.es.servicios.config.RateLimited;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.service.TrainerService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @RestController
@@ -36,6 +38,7 @@ public class TrainerController {
     // Modificar datos propios (PATCH)
     // No usamos json-patch, porque para cambiar email o contraseña hay que comprobar la contraseña antes
     // Además al cambiar cobtraseña hay que borrar los tokens, complicado si usamos json patch
+    @RateLimited(capacity = 5, duration = 1, unit = ChronoUnit.MINUTES)
     @PatchMapping(path = "/me", version = "1.0+")
     public ResponseEntity<MyTrainerResponse> updateMyProfile(
             Authentication authentication,
@@ -49,6 +52,7 @@ public class TrainerController {
     }
 
     // Baja de cuenta propia (anonimiza)
+    @RateLimited(capacity = 5, duration = 1, unit = ChronoUnit.MINUTES)
     @DeleteMapping(path = "/me", version = "1.0+")
     public ResponseEntity<Void> deleteMyAccount(
             Authentication authentication,
@@ -70,6 +74,7 @@ public class TrainerController {
 
     // Buscar por prefijo de nombre -> solo devuelve resumen (summary)
     // Solo permitimos buscar en 1 página fija, así que solo pedimos el nombre
+    @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
     @GetMapping(version = "1.0+")
     public ResponseEntity<PageResponse<TrainerSummary>> search(
             @RequestParam @NotBlank @Size(min = 2, max = Trainer.USERNAME_MAX) String name

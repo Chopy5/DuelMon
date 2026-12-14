@@ -49,6 +49,9 @@ public class Friendship {
     })
     private HeadToHead teamsH2H = new HeadToHead();
 
+    @Version
+    private Long version;
+
     public Friendship(Trainer a, Trainer b) {
 
         // Que no sean nulos

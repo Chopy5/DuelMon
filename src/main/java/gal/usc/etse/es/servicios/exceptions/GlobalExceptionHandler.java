@@ -277,6 +277,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(problem);
     }
 
+    // Rate limit superado
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ProblemDetail handleRateLimit(RateLimitExceededException ex) {
+        return createProblem(HttpStatus.TOO_MANY_REQUESTS, "Demasiadas peticiones", "rate-limit", ex.getMessage());
+    }
+
     // NO TENEMOS FORBIDDEN (403) -> no hay roles, solo usuarios normales, al menos por ahora
+
 
 }

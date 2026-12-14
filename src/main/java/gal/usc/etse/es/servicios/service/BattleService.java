@@ -13,6 +13,8 @@ import gal.usc.etse.es.servicios.model.dto.BattleView;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import gal.usc.etse.es.servicios.security.ActiveTrainerChecker;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -33,8 +35,10 @@ public class BattleService {
     private final ApplicationEventPublisher publisher;
     private final TeamBuilderService teamBuilderService;
     private final ActiveTrainerChecker activeTrainerChecker;
+    private static final Logger log = LoggerFactory.getLogger(BattleService.class);
     static final Duration FINISHED_RETENTION = Duration.ofMinutes(10);   // tiempo para que el rival lea los últimos eventos
     static final Duration INACTIVITY_LIMIT = Duration.ofMinutes(30);
+    private final Object createLock = new Object();
 
     public BattleService(BattleRegistry registry, BattleEngine engine, ApplicationEventPublisher publisher,
                          TeamBuilderService teamBuilderService, ActiveTrainerChecker activeTrainerChecker) {
@@ -64,13 +68,21 @@ public class BattleService {
         team1.validate();   // lanza InvalidPokemonTeamException si el equipo no es legal
         team2.validate();
 
+        // Que no se hayan borrado las cuentas
+        if (!activeTrainerChecker.isActive(player1) || !activeTrainerChecker.isActive(player2)) {
+            throw new BattleConflictException("Uno de los jugadores ya no está disponible");
+        }
+
         BattleSession session = new BattleSession(UUID.randomUUID(), mode,
                 player1, team1, player2, team2, ThreadLocalRandom.current().nextLong());
         engine.start(session);          // aún no está compartida con nadie: no hace falta bloquear
 
-        // Comprueba que ninguno haya borrado su cuenta (ya serian cabrones)
-        if (!activeTrainerChecker.isActive(player1) || !activeTrainerChecker.isActive(player2)) {
-            throw new BattleConflictException("Uno de los jugadores ya no está disponible");
+        // que no están en otro combate a la vez
+        synchronized (createLock) {
+            if (hasActiveBattle(player1) || hasActiveBattle(player2)) {
+                throw new BattleConflictException("Uno de los jugadores ya está en otro combate");
+            }
+            registry.register(session);
         }
 
         registry.register(session);
@@ -159,9 +171,14 @@ public class BattleService {
     // Lo escuchan FriendshipService (cara a cara) y, mañana, el historial de combates.
     private void publishFinished(BattleSession session) {
         PlayerSlot winner = session.getWinner();
-        publisher.publishEvent(new BattleFinishedEvent(session.getId(), session.getMode(),
-                session.side(PlayerSlot.P1).getPlayerId(), session.side(PlayerSlot.P2).getPlayerId(),
-                winner == null ? null : session.side(winner).getPlayerId()));
+        try {
+            publisher.publishEvent(new BattleFinishedEvent(session.getId(), session.getMode(),
+                    session.side(PlayerSlot.P1).getPlayerId(), session.side(PlayerSlot.P2).getPlayerId(),
+                    winner == null ? null : session.side(winner).getPlayerId()));
+        } catch (RuntimeException e) {
+            // Los marcadores y las estadísticas son secundarios, si falla algo hay que capturar la excepción
+            log.error("Fallo al procesar el fin del combate {}", session.getId(), e);
+        }
     }
 
     private void publishUpdate(BattleSession session) {

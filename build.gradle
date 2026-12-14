@@ -59,6 +59,9 @@ dependencies {
     // Cachés de servidor
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'com.github.ben-manes.caffeine:caffeine'
+
+    // Rate limiting
+    implementation 'com.bucket4j:bucket4j_jdk17-core:8.23.0'
 }
 
 tasks.named('test') {

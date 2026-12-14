@@ -21,6 +21,7 @@ import lombok.NoArgsConstructor;
 public class TrainerStat {
 
     public static final int INITIAL_ELO = 1200;
+    private static final int K_FACTOR = 32;
 
     // Aqui no usamos UUID, no va a haber endpoint, es clase interna para el servidor
     @Id
@@ -45,6 +46,9 @@ public class TrainerStat {
     @JoinColumn(name = "trainer_id", nullable = false)
     private Trainer trainer;
 
+    @Version
+    private Long version;
+
     public TrainerStat(Trainer trainer, BattleMode mode) {
         this.trainer = trainer;
         this.mode = mode;
@@ -52,15 +56,21 @@ public class TrainerStat {
         this.losses = 0;
     }
 
-    public void recordWin(int eloGained) {
+    public void recordWin(int opponentElo) {
         this.wins++;
-        this.elo += eloGained;
+        this.elo += eloChange(this.elo, opponentElo, 1.0);
     }
 
-    public void recordLoss(int eloLost) {
+    public void recordLoss(int opponentElo) {
         this.losses++;
-        // Asegura que nunca baja de 0 el ELO
-        this.elo = Math.max(0, this.elo - eloLost);
+        // Nunca baja de 0 (lo exige el check de la tabla)
+        this.elo = Math.max(0, this.elo + eloChange(this.elo, opponentElo, 0.0));
+    }
+
+    // Calcula la variación de ELO ne funcion de los ELOs de los participanetes y el resultado
+    private static int eloChange(int myElo, int opponentElo, double resultado) {
+        double esperado = 1.0 / (1 + Math.pow(10, (opponentElo - myElo) / 400.0));
+        return (int) Math.round(K_FACTOR * (resultado - esperado));
     }
 
 }

@@ -7,6 +7,7 @@ import org.springframework.core.convert.converter.ConverterFactory;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.method.HandlerTypePredicate;
 import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -24,6 +25,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public static final String API = "/api/v{version}"; // Path para versionado
 
     public static final String V1 = "/api/v1";
+
+    private final RateLimitingInterceptor rateLimitingInterceptor;   // el interceptor que registramos abajo
+
+    public WebMvcConfig(RateLimitingInterceptor rateLimitingInterceptor) {   // Spring lo inyecta al crear esta clase
+        this.rateLimitingInterceptor = rateLimitingInterceptor;
+    }
 
     // Metodo que llama Spring para registrar los conversores
     @Override
@@ -59,4 +66,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .addSupportedVersions("1.0");
                 // .setVersionRequired(false); como version va en la ruta, tiene que venir SI o SI
     }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(rateLimitingInterceptor)
+                .addPathPatterns("/api/**");   // Para todas las rutas de la API
+    }
+
 }
