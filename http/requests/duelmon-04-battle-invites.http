@@ -1,0 +1,728 @@
+### DuelMon - 04 INVITACIONES A COMBATE (/me/battle-invites)
+### Requiere 00-setup y 03-teams (usa teamA de A y teamB de B). Ejecuta EN ORDEN.
+### Caducan a los 5 min. Máximo 10 invitaciones pendientes. Un entrenador solo puede tener UN combate activo.
+### La sección 5 deja un combate A vs B activo y guarda battleId para duelmon-05-battles.http.
+### Estados: pending | accepted | declined | cancelled | expired.
+
+@host = http://localhost:8080
+@api = {{host}}/api/v1
+
+### ============================================================
+### 1. Enviar (POST /me/battle-invites)
+### ============================================================
+
+### 1.1 A invita a B con su equipo -> 201 pending
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.1 A invita a B con su equipo -> 201 pending | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1 A invita a B con su equipo -> 201 pending", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+        client.assert(response.body.status === "pending", "response.body.status debería ser pending");
+        client.assert(response.body.from.id === client.global.get("idA"), "from");
+        client.assert(response.body.to.id === client.global.get("idB"), "to");
+        client.assert(response.body.expiresAt !== undefined && response.body.expiresAt !== null, "falta response.body.expiresAt");
+        client.assert(response.body.battleId === undefined || response.body.battleId === null, "response.body.battleId no debería venir");
+    });
+    client.global.set("inv1", response.body.id);
+%}
+
+### 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 1.3 A se invita a sí mismo -> 400
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userA}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.3 A se invita a sí mismo -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.3 A se invita a sí mismo -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.4 Usuario que no existe -> 404
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "nadie_nadie_nadie", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.4 Usuario que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.4 Usuario que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.5 Equipo que no existe -> 404
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userC}}", "teamId": "00000000-0000-0000-0000-000000000000"}
+
+> {%
+    client.log("RESULTADO | 1.5 Equipo que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.5 Equipo que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.6 Usar el equipo de OTRO (teamB) -> 404
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userC}}", "teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 1.6 Usar el equipo de OTRO (teamB) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.6 Usar el equipo de OTRO (teamB) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.7 Falta username -> 422
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.7 Falta username -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.7 Falta username -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+        client.assert(response.body.invalidFields.username !== undefined && response.body.invalidFields.username !== null, "falta response.body.invalidFields.username");
+    });
+%}
+
+### 1.8 username en blanco -> 422
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": " ", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.8 username en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.8 username en blanco -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 1.9 username de 51 caracteres -> 422
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.9 username de 51 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.9 username de 51 caracteres -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 1.10 Falta teamId -> 422
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}"}
+
+> {%
+    client.log("RESULTADO | 1.10 Falta teamId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.10 Falta teamId -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+        client.assert(response.body.invalidFields.teamId !== undefined && response.body.invalidFields.teamId !== null, "falta response.body.invalidFields.teamId");
+    });
+%}
+
+### 1.11 teamId mal formado -> 400
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "xx"}
+
+> {%
+    client.log("RESULTADO | 1.11 teamId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.11 teamId mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.12 JSON roto -> 400
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{no es json
+
+> {%
+    client.log("RESULTADO | 1.12 JSON roto -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.12 JSON roto -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.13 Sin token -> 401
+POST {{api}}/me/battle-invites
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.13 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.13 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 2. Bandeja y detalle
+### ============================================================
+
+### 2.1 B ve la invitación en IN (por defecto) -> 200
+GET {{api}}/me/battle-invites
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 2.1 B ve la invitación en IN (por defecto) -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.1 B ve la invitación en IN (por defecto) -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.some(function (i) { return i.id === client.global.get("inv1"); }), "no aparece en IN");
+    });
+%}
+
+### 2.2 direction=IN explícito
+GET {{api}}/me/battle-invites?direction=IN
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 2.2 direction=IN explícito | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.2 direction=IN explícito", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    });
+%}
+
+### 2.3 A la ve en OUT
+GET {{api}}/me/battle-invites?direction=OUT
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.3 A la ve en OUT | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.3 A la ve en OUT", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.some(function (i) { return i.id === client.global.get("inv1"); }), "no aparece en OUT");
+    });
+%}
+
+### 2.4 A NO la ve en IN
+GET {{api}}/me/battle-invites?direction=IN
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.4 A NO la ve en IN | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.4 A NO la ve en IN", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(!response.body.some(function (i) { return i.id === client.global.get("inv1"); }), "no debería estar");
+    });
+%}
+
+### 2.5 direction inválida -> 400
+GET {{api}}/me/battle-invites?direction=XX
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.5 direction inválida -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.5 direction inválida -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 2.6 Detalle visto por el EMISOR -> 200
+GET {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.6 Detalle visto por el EMISOR -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.6 Detalle visto por el EMISOR -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("inv1"), "id");
+    });
+%}
+
+### 2.7 Detalle visto por el RECEPTOR -> 200
+GET {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 2.7 Detalle visto por el RECEPTOR -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.7 Detalle visto por el RECEPTOR -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.team === undefined || response.body.team === null, "response.body.team no debería venir");
+        client.assert(response.body.teamId === undefined || response.body.teamId === null, "response.body.teamId no debería venir");
+    });
+%}
+
+### 2.8 Un tercero (C) -> 404
+GET {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 2.8 Un tercero (C) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.8 Un tercero (C) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 2.9 Invitación inexistente -> 404
+GET {{api}}/me/battle-invites/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.9 Invitación inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.9 Invitación inexistente -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 2.10 id mal formado -> 400
+GET {{api}}/me/battle-invites/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.10 id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.10 id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 2.11 Sin token -> 401
+GET {{api}}/me/battle-invites
+
+> {%
+    client.log("RESULTADO | 2.11 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.11 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 3. Cancelar (DELETE) y rechazar (POST decline)
+### ============================================================
+
+### 3.1 El RECEPTOR no puede cancelar -> 404
+DELETE {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.1 El RECEPTOR no puede cancelar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.1 El RECEPTOR no puede cancelar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.2 Un tercero no puede cancelar -> 404
+DELETE {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 3.2 Un tercero no puede cancelar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.2 Un tercero no puede cancelar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.3 El EMISOR cancela -> 204
+DELETE {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.3 El EMISOR cancela -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.3 El EMISOR cancela -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 3.4 La invitación queda como cancelled
+GET {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.4 La invitación queda como cancelled | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.4 La invitación queda como cancelled", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.status === "cancelled", "response.body.status debería ser cancelled");
+    });
+%}
+
+### 3.5 Cancelar otra vez -> 409
+DELETE {{api}}/me/battle-invites/{{inv1}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.5 Cancelar otra vez -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.5 Cancelar otra vez -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 3.6 Aceptar una cancelada -> 409
+POST {{api}}/me/battle-invites/{{inv1}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 3.6 Aceptar una cancelada -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.6 Aceptar una cancelada -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 3.7 A invita otra vez a B -> 201
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 3.7 A invita otra vez a B -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.7 A invita otra vez a B -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("inv2", response.body.id);
+%}
+
+### 3.8 El EMISOR no puede rechazar su propia invitación -> 404
+POST {{api}}/me/battle-invites/{{inv2}}/decline
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.8 El EMISOR no puede rechazar su propia invitación -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8 El EMISOR no puede rechazar su propia invitación -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.9 Un tercero no puede rechazar -> 404
+POST {{api}}/me/battle-invites/{{inv2}}/decline
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 3.9 Un tercero no puede rechazar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.9 Un tercero no puede rechazar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.10 B rechaza -> 204
+POST {{api}}/me/battle-invites/{{inv2}}/decline
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.10 B rechaza -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.10 B rechaza -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 3.11 Queda como declined
+GET {{api}}/me/battle-invites/{{inv2}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.11 Queda como declined | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.11 Queda como declined", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.status === "declined", "response.body.status debería ser declined");
+    });
+%}
+
+### 3.12 Rechazar otra vez -> 409
+POST {{api}}/me/battle-invites/{{inv2}}/decline
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.12 Rechazar otra vez -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.12 Rechazar otra vez -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 3.13 Sin token -> 401
+POST {{api}}/me/battle-invites/{{inv2}}/decline
+
+> {%
+    client.log("RESULTADO | 3.13 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.13 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 4. Aceptar con errores (POST accept) - ninguno debe crear combate
+### ============================================================
+
+### 4.1 A invita a B de nuevo -> 201
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userB}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 4.1 A invita a B de nuevo -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.1 A invita a B de nuevo -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("inv3", response.body.id);
+%}
+
+### 4.2 El EMISOR no puede aceptar -> 404
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 4.2 El EMISOR no puede aceptar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.2 El EMISOR no puede aceptar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 4.3 Un tercero no puede aceptar -> 404
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 4.3 Un tercero no puede aceptar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.3 Un tercero no puede aceptar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 4.4 B acepta con el equipo de A (ajeno) -> 404
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 4.4 B acepta con el equipo de A (ajeno) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.4 B acepta con el equipo de A (ajeno) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 4.5 B acepta con un equipo inexistente -> 404
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "00000000-0000-0000-0000-000000000000"}
+
+> {%
+    client.log("RESULTADO | 4.5 B acepta con un equipo inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.5 B acepta con un equipo inexistente -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 4.6 Falta teamId -> 422
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.log("RESULTADO | 4.6 Falta teamId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.6 Falta teamId -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 4.7 teamId mal formado -> 400
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "xx"}
+
+> {%
+    client.log("RESULTADO | 4.7 teamId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.7 teamId mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 4.8 Invitación inexistente -> 404
+POST {{api}}/me/battle-invites/00000000-0000-0000-0000-000000000000/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 4.8 Invitación inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.8 Invitación inexistente -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 4.9 Sin token -> 401
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 4.9 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.9 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 4.10 Tras tantos errores la invitación sigue pending
+GET {{api}}/me/battle-invites/{{inv3}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 4.10 Tras tantos errores la invitación sigue pending | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.10 Tras tantos errores la invitación sigue pending", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.status === "pending", "response.body.status debería ser pending");
+    });
+%}
+
+### ============================================================
+### 5. Aceptar bien: se crea el combate
+### ============================================================
+
+### 5.1 B acepta con teamB -> 200 con battleId
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 5.1 B acepta con teamB -> 200 con battleId | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.1 B acepta con teamB -> 200 con battleId", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.status === "accepted", "response.body.status debería ser accepted");
+        client.assert(response.body.battleId !== undefined && response.body.battleId !== null, "falta response.body.battleId");
+    });
+    client.global.set("battleId", response.body.battleId);
+%}
+
+### 5.2 Aceptar otra vez -> 409
+POST {{api}}/me/battle-invites/{{inv3}}/accept
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"teamId": "{{teamB}}"}
+
+> {%
+    client.log("RESULTADO | 5.2 Aceptar otra vez -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.2 Aceptar otra vez -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 5.3 Cancelar una aceptada -> 409
+DELETE {{api}}/me/battle-invites/{{inv3}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.3 Cancelar una aceptada -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.3 Cancelar una aceptada -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 5.4 Rechazar una aceptada -> 409
+POST {{api}}/me/battle-invites/{{inv3}}/decline
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 5.4 Rechazar una aceptada -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.4 Rechazar una aceptada -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"username": "{{userC}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("inv5", response.body.id);
+%}
+
+### 5.5c A cancela esa invitación -> 204
+DELETE {{api}}/me/battle-invites/{{inv5}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.5c A cancela esa invitación -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.5c A cancela esa invitación -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 5.6 La invitación aceptada guarda el battleId
+GET {{api}}/me/battle-invites/{{inv3}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.6 La invitación aceptada guarda el battleId | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6 La invitación aceptada guarda el battleId", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.battleId === client.global.get("battleId"), "battleId");
+    });
+%}
+

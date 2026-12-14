@@ -1,0 +1,120 @@
+### DuelMon - 08 BAJA DE CUENTA (DESTRUCTIVO: ejecútalo al FINAL, después de los archivos 02-07)
+### Borra (anonimiza) la cuenta de C. Después de esto C ya no existe y habrá que volver a ejecutar duelmon-00-setup.http para una tanda nueva.
+### DELETE /trainers/me tiene límite de 5 por minuto.
+
+@host = http://localhost:8080
+@api = {{host}}/api/v1
+
+### ============================================================
+### 6. DELETE /trainers/me  (baja de la cuenta; anonimiza)
+### ============================================================
+
+### 6.1 Contraseña incorrecta -> 400 (la cuenta sigue)
+DELETE {{api}}/trainers/me
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"password": "Incorrecta999"}
+
+> {%
+    client.log("RESULTADO | 6.1 Contraseña incorrecta -> 400 (la cuenta sigue) | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.1 Contraseña incorrecta -> 400 (la cuenta sigue)", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 6.2 Sin cuerpo -> 400
+DELETE {{api}}/trainers/me
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 6.2 Sin cuerpo -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.2 Sin cuerpo -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 6.3 Contraseña en blanco -> 422
+DELETE {{api}}/trainers/me
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"password": ""}
+
+> {%
+    client.log("RESULTADO | 6.3 Contraseña en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.3 Contraseña en blanco -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 6.4 Sin token -> 401
+DELETE {{api}}/trainers/me
+Content-Type: application/json
+
+{"password": "NuevaClave123"}
+
+> {%
+    client.log("RESULTADO | 6.4 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.4 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 6.5 Borrar la cuenta de C correctamente -> 204
+# DESTRUCTIVO: C deja de existir.
+DELETE {{api}}/trainers/me
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"password": "NuevaClave123"}
+
+> {%
+    client.log("RESULTADO | 6.5 Borrar la cuenta de C correctamente -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.5 Borrar la cuenta de C correctamente -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 6.6 El perfil público de C ya no existe -> 404
+GET {{api}}/trainers/{{idC}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.6 El perfil público de C ya no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.6 El perfil público de C ya no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.7 Con el token viejo de C ya no se entra -> 401 (la cuenta está desactivada)
+GET {{api}}/trainers/me
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 6.7 Con el token viejo de C ya no se entra -> 401 (la cuenta está desactivada) | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.7 Con el token viejo de C ya no se entra -> 401 (la cuenta está desactivada)", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 6.8 El nombre de C queda libre: otro puede registrarlo -> 201
+# PAUSA automática de 61 s (cubo de registro).
+< {%
+    if (client.global.get("sinLimite") !== "si") {
+        var fin = Date.now() + 61000;
+        while (Date.now() < fin) { }
+    }
+%}
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"username": "{{userC}}", "mail": "libre_{{sfx}}@test.local", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 6.8 El nombre de C queda libre: otro puede registrarlo -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.8 El nombre de C queda libre: otro puede registrarlo -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+    });
+%}
+

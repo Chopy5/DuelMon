@@ -1,0 +1,156 @@
+### DuelMon - 00 PREPARACIÓN (ejecuta este archivo PRIMERO y entero)
+### Crea 3 entrenadores nuevos (A, B y C) con nombres únicos, inicia sesión con los tres y guarda en variables globales:
+###   idA/idB/idC, userA/userB/userC, mailA/mailB/mailC, tokenA/tokenB/tokenC, refreshA/refreshB/refreshC, avatarOther.
+### Los demás archivos (duelmon-01 ... 07) usan esas variables, así que no hace falta volver a registrar a nadie.
+### Límites de la API: registro 5/min y login 5/min por IP. Este archivo usa 3 de cada: no lo ejecutes dos veces seguidas.
+### El token de acceso dura 15 min: si empiezas a recibir 401 en todo, vuelve a ejecutar los "Login" de este archivo.
+### Arranca antes la BD (docker compose up -d) y la aplicación.
+
+@host = http://localhost:8080
+@api = {{host}}/api/v1
+
+### ============================================================
+### 1. REGISTRO de A, B y C
+### ============================================================
+
+### 0.1 Registrar a A (crea el sufijo único de esta tanda)
+< {%
+    // Pon "si" si arrancaste la app con --duelmon.rate-limit.enabled=false (sin esperas de 61 s); "no" si el límite está activo
+    client.global.set("sinLimite", "si");
+    client.global.set("sfx", Math.random().toString(36).substring(2, 8));
+    client.global.set("userA", "ash_" + client.global.get("sfx"));
+    client.global.set("userB", "misty_" + client.global.get("sfx"));
+    client.global.set("userC", "brock_" + client.global.get("sfx"));
+    client.global.set("mailA", "ash_" + client.global.get("sfx") + "@test.local");
+    client.global.set("mailB", "misty_" + client.global.get("sfx") + "@test.local");
+    client.global.set("mailC", "brock_" + client.global.get("sfx") + "@test.local");
+%}
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"username": "ash_{{sfx}}", "mail": "ash_{{sfx}}@test.local", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.1 Registrar a A (crea el sufijo único de esta tanda) | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.1 Registrar a A (crea el sufijo único de esta tanda)", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+        client.assert(response.body.token === undefined, "no debe devolver token");
+    });
+    client.global.set("idA", response.body.id);
+%}
+
+### 0.2 Registrar a B
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"username": "misty_{{sfx}}", "mail": "misty_{{sfx}}@test.local", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.2 Registrar a B | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.2 Registrar a B", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("idB", response.body.id);
+%}
+
+### 0.3 Registrar a C
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"username": "brock_{{sfx}}", "mail": "brock_{{sfx}}@test.local", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.3 Registrar a C | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.3 Registrar a C", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("idC", response.body.id);
+%}
+
+### ============================================================
+### 2. LOGIN de A, B y C (guarda los tokens)
+### ============================================================
+
+### 0.4 Login de A
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"identifier": "{{userA}}", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.4 Login de A | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.4 Login de A", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
+    });
+    client.global.set("tokenA", response.body.token);
+    client.global.set("refreshA", response.body.refreshToken);
+%}
+
+### 0.5 Login de B
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"identifier": "{{userB}}", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.5 Login de B | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.5 Login de B", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
+    });
+    client.global.set("tokenB", response.body.token);
+    client.global.set("refreshB", response.body.refreshToken);
+%}
+
+### 0.6 Login de C
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"identifier": "{{userC}}", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.6 Login de C | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.6 Login de C", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
+    });
+    client.global.set("tokenC", response.body.token);
+    client.global.set("refreshC", response.body.refreshToken);
+%}
+
+### ============================================================
+### 3. COMPROBACIÓN y avatar de repuesto
+### ============================================================
+
+### 0.7 Comprobar que el token de A funciona
+GET {{api}}/trainers/me
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 0.7 Comprobar que el token de A funciona | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.7 Comprobar que el token de A funciona", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("idA"), "no es A");
+    });
+%}
+
+### 0.8 Guardar un avatar distinto del de por defecto
+GET {{api}}/avatars
+
+> {%
+    client.log("RESULTADO | 0.8 Guardar un avatar distinto del de por defecto | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.8 Guardar un avatar distinto del de por defecto", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body[0].id !== undefined && response.body[0].id !== null, "falta response.body[0].id");
+    });
+    var other = response.body.find(function (a) { return a.id !== "red"; });
+    client.global.set("avatarOther", other.id);
+%}
+

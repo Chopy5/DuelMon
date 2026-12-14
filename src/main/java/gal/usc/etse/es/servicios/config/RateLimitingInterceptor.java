@@ -8,6 +8,7 @@ import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -18,6 +19,9 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class RateLimitingInterceptor implements HandlerInterceptor {
 
+    @Value("${duelmon.rate-limit.enabled:true}")
+    private boolean enabled;
+
     // Una caché con IP y buckets -> como un hashmap peo borra entradas viejas??
     private final Cache<String, Bucket> cache = Caffeine.newBuilder()
             .maximumSize(50_000)
@@ -26,6 +30,11 @@ public class RateLimitingInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+
+        // Si el limite esta desactivado
+        if (!enabled) {
+            return true;
+        }
 
         // Comprueba que sea un metodo de un controller
         if (!(handler instanceof HandlerMethod handlerMethod)) {

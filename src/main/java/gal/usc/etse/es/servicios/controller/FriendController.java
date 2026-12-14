@@ -1,9 +1,7 @@
 package gal.usc.etse.es.servicios.controller;
 
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.enums.InboxDirection;
-import gal.usc.etse.es.servicios.model.enums.FriendRequestStatus;
 import gal.usc.etse.es.servicios.service.FriendService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -75,17 +73,10 @@ public class FriendController {
         return ResponseEntity.created(location).body(created);
     }
 
-    @PatchMapping(path = "/friend-requests/{requestId}", version = "1.0+")
+    // Aceptar solicitud de amistad
+    @PostMapping(path = "/friend-requests/{requestId}/accept", version = "1.0+")
     public ResponseEntity<FriendResponse> acceptRequest(Authentication authentication,
-                                                        @PathVariable UUID requestId,
-                                                        @Valid @RequestBody UpdateFriendRequest body) {
-
-        // Solo puede pasar a accepted
-        if (body.status() != FriendRequestStatus.ACCEPTED) {
-            throw new InvalidInputException("Solo se puede cambiar el estado a ACCEPTED");
-        }
-
-        // De momento el único estado posible es ACCEPTED
+                                                        @PathVariable UUID requestId) {
         UUID me = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(friendService.acceptRequest(me, requestId));
     }
