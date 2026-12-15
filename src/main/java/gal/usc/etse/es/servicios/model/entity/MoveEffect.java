@@ -8,6 +8,7 @@ import gal.usc.etse.es.servicios.model.enums.SideConditionType;
 import gal.usc.etse.es.servicios.model.enums.StatType;
 import gal.usc.etse.es.servicios.model.enums.Target;
 import gal.usc.etse.es.servicios.model.enums.VolatileStatusType;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -17,6 +18,27 @@ import java.util.List;
 // SI lo hiciesemos con clases normales tendriamos que definir para todas con lombok, y total como van a ser solo lectura e inmutables, lo dejamos con records
 
 // Elige la clase de movimiento según el valor del campo "type" en el JSON
+@Schema(
+        description = "Efecto secundario o especial de un movimiento (polimórfico según el campo `type`)",
+        discriminatorProperty = "type",
+        oneOf = {
+                MoveEffect.StatChange.class,
+                MoveEffect.PrimaryStatus.class,
+                MoveEffect.VolatileStatus.class,
+                MoveEffect.Flinch.class,
+                MoveEffect.MultiHit.class,
+                MoveEffect.Recoil.class,
+                MoveEffect.Drain.class,
+                MoveEffect.Heal.class,
+                MoveEffect.FixedDamage.class,
+                MoveEffect.SideCondition.class,
+                MoveEffect.Ohko.class,
+                MoveEffect.HighCrit.class,
+                MoveEffect.Charge.class,
+                MoveEffect.Recharge.class,
+                MoveEffect.SelfFaint.class
+        }
+)
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")    // En este caso va en funcion de un "name" que le damos, pero podria ser en funcion de CLASS comleta, o SIMPLE_NAME,..
 @JsonSubTypes({
         @JsonSubTypes.Type(value = MoveEffect.StatChange.class,     name = "stat-change"),

@@ -5,6 +5,7 @@ import gal.usc.etse.es.servicios.model.enums.PrimaryStatusType;
 import gal.usc.etse.es.servicios.model.enums.SideConditionType;
 import gal.usc.etse.es.servicios.model.enums.StatType;
 import gal.usc.etse.es.servicios.model.enums.VolatileStatusType;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -17,6 +18,35 @@ import java.util.UUID;
 //
 // @JsonTypeInfo: el JSON incluye "type" con el nombre del record (p. ej. "MoveUsed"),
 // igual que haces con MoveEffect.
+@Schema(
+        description = "Evento inmutable ocurrido en un combate (polimórfico según el campo `type` con el nombre del evento)",
+        discriminatorProperty = "type",
+        oneOf = {
+                BattleEvent.BattleStarted.class,
+                BattleEvent.TurnStarted.class,
+                BattleEvent.BattleEnded.class,
+                BattleEvent.SwitchedIn.class,
+                BattleEvent.Fainted.class,
+                BattleEvent.SwitchRequired.class,
+                BattleEvent.MoveUsed.class,
+                BattleEvent.MoveMissed.class,
+                BattleEvent.MoveFailed.class,
+                BattleEvent.CannotMove.class,
+                BattleEvent.Charging.class,
+                BattleEvent.MultiHitCount.class,
+                BattleEvent.CriticalHit.class,
+                BattleEvent.MoveEffectiveness.class,
+                BattleEvent.Damaged.class,
+                BattleEvent.Healed.class,
+                BattleEvent.StatChanged.class,
+                BattleEvent.StatusInflicted.class,
+                BattleEvent.StatusCured.class,
+                BattleEvent.VolatileStarted.class,
+                BattleEvent.VolatileEnded.class,
+                BattleEvent.SideConditionStarted.class,
+                BattleEvent.SideConditionEnded.class
+        }
+)
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME, property = "type")
 public sealed interface BattleEvent {
 

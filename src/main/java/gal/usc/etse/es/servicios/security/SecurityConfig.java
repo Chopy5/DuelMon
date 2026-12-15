@@ -73,6 +73,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, API + "/dex/**").permitAll()   // pokedex
                         .requestMatchers(HttpMethod.GET, API + "/avatars").permitAll() // avatares
                         .requestMatchers("/sprites/**", "/cries/**", "/avatars/**").permitAll()       // los sprites, sonidos y avatares
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll() // documentación OpenAPI y Swagger UI
                         .anyRequest().authenticated())
 
                 // Petición sin token va aquí

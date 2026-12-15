@@ -59,6 +59,9 @@ dependencies {
     // Cachés de servidor
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'com.github.ben-manes.caffeine:caffeine'
+
+    // Documentación OpenAPI 3 y Swagger UI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 }
 
 tasks.named('test') {
