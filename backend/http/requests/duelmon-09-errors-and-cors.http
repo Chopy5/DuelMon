@@ -1,0 +1,67 @@
+### DuelMon - 09 ERRORES DE SPRING Y CORS
+### Requiere duelmon-00-setup.http (usa tokenA). No es destructivo.
+
+@host = http://localhost:8080
+@api = {{host}}/api/v1
+
+### ============================================================
+### 9. Errores de Spring con el formato de DuelMon y CORS (necesita tokenA de duelmon-00-setup.http)
+### ============================================================
+
+### 9.1 Ruta que no existe -> 404 con type propio y timestamp
+GET {{api}}/no-existe
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 9.1 Ruta que no existe -> 404 con type propio y timestamp | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("9.1 Ruta que no existe -> 404 con type propio y timestamp", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:http-error", "type: " + response.body.type);
+        client.assert(response.body.timestamp !== undefined, "falta timestamp");
+    });
+%}
+
+### 9.2 Método no permitido (PUT /me) -> 405 con el mismo formato
+PUT {{api}}/me
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.log("RESULTADO | 9.2 Método no permitido (PUT /me) -> 405 con el mismo formato | esperado 405 | llegó " + response.status + (response.status === 405 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("9.2 Método no permitido (PUT /me) -> 405 con el mismo formato", function () {
+        client.assert(response.status === 405, "esperado 405 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:http-error", "type: " + response.body.type);
+        client.assert(response.body.timestamp !== undefined, "falta timestamp");
+    });
+%}
+
+### 9.3 Falta el parámetro obligatorio name -> 400 con el mismo formato
+GET {{api}}/trainers
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 9.3 Falta el parámetro obligatorio name -> 400 con el mismo formato | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("9.3 Falta el parámetro obligatorio name -> 400 con el mismo formato", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:http-error", "type: " + response.body.type);
+        client.assert(response.body.timestamp !== undefined, "falta timestamp");
+    });
+%}
+
+### 9.4 CORS: preflight desde el origen del front -> 200 con Allow-Origin
+# Cabeceras de preflight; el origen debe coincidir con duelmon.cors.allowed-origins
+# Origin: http://localhost:5173
+# Access-Control-Request-Method: GET
+OPTIONS {{api}}/me
+Origin: http://localhost:5173
+Access-Control-Request-Method: GET
+
+> {%
+    client.log("RESULTADO | 9.4 CORS: preflight desde el origen del front -> 200 con Allow-Origin | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("9.4 CORS: preflight desde el origen del front -> 200 con Allow-Origin", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.headers.valueOf("Access-Control-Allow-Origin") === "http://localhost:5173", "falta Access-Control-Allow-Origin");
+    });
+%}

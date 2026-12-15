@@ -1,0 +1,880 @@
+### DuelMon - 02 AMIGOS (/me/friend-requests y /me/friends)
+### Requiere duelmon-00-setup.http. Usa A, B y C. Ejecuta EN ORDEN.
+### Solicitudes pendientes: máximo 50. Páginas: size 1..50. direction = IN | OUT (no distingue mayúsculas).
+### Aceptar: POST /me/friend-requests/{id}/accept (sin cuerpo). Rechazar (receptor): POST /me/friend-requests/{id}/decline. Retirar (emisor): DELETE /me/friend-requests/{id}.
+
+@host = http://localhost:8080
+@api = {{host}}/api/v1
+
+### ============================================================
+### 1. Enviar solicitud (POST /me/friend-requests)
+### ============================================================
+
+### 1.1 A envía solicitud a B -> 201 y guarda su id
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idB}}"}
+
+> {%
+    client.log("RESULTADO | 1.1 A envía solicitud a B -> 201 y guarda su id | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1 A envía solicitud a B -> 201 y guarda su id", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+        client.assert(response.body.sender.id === client.global.get("idA"), "emisor");
+        client.assert(response.body.receiver.id === client.global.get("idB"), "receptor");
+        client.assert(response.body.expiresAt !== undefined && response.body.expiresAt !== null, "falta response.body.expiresAt");
+    });
+    client.global.set("reqAB", response.body.id);
+%}
+
+### 1.1b GET de la solicitud: el emisor A la lee -> 200
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1b GET de la solicitud: el emisor A la lee -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1b GET de la solicitud: el emisor A la lee -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("reqAB"), "id");
+        client.assert(response.body.sender.id === client.global.get("idA"), "emisor");
+        client.assert(response.body.receiver.id === client.global.get("idB"), "receptor");
+    });
+%}
+
+### 1.1c GET de la solicitud: el receptor B la lee -> 200
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 1.1c GET de la solicitud: el receptor B la lee -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1c GET de la solicitud: el receptor B la lee -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("reqAB"), "id");
+    });
+%}
+
+### 1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe)
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.1e GET de una solicitud que no existe -> 404
+GET {{api}}/me/friend-requests/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1e GET de una solicitud que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1e GET de una solicitud que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.1f GET de la solicitud con id mal formado -> 400
+GET {{api}}/me/friend-requests/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1f GET de la solicitud con id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1f GET de la solicitud con id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.1g GET de la solicitud sin token -> 401
+GET {{api}}/me/friend-requests/{{reqAB}}
+
+> {%
+    client.log("RESULTADO | 1.1g GET de la solicitud sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1g GET de la solicitud sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 1.2 Repetir la misma solicitud -> 409
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idB}}"}
+
+> {%
+    client.log("RESULTADO | 1.2 Repetir la misma solicitud -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2 Repetir la misma solicitud -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 1.3 B envía solicitud a A teniendo una pendiente de A -> 409 (cruzada)
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"trainerId": "{{idA}}"}
+
+> {%
+    client.log("RESULTADO | 1.3 B envía solicitud a A teniendo una pendiente de A -> 409 (cruzada) | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.3 B envía solicitud a A teniendo una pendiente de A -> 409 (cruzada)", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 1.4 A se envía solicitud a sí mismo -> 400
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idA}}"}
+
+> {%
+    client.log("RESULTADO | 1.4 A se envía solicitud a sí mismo -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.4 A se envía solicitud a sí mismo -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.5 A un UUID que no existe -> 404
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "00000000-0000-0000-0000-000000000000"}
+
+> {%
+    client.log("RESULTADO | 1.5 A un UUID que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.5 A un UUID que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.6 Falta trainerId -> 422
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.log("RESULTADO | 1.6 Falta trainerId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.6 Falta trainerId -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+        client.assert(response.body.invalidFields.trainerId !== undefined && response.body.invalidFields.trainerId !== null, "falta response.body.invalidFields.trainerId");
+    });
+%}
+
+### 1.7 trainerId null -> 422
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": null}
+
+> {%
+    client.log("RESULTADO | 1.7 trainerId null -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.7 trainerId null -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 1.8 trainerId no es un UUID -> 400
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "abc"}
+
+> {%
+    client.log("RESULTADO | 1.8 trainerId no es un UUID -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.8 trainerId no es un UUID -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.9 JSON roto -> 400
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{no es json
+
+> {%
+    client.log("RESULTADO | 1.9 JSON roto -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.9 JSON roto -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.10 Sin token -> 401
+POST {{api}}/me/friend-requests
+Content-Type: application/json
+
+{"trainerId": "{{idB}}"}
+
+> {%
+    client.log("RESULTADO | 1.10 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.10 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 2. Bandeja (GET /me/friend-requests?direction=)
+### ============================================================
+
+### 2.1 B ve la solicitud en IN -> 200
+GET {{api}}/me/friend-requests?direction=IN
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 2.1 B ve la solicitud en IN -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.1 B ve la solicitud en IN -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.content.some(function (r) { return r.id === client.global.get("reqAB"); }), "no aparece");
+        client.assert(response.body.size === 20, "response.body.size debería ser 20");
+    });
+%}
+
+### 2.2 direction en minúsculas "in" también vale -> 200
+GET {{api}}/me/friend-requests?direction=in
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 2.2 direction en minúsculas 'in' también vale -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.2 direction en minúsculas 'in' también vale -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    });
+%}
+
+### 2.3 A NO la ve en IN -> 200 y no está
+GET {{api}}/me/friend-requests?direction=IN
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.3 A NO la ve en IN -> 200 y no está | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.3 A NO la ve en IN -> 200 y no está", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(!response.body.content.some(function (r) { return r.id === client.global.get("reqAB"); }), "no debería estar");
+    });
+%}
+
+### 2.4 A la ve en OUT -> 200
+GET {{api}}/me/friend-requests?direction=OUT
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.4 A la ve en OUT -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.4 A la ve en OUT -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.content.some(function (r) { return r.id === client.global.get("reqAB"); }), "no aparece");
+    });
+%}
+
+### 2.5 Sin direction -> 200 (por defecto IN)
+GET {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.5 Sin direction -> 200 (por defecto IN) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.5 Sin direction -> 200 (por defecto IN)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    });
+%}
+
+### 2.6 direction inválida -> 400
+GET {{api}}/me/friend-requests?direction=SIDEWAYS
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.6 direction inválida -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.6 direction inválida -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 2.7 page negativa -> 422
+GET {{api}}/me/friend-requests?direction=IN&page=-1
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.7 page negativa -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.7 page negativa -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 2.8 size=0 -> 422
+GET {{api}}/me/friend-requests?direction=IN&size=0
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.8 size=0 -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.8 size=0 -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 2.9 size=51 (máximo 50) -> 422
+GET {{api}}/me/friend-requests?direction=IN&size=51
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.9 size=51 (máximo 50) -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.9 size=51 (máximo 50) -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 2.10 size=50 es el máximo permitido -> 200
+GET {{api}}/me/friend-requests?direction=IN&size=50
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.10 size=50 es el máximo permitido -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.10 size=50 es el máximo permitido -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.size === 50, "response.body.size debería ser 50");
+    });
+%}
+
+### 2.11 page muy grande -> 200 y vacía
+GET {{api}}/me/friend-requests?direction=IN&page=9999
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.11 page muy grande -> 200 y vacía | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.11 page muy grande -> 200 y vacía", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.content.length === 0, "response.body.content.length debería ser 0");
+    });
+%}
+
+### 2.12 size no numérico -> 400
+GET {{api}}/me/friend-requests?direction=IN&size=abc
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 2.12 size no numérico -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.12 size no numérico -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 2.13 Sin token -> 401
+GET {{api}}/me/friend-requests?direction=IN
+
+> {%
+    client.log("RESULTADO | 2.13 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.13 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 3. Aceptar (POST /me/friend-requests/{id}/accept)
+### ============================================================
+
+### 3.1 El EMISOR no puede aceptar su propia solicitud -> 404 (no es el receptor)
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.1 El EMISOR no puede aceptar su propia solicitud -> 404 (no es el receptor) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.1 El EMISOR no puede aceptar su propia solicitud -> 404 (no es el receptor)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.2 Un tercero (C) no puede aceptarla -> 404
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 3.2 Un tercero (C) no puede aceptarla -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.2 Un tercero (C) no puede aceptarla -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.6 Solicitud inexistente -> 404
+POST {{api}}/me/friend-requests/00000000-0000-0000-0000-000000000000/accept
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.6 Solicitud inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.6 Solicitud inexistente -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.7 id mal formado -> 400
+POST {{api}}/me/friend-requests/xx/accept
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.7 id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.7 id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 3.8 B acepta -> 201 con el nuevo amigo
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.8 B acepta -> 201 con el nuevo amigo | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8 B acepta -> 201 con el nuevo amigo", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+    });
+%}
+
+### 3.8b GET del amigo: B lee a A -> 200
+GET {{api}}/me/friends/{{idA}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.8b GET del amigo: B lee a A -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8b GET del amigo: B lee a A -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.trainer.id === client.global.get("idA"), "amigo");
+        client.assert(response.body.since !== undefined && response.body.since !== null, "falta since");
+    });
+%}
+
+### 3.8c GET del amigo: A lee a B -> 200 (simétrico)
+GET {{api}}/me/friends/{{idB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.8c GET del amigo: A lee a B -> 200 (simétrico) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8c GET del amigo: A lee a B -> 200 (simétrico)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.trainer.id === client.global.get("idB"), "amigo");
+    });
+%}
+
+### 3.8d GET de alguien que no es amigo (C lee a A) -> 404
+GET {{api}}/me/friends/{{idA}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 3.8d GET de alguien que no es amigo (C lee a A) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8d GET de alguien que no es amigo (C lee a A) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.8e GET de amigo con id mal formado -> 400
+GET {{api}}/me/friends/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.8e GET de amigo con id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8e GET de amigo con id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 3.8f GET de amigo sin token -> 401
+GET {{api}}/me/friends/{{idA}}
+
+> {%
+    client.log("RESULTADO | 3.8f GET de amigo sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8f GET de amigo sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 3.9 Aceptar otra vez la misma -> 404 (ya no está pendiente)
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.9 Aceptar otra vez la misma -> 404 (ya no está pendiente) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.9 Aceptar otra vez la misma -> 404 (ya no está pendiente)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.10 Enviar solicitud a quien ya es amigo -> 409
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idB}}"}
+
+> {%
+    client.log("RESULTADO | 3.10 Enviar solicitud a quien ya es amigo -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.10 Enviar solicitud a quien ya es amigo -> 409", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+    });
+%}
+
+### 3.9b La ruta vieja PATCH ya no existe -> 405
+PATCH {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{"status": "accepted"}
+
+> {%
+    client.log("RESULTADO | 3.9b La ruta vieja PATCH ya no existe -> 405 | esperado 405 | llegó " + response.status + (response.status === 405 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.9b La ruta vieja PATCH ya no existe -> 405", function () {
+        client.assert(response.status === 405, "esperado 405 y llegó " + response.status);
+    });
+%}
+
+### 3.11 Sin token -> 401
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+
+> {%
+    client.log("RESULTADO | 3.11 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.11 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 4. Lista de amigos (GET /me/friends)
+### ============================================================
+
+### 4.1 A ve a B como amigo -> 200
+GET {{api}}/me/friends
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 4.1 A ve a B como amigo -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.1 A ve a B como amigo -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.content.some(function (f) { return f.trainer.id === client.global.get("idB"); }), "B no está");
+        client.assert(response.body.content[0].since !== undefined && response.body.content[0].since !== null, "falta response.body.content[0].since");
+    });
+%}
+
+### 4.2 B ve a A (la amistad es simétrica) -> 200
+GET {{api}}/me/friends
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 4.2 B ve a A (la amistad es simétrica) -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.2 B ve a A (la amistad es simétrica) -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.content.some(function (f) { return f.trainer.id === client.global.get("idA"); }), "A no está");
+    });
+%}
+
+### 4.3 C no tiene amigos -> 200 y lista vacía
+GET {{api}}/me/friends
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 4.3 C no tiene amigos -> 200 y lista vacía | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.3 C no tiene amigos -> 200 y lista vacía", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.totalElements === 0, "response.body.totalElements debería ser 0");
+    });
+%}
+
+### 4.4 size=51 -> 422
+GET {{api}}/me/friends?size=51
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 4.4 size=51 -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.4 size=51 -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 4.5 page=-1 -> 422
+GET {{api}}/me/friends?page=-1
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 4.5 page=-1 -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.5 page=-1 -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
+### 4.6 Sin token -> 401
+GET {{api}}/me/friends
+
+> {%
+    client.log("RESULTADO | 4.6 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.6 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 5. Rechazar (receptor) y retirar (emisor) solicitudes: ambos con DELETE
+### ============================================================
+
+### 5.1 C envía solicitud a A -> 201
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"trainerId": "{{idA}}"}
+
+> {%
+    client.log("RESULTADO | 5.1 C envía solicitud a A -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.1 C envía solicitud a A -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("reqCA", response.body.id);
+%}
+
+### 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 5.3 Tras rechazar, C no es amigo de A
+GET {{api}}/me/friends
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.3 Tras rechazar, C no es amigo de A | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.3 Tras rechazar, C no es amigo de A", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(!response.body.content.some(function (f) { return f.trainer.id === client.global.get("idC"); }), "C no debería ser amigo");
+    });
+%}
+
+### 5.4 La solicitud rechazada ya no existe: rechazarla otra vez -> 404
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.4 La solicitud rechazada ya no existe: rechazarla otra vez -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.4 La solicitud rechazada ya no existe: rechazarla otra vez -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.5 C puede volver a enviarla tras el rechazo -> 201
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenC}}
+Content-Type: application/json
+
+{"trainerId": "{{idA}}"}
+
+> {%
+    client.log("RESULTADO | 5.5 C puede volver a enviarla tras el rechazo -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.5 C puede volver a enviarla tras el rechazo -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("reqCA", response.body.id);
+%}
+
+### 5.6 Un tercero (B) no puede borrarla -> 404 (no revela que existe)
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 5.6 Un tercero (B) no puede borrarla -> 404 (no revela que existe) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6 Un tercero (B) no puede borrarla -> 404 (no revela que existe)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor)
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor)
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6d Un tercero (B) tampoco puede rechazarla -> 404
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 5.6d Un tercero (B) tampoco puede rechazarla -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6d Un tercero (B) tampoco puede rechazarla -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.7 C (emisor) retira su solicitud -> 204
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 5.7 C (emisor) retira su solicitud -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.7 C (emisor) retira su solicitud -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 5.8 Retirarla de nuevo -> 404
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 5.8 Retirarla de nuevo -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.8 Retirarla de nuevo -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.9 id mal formado -> 400
+DELETE {{api}}/me/friend-requests/xx
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 5.9 id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.9 id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 5.10 Sin token -> 401
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+
+> {%
+    client.log("RESULTADO | 5.10 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.10 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### ============================================================
+### 6. Eliminar amigos (DELETE /me/friends/{id})
+### ============================================================
+
+### 6.1 Eliminar a quien no es amigo (C) -> 404
+DELETE {{api}}/me/friends/{{idC}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.1 Eliminar a quien no es amigo (C) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.1 Eliminar a quien no es amigo (C) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.2 Eliminar un UUID inexistente -> 404
+DELETE {{api}}/me/friends/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.2 Eliminar un UUID inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.2 Eliminar un UUID inexistente -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.3 id mal formado -> 400
+DELETE {{api}}/me/friends/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.3 id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.3 id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 6.4 Sin token -> 401
+DELETE {{api}}/me/friends/{{idB}}
+
+> {%
+    client.log("RESULTADO | 6.4 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.4 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 6.5 A elimina a B -> 204
+DELETE {{api}}/me/friends/{{idB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.5 A elimina a B -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.5 A elimina a B -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 6.6 Ya no son amigos desde la vista de B
+GET {{api}}/me/friends
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 6.6 Ya no son amigos desde la vista de B | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.6 Ya no son amigos desde la vista de B", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(!response.body.content.some(function (f) { return f.trainer.id === client.global.get("idA"); }), "A no debería seguir");
+    });
+%}
+
+### 6.7 Eliminar otra vez -> 404
+DELETE {{api}}/me/friends/{{idB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.7 Eliminar otra vez -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.7 Eliminar otra vez -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.8 Se pueden volver a hacer amigos: A envía a B -> 201
+POST {{api}}/me/friend-requests
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idB}}"}
+
+> {%
+    client.log("RESULTADO | 6.8 Se pueden volver a hacer amigos: A envía a B -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.8 Se pueden volver a hacer amigos: A envía a B -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
+    });
+    client.global.set("reqAB", response.body.id);
+%}
+
+### 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)
+POST {{api}}/me/friend-requests/{{reqAB}}/accept
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos) | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+    });
+%}
