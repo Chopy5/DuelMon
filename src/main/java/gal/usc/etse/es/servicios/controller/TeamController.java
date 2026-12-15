@@ -43,7 +43,7 @@ public class TeamController {
 
     @Operation(
             summary = "Listar mis equipos Pokémon",
-            description = "Todos mis equipos (máximo 30), del más nuevo al más viejo. Sin paginar."
+            description = "Todos mis equipos (máximo 30), del más nuevo al más viejo."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de equipos obtenida")

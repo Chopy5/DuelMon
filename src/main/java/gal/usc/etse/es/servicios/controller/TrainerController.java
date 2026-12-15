@@ -33,7 +33,6 @@ public class TrainerController {
         this.trainerService = trainerService;
     }
 
-    // Perfil público por UUID -> solo devuelve datos públicos
     @Operation(
             summary = "Obtener perfil público por UUID",
             description = "Datos públicos de otro entrenador: sin correo ni monedas."
@@ -49,12 +48,10 @@ public class TrainerController {
         return ResponseEntity.ok(trainerService.getTrainerById(id));
     }
 
-    // Búsqueda EXACTA por nombre de usuario -> devuelve un único resumen (404 si no existe)
-    // Sirve para URLs con nombre en el front: el front resuelve el nombre a id y luego trabaja siempre con el id
    //  @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
     @Operation(
             summary = "Buscar entrenador por nombre exacto",
-            description = "Búsqueda **exacta** sin distinguir mayúsculas. Sirve para URLs con nombre en el front: se resuelve el nombre a su id y a partir de ahí se trabaja siempre con el id (los nombres se pueden cambiar). Sin límite de peticiones."
+            description = "Búsqueda **exacta** sin distinguir mayúsculas. Sirve para URLs con nombre en el front: se resuelve el nombre a su id y a partir de ahí se trabaja siempre con el id (los nombres se pueden cambiar)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Entrenador encontrado"),
@@ -68,8 +65,6 @@ public class TrainerController {
         return ResponseEntity.ok(trainerService.getSummaryByUsername(username));
     }
 
-    // Buscar por prefijo de nombre -> solo devuelve resumen (summary)
-    // Solo permitimos buscar en 1 página fija, así que solo pedimos el nombre
     @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
     @Operation(
             summary = "Buscar entrenadores por prefijo de nombre",

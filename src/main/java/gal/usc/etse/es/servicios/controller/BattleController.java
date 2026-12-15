@@ -28,6 +28,7 @@ import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_BATTLES
 // Transporte HTTP del combate (versión polling). Solo traduce HTTP <-> BattleService.
 // Migrar a SSE = añadir otro controlador con SseEmitter; este puede quedarse como respaldo.
 // El jugador es el usuario autenticado (el sujeto del JWT es el UUID del entrenador).
+
 @RestController
 @RequestMapping("/battles")
 @Tag(name = TAG_BATTLES)
@@ -41,11 +42,11 @@ public class BattleController {
 
     @Operation(
             summary = "Obtener vista del combate",
-            description = "Foto completa del combate **desde mi punto de vista**: mi equipo entero con PS exactos y PP; del rival solo lo público (Pokémon activo con PS en porcentaje). Un combate terminado se conserva 10 minutos."
+            description = "Foto completa del combate **desde mi punto de vista**: mi equipo entero con PS exactos y PP; del rival solo lo público (Pokémon activo con PS en porcentaje)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Vista del combate obtenida"),
-            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)")
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en el combate (`not-found`)")
     })
     @GetMapping(path = "/{battleId}", version = "1.0+")
     public ResponseEntity<BattleView> getBattle(
@@ -61,7 +62,7 @@ public class BattleController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Eventos obtenidos correctamente"),
-            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en el combate (`not-found`)"),
             @ApiResponse(responseCode = "422", description = "`after` negativo (`query-validation-error`)")
     })
     @GetMapping(path = "/{battleId}/events", version = "1.0+")
@@ -75,14 +76,13 @@ public class BattleController {
                 battleService.poll(battleId, playerId(authentication), after)));
     }
 
-    // 202: la acción se ha registrado; el resultado se ve por los eventos
     @Operation(
             summary = "Enviar acción de turno",
             description = "Registra un movimiento (`move`) o un cambio (`switch`) para el turno `turn`. Devuelve 202 sin cuerpo: el resultado llega por los eventos. Cuando los dos bandos han actuado se resuelve el turno. Si un Pokémon se debilita, solo su dueño manda un `switch` en la fase `waiting-switch`."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "202", description = "Acción registrada (sin cuerpo)"),
-            @ApiResponse(responseCode = "400", description = "Acción ilegal (`bad-request`): movimiento inexistente o sin PP (si todos están a 0 se usa Struggle), cambio a un Pokémon inexistente, ya en combate o debilitado, o mover en fase de cambio; o JSON ilegible"),
+            @ApiResponse(responseCode = "400", description = "Acción ilegal (`bad-request`): movimiento inexistente o sin PP (si todos están a 0 se usa Struggle), cambio a un Pokémon inexistente, ya en combate o debilitado, o mover en fase de cambio; también se puede dar por un JSON ilegible"),
             @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
             @ApiResponse(responseCode = "409", description = "El combate terminó, `turn` no es el actual, ahora no se espera acción tuya o ya enviaste la tuya (`battle-conflict`)")
     })
@@ -96,14 +96,13 @@ public class BattleController {
         return ResponseEntity.accepted().build();
     }
 
-    // 204: te has rendido
     @Operation(
             summary = "Rendirse en el combate",
             description = "Termina el combate y gana el rival (`battle-ended` con `reason=forfeit`)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Rendición procesada"),
-            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en el combate (`not-found`)"),
             @ApiResponse(responseCode = "409", description = "El combate ya había terminado (`battle-conflict`)")
     })
     @PostMapping(path = "/{battleId}/forfeit", version = "1.0+")
@@ -115,7 +114,6 @@ public class BattleController {
         return ResponseEntity.noContent().build();
     }
 
-    // Mi combate en curso: 200 con la vista completa, o 204 si no tengo ninguno
     @Operation(
             summary = "Obtener combate activo actual",
             description = "Mi combate en curso (como mucho hay uno), para recuperar la pantalla al recargar. Un combate ya terminado no sale aquí."

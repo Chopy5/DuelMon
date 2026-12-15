@@ -33,6 +33,7 @@ import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_INVITES
 
 // Invitaciones de combate. El que consulta el resultado de su invitación (ACCEPTED + battleId) hace polling
 // sobre GET /{id}, igual que en los combates.
+
 @RestController
 @RequestMapping("/me/battle-invites")
 @Tag(name = TAG_INVITES)
@@ -67,10 +68,9 @@ public class MatchingController {
         return ResponseEntity.created(location).body(created);
     }
 
-    // Pendientes recibidas (por defecto) o enviadas: ?direction=IN | ?direction=OUT
     @Operation(
             summary = "Listar invitaciones de combate",
-            description = "Invitaciones **pendientes** recibidas (`in`, por defecto) o enviadas (`out`), de la más nueva a la más vieja. Sin paginar (como mucho hay 10 enviadas)."
+            description = "Invitaciones **pendientes** recibidas (`in`, por defecto) o enviadas (`out`), de la más nueva a la más vieja."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Invitaciones obtenidas correctamente"),
