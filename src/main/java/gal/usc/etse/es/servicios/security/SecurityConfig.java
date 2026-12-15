@@ -72,7 +72,7 @@ public class SecurityConfig {
                         .requestMatchers(API + "/auth/**").permitAll()                  // cosas de autenticación
                         .requestMatchers(HttpMethod.GET, API + "/dex/**").permitAll()   // pokedex
                         .requestMatchers(HttpMethod.GET, API + "/avatars").permitAll() // avatares
-                        .requestMatchers("/sprites/**", "/cries/**", "/avatars/**").permitAll()       // los sprites, sonidos y avatares
+                        .requestMatchers("/static/**").permitAll()
                         .anyRequest().authenticated())
 
                 // Petición sin token va aquí

@@ -23,6 +23,7 @@ public record UpdateTrainerRequest(
         @Nullable String mail,
 
         @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
+        @Pattern(regexp = "(?s).*\\S.*", message = "La nueva contraseña no puede estar en blanco") // Para detectar contraseñas blank en la validación
         @Nullable String newPassword,
 
         @Size(max = 72, message = "La contraseña no puede superar los 72 caracteres")

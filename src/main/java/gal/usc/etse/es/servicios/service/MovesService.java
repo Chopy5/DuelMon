@@ -90,10 +90,7 @@ public class MovesService {
                 .withIgnorePaths("pp", "priority", "effects")
                 .withMatcher("id", m -> m.startsWith());
 
-        // Creamos pageable nuevo pero ordenando por id
-        Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("id"));
-
-        return PageResponse.of(moveRepository.findAll(Example.of(moveFilter, matcher), sorted), MoveResponse::from);
+        return PageResponse.of(moveRepository.findAll(Example.of(moveFilter, matcher), pageable), MoveResponse::from);
 
     }
 }

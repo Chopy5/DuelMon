@@ -45,7 +45,7 @@ public class TeamBuilderService {
 
     @Transactional(readOnly = true)
     public List<TeamResponse> getTeams(UUID ownerId) {
-        return teamRepository.findAllByOwnerIdOrderByCreatedAtAsc(ownerId).stream()
+        return teamRepository.findAllByOwnerIdOrderByCreatedAtDesc(ownerId).stream()
                 .map(team -> TeamResponse.from(team, baseSpriteUrl, baseCryUrl))
                 .toList();
     }

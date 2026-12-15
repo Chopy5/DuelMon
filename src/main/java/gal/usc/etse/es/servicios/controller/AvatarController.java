@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,5 +30,13 @@ public class AvatarController {
         return ResponseEntity.ok()
                 .cacheControl(AVATAR_CACHE)
                 .body(avatarService.list());
+    }
+
+    // Avatar por id
+    @GetMapping(path = "/{avatarId}", version = "1.0+")
+    public ResponseEntity<AvatarResponse> get(@PathVariable String avatarId) {
+        return ResponseEntity.ok()
+                .cacheControl(AVATAR_CACHE)
+                .body(avatarService.get(avatarId));
     }
 }

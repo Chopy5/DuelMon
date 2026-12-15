@@ -1,6 +1,7 @@
 package gal.usc.etse.es.servicios.service;
 
 import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
+import gal.usc.etse.es.servicios.exceptions.ResourceNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.AvatarResponse;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.repository.AvatarRepository;
@@ -24,17 +25,21 @@ public class AvatarService {
         this.baseAvatarUrl = baseAvatarUrl;
     }
 
-    // Encontrar avataer por id
-    // Realmente el ID es el avatar basicamente, pero aqui añadimos la excepcion, y si en algun momento añadiesemos algo a los avatares seria asi
-    public Avatar findById(String id) {
+    // Obtener entidad avatar por ID (para uso en otros servicios)
+    Avatar findById(String id) {
         return avatarRepository.findById(id)
-                .orElseThrow(() -> new InvalidInputException("Ese avatar no existe"));
+                .orElseThrow(() -> new ResourceNotFoundException("Ese avatar no existe"));
     }
 
-    // Obtener avatar default
-    public Avatar getDefault() {
+    // Obtener avatar default (para uso en otros servicios)
+    Avatar getDefault() {
         return avatarRepository.findById(Avatar.DEFAULT_ID)
                 .orElseThrow(() -> new IllegalStateException("Falta el avatar por defecto en la BD"));
+    }
+
+    // Encontrar avataer por id
+    public AvatarResponse get(String id) {
+        return AvatarResponse.from(baseAvatarUrl, findById(id).getId());
     }
 
     // Listar avatares todos

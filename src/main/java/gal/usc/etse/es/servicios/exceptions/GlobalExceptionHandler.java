@@ -54,6 +54,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      */
 
 
+    // Para que todo ProblemDetail que genere Spring salga con nuestro type y con el timestamp
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
+                                                          HttpStatusCode statusCode, WebRequest request) {
+        if (body instanceof ProblemDetail problem) {
+            if (URI.create("about:blank").equals(problem.getType())) {
+                problem.setType(URI.create(TYPE_BASE + "http-error"));
+            }
+            problem.setProperty("timestamp", Instant.now());
+        }
+        return super.createResponseEntity(body, headers, statusCode, request);
+    }
 
     // Manejador genérico -> para lo que no entre en ninguna clase específica
     // SPRING por defecto elige el manejador más específico, si hay otro más específico la excepción va a ese antes que a este
@@ -269,9 +281,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // Límites de concurrencia -> 503
     @ExceptionHandler(InvocationRejectedException.class)
     public ResponseEntity<ProblemDetail> handleConcurrencyLimit(InvocationRejectedException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.SERVICE_UNAVAILABLE, "Servidor ocupado, inténtalo de nuevo en unos segundos");
-        problem.setType(URI.create("urn:duelmon:error:too-busy"));
+        ProblemDetail problem = createProblem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Servidor ocupado",
+                "too-busy",
+                "Servidor ocupado, inténtalo de nuevo en unos segundos"
+        );
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header(HttpHeaders.RETRY_AFTER, "2")
                 .body(problem);

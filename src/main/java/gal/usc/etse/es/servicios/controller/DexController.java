@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -50,33 +51,33 @@ public class DexController {
     }
 
     @GetMapping(path = "/species", version = "1.0+")  //GetMapping es para rutas de endpoints concretos, en este caso GET
-    public ResponseEntity<PageResponse<SpeciesSummary>> getPokemons(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
+    public ResponseEntity<PageResponse<SpeciesSummary>> searchSpecies(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
                                                        @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
                                                        @RequestParam(value = "type", required = false) @Nullable PokemonType type,
                                                        @RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
                                                        @RequestParam(value = "size", defaultValue = "100") @Min(1) @Max(PAGE_SIZE_MAX) int size) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("number", "id"));
         return ResponseEntity.ok()
                 .cacheControl(DEX_CACHE)
                 .body(speciesService.searchSpecies(prefix, type, pageable));
     }
 
-    @GetMapping(path = "/species/{pokemonId}", version = "1.0+")
-    public ResponseEntity<SpeciesResponse> getPokemon(
-        @PathVariable("pokemonId") @NotBlank @Size(max = ID_MAX) String pokemonId) {
+    @GetMapping(path = "/species/{speciesId}", version = "1.0+")
+    public ResponseEntity<SpeciesResponse> getSpecies(
+        @PathVariable("speciesId") @NotBlank @Size(max = ID_MAX) String speciesId) {
 
-        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.speciesService.getPokemon(pokemonId));
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.speciesService.getPokemon(speciesId));
     }
 
-    @GetMapping(path = "/species/{pokemonId}/moves", version = "1.0+")
-    public ResponseEntity<List<MoveResponse>> getPokemonMoves(
-        @PathVariable("pokemonId") @NotBlank @Size(max = ID_MAX) String pokemonId,    // No hace falta poner required = true porque es parte de la ruta, si no está presente ya da 404
+    @GetMapping(path = "/species/{speciesId}/moves", version = "1.0+")
+    public ResponseEntity<List<MoveResponse>> getSpeciesMoves(
+        @PathVariable("speciesId") @NotBlank @Size(max = ID_MAX) String speciesId,    // No hace falta poner required = true porque es parte de la ruta, si no está presente ya da 404
         @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
         @RequestParam(value = "type", required = false) @Nullable PokemonType type,
         @RequestParam(value = "category", required = false) @Nullable MoveClass category) {
 
-        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.searchPokemonMoves(pokemonId, prefix, type, category));
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.searchPokemonMoves(speciesId, prefix, type, category));
     }
 
     @GetMapping(path = "/moves", version = "1.0+")
@@ -87,7 +88,7 @@ public class DexController {
         @RequestParam(value = "page", defaultValue = "0") @Min(0) int page,
         @RequestParam(value = "size", defaultValue = "100") @Min(1) @Max(PAGE_SIZE_MAX) int size) { //special/physical/status
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
         return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.searchMoves(prefix, type, category, pageable));
     }
 
@@ -96,5 +97,17 @@ public class DexController {
         @PathVariable("moveId") @NotBlank @Size(max = ID_MAX) String moveId) {
 
         return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.movesService.getMove(moveId));
+    }
+
+    // Devuelve los tipos existentes -> para desplegables en el front
+    @GetMapping(path = "/types", version = "1.0+")
+    public ResponseEntity<List<PokemonType>> getTypes() {
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(List.of(PokemonType.values()));
+    }
+
+    // Devuelve las categorias de movimientos existentes -> para desplegables en el front
+    @GetMapping(path = "/move-categories", version = "1.0+")
+    public ResponseEntity<List<MoveClass>> getMoveCategories() {
+        return ResponseEntity.ok().cacheControl(DEX_CACHE).body(List.of(MoveClass.values()));
     }
 }

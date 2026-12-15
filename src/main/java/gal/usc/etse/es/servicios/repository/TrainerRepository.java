@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,7 +26,7 @@ public interface TrainerRepository extends JpaRepository<Trainer, UUID> {
     Optional<Trainer> findByIdAndDeletedAtIsNull(UUID id);
 
     // Buscar entrenadores con filtros
-    Page<Trainer> findByUsernameLowerStartingWithAndDeletedAtIsNull(String prefix, Pageable pageable);
+    List<Trainer> findTop20ByUsernameLowerStartingWithAndDeletedAtIsNullOrderByUsernameLower(String prefix);
 
     // Para obtener el entrenador para el login
     Optional<Trainer> findByMailAndDeletedAtIsNull(String mail); // Correo

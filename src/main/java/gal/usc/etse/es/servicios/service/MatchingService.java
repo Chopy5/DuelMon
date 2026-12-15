@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 // Invitaciones de combate entre entrenadores (combates "concertados"; sin emparejamiento aleatorio).
-// Cualquier entrenador puede invitar a otro por su nombre de usuario; la amistad no es requisito.
+// Cualquier entrenador puede invitar a otro por su id; la amistad no es requisito.
 //
 // Sin @Transactional a propósito: las invitaciones viven en memoria. Las lecturas de equipos las hace
 // TeamBuilderService, cada una en su propia transacción de solo lectura.
@@ -229,7 +229,7 @@ public class MatchingService {
         });
     }
 
-    // Para cancelar todas las batallas pendientes de un usuario
+    // Cancela las invitaciones pendientes de un usuario (al borrar la cuenta)
     public void cancelAllOf(UUID trainerId) {
         registry.cancelAllOf(trainerId, clock.instant());
     }

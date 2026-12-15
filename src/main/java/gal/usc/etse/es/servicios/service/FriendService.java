@@ -26,7 +26,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
-@Transactional(readOnly = true) // DIFERENCIA ENTRE PONERLO Y NO PONERLO??
+@Transactional(readOnly = true) // Por defecto solo lectura (Hibernate se ahorra comprobar cambios); los métodos que escriben llevan su propio @Transactional
 @Service
 public class FriendService {
 
@@ -73,15 +73,16 @@ public class FriendService {
             throw new FriendRequestConflictException("Ya sois amigos");
         }
 
+        Instant now = Instant.now();
+
         // Si ya ha mandado una que está pendiente
-        if (requestRepository.existsBySenderIdAndReceiverId(me, other)) {
+        if (requestRepository.existsBySenderIdAndReceiverIdAndExpiresAtAfter(me, other, now)) {
             throw new FriendRequestConflictException("Ya tienes una solicitud pendiente");
         }
 
-        if (requestRepository.existsBySenderIdAndReceiverId(other, me)) {
+        if (requestRepository.existsBySenderIdAndReceiverIdAndExpiresAtAfter(other, me, now)) {
             throw new FriendRequestConflictException("Esa persona ya te ha enviado una solicitud, acéptala");
         }
-
         // Nos aseguramos que no tieene más de 50 solicitudes pendientes enviadas
         if (requestRepository.countBySenderIdAndExpiresAtAfter(me, Instant.now()) >= MAX_PENDING_SENT) {
             throw new FriendRequestConflictException("Has alcanzado el máximo de solicitudes pendientes, cancela alguna para enviar más");
@@ -106,8 +107,7 @@ public class FriendService {
 
     @Transactional
     public FriendResponse acceptRequest(UUID me, UUID requestId) {
-        FriendRequest request = requestRepository.findWithTrainersById(requestId)
-                .filter(r -> !r.isExpired())
+        FriendRequest request = requestRepository.findWithTrainersByIdAndExpiresAtAfter(requestId, Instant.now())
                 .orElseThrow(() -> new FriendRequestNotFoundException(requestId));
 
         // Si el receptor no es el usuario, error -> NO PONEMOS 403 para que nadie sepa que hay esa solicitud
@@ -117,7 +117,7 @@ public class FriendService {
 
         Friendship friendship = friendshipRepository.save(new Friendship(request));
 
-        request.accept(); // Cambiamos a accepted (no se usa)
+        request.accept(); // Estado informativo: la fila se borra justo después
 
         // Borra requests en ambos sentidos
         requestRepository.deleteBetween(request.getSender().getId(), request.getReceiver().getId());
@@ -126,25 +126,30 @@ public class FriendService {
     }
 
     @Transactional
-    public void deleteRequest(UUID me, UUID requestId) {
-            FriendRequest request = requestRepository.findWithTrainersById(requestId)
-                    .orElseThrow(() -> new FriendRequestNotFoundException(requestId));
+    public void declineRequest(UUID me, UUID requestId) {
+        FriendRequest request = requestRepository.findWithTrainersByIdAndExpiresAtAfter(requestId, Instant.now())
+                .orElseThrow(() -> new FriendRequestNotFoundException(requestId));
 
-        boolean involved = request.getSender().getId().equals(me)
-                || request.getReceiver().getId().equals(me);
-
-        if (!involved) {
+        // Solo el receptor puede rechazar
+        if (!request.getReceiver().getId().equals(me)) {
             throw new FriendRequestNotFoundException(requestId);
         }
 
-        // Si era el receptor, pasa a rechazada (no se usa)
-        if (request.getReceiver().getId().equals(me)) {
-            request.reject();
+        requestRepository.delete(request);
+    }
+
+    @Transactional
+    public void cancelRequest(UUID me, UUID requestId) {
+        FriendRequest request = requestRepository.findWithTrainersByIdAndExpiresAtAfter(requestId, Instant.now())
+                .orElseThrow(() -> new FriendRequestNotFoundException(requestId));
+
+        // Solo el emisor puede retirar
+        if (!request.getSender().getId().equals(me)) {
+            throw new FriendRequestNotFoundException(requestId);
         }
 
         requestRepository.delete(request);
-
-        }
+    }
 
     public PageResponse<FriendResponse> listFriends(UUID me, Pageable pageable) {
 
@@ -181,6 +186,37 @@ public class FriendService {
 
         // Record su victoria
         friendshipRepository.findBetween(winner, loser).ifPresent(friendship -> friendship.recordWin(winner, event.mode()));
+    }
+
+    // Obtiene una request por usuarios involucrados
+    public FriendRequestResponse getRequest(UUID me, UUID requestId) {
+
+        // Obtiene la request
+        FriendRequest request = requestRepository.findWithTrainersByIdAndExpiresAtAfter(requestId, Instant.now())
+                .orElseThrow(() -> new FriendRequestNotFoundException(requestId));
+
+        // Comprueba que el usuario está involucrado
+        boolean involved = request.getSender().getId().equals(me)
+                || request.getReceiver().getId().equals(me);
+
+        // Si no está involucrado le mandamos 404
+        if (!involved) {
+            throw new FriendRequestNotFoundException(requestId);
+        }
+
+        return FriendRequestResponse.from(request, baseAvatarUrl);
+    }
+
+    // Obtiene un amigo por UUID
+    public FriendResponse getFriend(UUID me, UUID friendId) {
+
+        Friendship f = friendshipRepository.findBetween(me, friendId)
+                .orElseThrow(() -> new FriendshipNotFoundException(friendId));
+
+        // El amigo es el que no soy yo
+        Trainer friend = f.getTrainer1().getId().equals(me) ? f.getTrainer2() : f.getTrainer1();
+
+        return FriendResponse.from(friend, f.getCreatedAt(), baseAvatarUrl);
     }
 
 

@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentMap;
 
 // Combates en curso, en memoria. Solo guarda y busca; no sabe nada de reglas.
 // OJO: los combates terminados se quedan aquí (el otro jugador debe poder leer los últimos eventos).
-// Falta una limpieza de combates terminados (TODO cuando toque).
+// La limpieza de combates terminados la hace BattleService.cleanup() cada minuto.
 @Component
 public class BattleRegistry {
 

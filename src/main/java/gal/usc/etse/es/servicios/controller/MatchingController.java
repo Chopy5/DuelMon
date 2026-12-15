@@ -48,7 +48,7 @@ public class MatchingController {
         return ResponseEntity.created(location).body(created);
     }
 
-    // Pendientes recibidas (por defecto) o enviadas: ?box=received | ?box=sent
+    // Pendientes recibidas (por defecto) o enviadas: ?direction=IN | ?direction=OUT
     @GetMapping(version = "1.0+")
     public ResponseEntity<List<BattleInviteResponse>> list(Authentication authentication,
                                                            @RequestParam(defaultValue = "IN") InboxDirection direction) {

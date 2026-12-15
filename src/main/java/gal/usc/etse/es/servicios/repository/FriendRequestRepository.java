@@ -30,9 +30,10 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, UU
 
     // Con emisor y receptor ya cargados (son LAZY en la entidad)
     @EntityGraph(attributePaths = {"sender", "receiver"})
-    Optional<FriendRequest> findWithTrainersById(UUID id);
+    Optional<FriendRequest> findWithTrainersByIdAndExpiresAtAfter(UUID id, Instant now);
 
-    boolean existsBySenderIdAndReceiverId(UUID senderId, UUID receiverId);
+    // Si existe por usuarios
+    boolean existsBySenderIdAndReceiverIdAndExpiresAtAfter(UUID senderId, UUID receiverId, Instant now);
 
     // Borra todas las solicitudes caducadas entre 2 personas concretas
     @Modifying

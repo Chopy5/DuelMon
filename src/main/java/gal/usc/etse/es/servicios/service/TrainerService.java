@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +40,7 @@ public class TrainerService {
     private final FriendService friendService;
     private final TeamBuilderService teamBuilderService;   // removeAllOf: borra los equipos al dar de baja
     private final MatchingService matchingService;         // cancelAllOf: cancela las invitaciones en memoria
-    private final BattleService battleService;             // forfeitAllOf: rinde los combates en curso
+    private final BattleService battleService;             // hasActiveBattle: impide borrar la cuenta con un combate en curso
 
     // Tamaño fijo de pagina de usuarios
     private static final int USERS_SEARCH_PAGE_SIZE = 20;
@@ -119,9 +120,8 @@ public class TrainerService {
 
         // Lo mismo con la contraseña
         if (request.newPassword() != null) {
-            if (request.newPassword().isBlank()) {
-                throw new InvalidInputException("La nueva contraseña no puede estar en blanco");   // 400
-            }
+
+            // No probamos isBlank() porque ya ly hace el DTO
 
             // Recortamos para que se ajuste a los 72 bytes de BCrypt
             if (request.newPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -154,17 +154,16 @@ public class TrainerService {
 
     // Búsqueda por prefijo
     @Transactional(readOnly = true)
-    public PageResponse<TrainerSummary> searchTrainers(String query) {
+    public List<TrainerSummary> searchTrainers(String query) {
         String prefix = query.trim().toLowerCase(Locale.ROOT);
 
-        // Devolvemos siempre la página 0 con un límite de 20 elementos y ordenado por nombre
-        Pageable pageable = PageRequest.of(0, USERS_SEARCH_PAGE_SIZE, Sort.by("usernameLower"));
+        // Devolvemos solo los 20 primeros, para no revelar mucho
+        List<Trainer> trainers = trainerRepository.findTop20ByUsernameLowerStartingWithAndDeletedAtIsNullOrderByUsernameLower(prefix);
 
-        Page<Trainer> page = trainerRepository.findByUsernameLowerStartingWithAndDeletedAtIsNull(prefix, pageable);
-        return PageResponse.of(page, t -> TrainerSummary.from(t, baseAvatarUrl));
+        return trainers.stream().map(t -> TrainerSummary.from(t, baseAvatarUrl)).toList();
     }
 
-    // Borrado de MI cuenta (anonimiza realmente, para que sigan los datos para las repeticiones) EN ALGUN MOMENTO TENDREMOS QUE BORRARLO NO???
+    // Borrado de MI cuenta (anonimiza: conserva los combates y las repeticiones)
     public void deleteTrainer(UUID trainerId, DeleteAccountRequest request) {
         Trainer trainer = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(trainerId)
                 .orElseThrow(() -> new TrainerNotFoundException(trainerId));

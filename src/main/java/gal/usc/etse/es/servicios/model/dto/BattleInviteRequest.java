@@ -11,6 +11,7 @@ import java.util.UUID;
 //   { "username": "ash", "teamId": "..." }
 // teamId: equipo con el que el retador quiere combatir (tiene que ser suyo).
 public record BattleInviteRequest(
-        @NotBlank @Size(max = Trainer.USERNAME_MAX) String username,
-        @NotNull UUID teamId
+        @NotBlank(message = "El nombre del entrenador es obligatorio")
+        @Size(max = Trainer.USERNAME_MAX, message = "El nombre del entrenador es demasiado largo") String username,
+        @NotNull(message = "El equipo es obligatorio") UUID teamId
 ) {}

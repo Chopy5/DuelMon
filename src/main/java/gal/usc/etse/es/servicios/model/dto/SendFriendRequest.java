@@ -5,5 +5,4 @@ import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
 // Para enviar solicitud
-public record SendFriendRequest(@NotNull UUID trainerId) {
-}
+public record SendFriendRequest(@NotNull(message = "El entrenador es obligatorio") UUID trainerId) {}

@@ -9,9 +9,9 @@ import jakarta.validation.constraints.NotNull;
 //   { "type": "switch", "index": 4, "turn": 5 }   -> cambiar al Pokémon 4 del equipo
 // "turn" evita acciones duplicadas o tardías (si no coincide con el turno actual -> 409).
 public record BattleActionRequest(
-        @NotNull Type type,
-        @Min(0) int index,
-        @Min(1) int turn
+        @NotNull(message = "El tipo de acción es obligatorio") Type type,
+        @Min(value = 0, message = "El índice no puede ser negativo") int index,
+        @Min(value = 1, message = "El turno debe ser al menos 1") int turn
 ) {
     public enum Type { MOVE, SWITCH }
 
