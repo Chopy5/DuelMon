@@ -100,15 +100,8 @@ export default function BattleControls({
           <strong>¿Qué debería hacer {active?.name}?</strong>
         ) : mustSwitch ? (
           <strong>{active?.fainted ? `${active.name} se ha debilitado. ` : ''}Elige qué Pokémon sacar.</strong>
-        ) : view.waitingForOpponent ? (
-          <span className="controls-waiting">
-            {choice ? <strong>{choice}. </strong> : null}
-            <span className="waiting-dots" aria-hidden="true" /> Esperando a {opponentName}…
-          </span>
         ) : (
-          <span className="controls-waiting">
-            <span className="waiting-dots" aria-hidden="true" /> {opponentName} está eligiendo…
-          </span>
+          <span />
         )}
         <span className="controls-turn">
           {youName} · turno {view.turn}
@@ -182,7 +175,23 @@ export default function BattleControls({
           </div>
         ) : null}
 
-        {!canMove && !mustSwitch ? <TeamPreview view={view} species={species} /> : null}
+        {!canMove && !mustSwitch ? (
+          // Como en los simuladores: en vez de los botones, la acción elegida y la espera
+          <div className="controls-waiting-box" role="status">
+            {view.waitingForOpponent ? (
+              <>
+                <p>{choice ? `${choice}.` : 'Has elegido tu acción.'}</p>
+                <p>
+                  <em>Esperando a {opponentName}…</em>
+                </p>
+              </>
+            ) : (
+              <p>
+                <em>{opponentName} está eligiendo…</em>
+              </p>
+            )}
+          </div>
+        ) : null}
       </div>
 
       <div className="controls-foot">
@@ -190,22 +199,6 @@ export default function BattleControls({
           Rendirse
         </button>
       </div>
-    </div>
-  );
-}
-
-// Mientras se espera: el estado del propio equipo
-function TeamPreview({ view, species }: { view: BattleView; species: Map<string, SpeciesSummary> | undefined }) {
-  return (
-    <div className="team-preview">
-      {view.own.team.map((p, i) => (
-        <span key={i} className={`team-preview-mon${p.fainted ? ' fainted' : ''}`} title={`${p.name}: ${hpPercent(p.hp, p.maxHp)} % de vida`}>
-          <PokeIcon url={species?.get(p.speciesId)?.sprites.icon} name={p.name} />
-          <small>
-            {hpPercent(p.hp, p.maxHp)} %
-          </small>
-        </span>
-      ))}
     </div>
   );
 }

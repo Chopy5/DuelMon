@@ -4,7 +4,7 @@ import AnimatedSprite from '../components/AnimatedSprite';
 import { SIDE_CONDITION_NAMES, STATUS_NAMES, STATUS_SHORT, STAT_SHORT, VOLATILE_NAMES } from '../lib/format';
 import { Tooltip, TypeBadges } from '../components/ui';
 import type { Scene, SideScene } from './scene';
-import { DEFAULT_PADS, useSpritePads, type SpritePads } from '../lib/spriteBaseline';
+import { DEFAULT_PADS, useAnimationPads, type SpritePads } from '../lib/spriteBaseline';
 
 export type AnimName = 'enter' | 'attack' | 'hit' | 'hurt' | 'faint' | 'shiver' | 'withdraw' | '';
 
@@ -39,11 +39,17 @@ interface Props {
 
 // Posición de cada Pokémon en el campo (% del ancho y del alto; el campo es siempre 16:9).
 // «bottom» es donde pisa: el sprite se baja lo que mida su aire transparente inferior.
+// Las dos placas de vida miden lo mismo (bar). Los sprites son algo más pequeños que el hueco disponible
+// para que, con las animaciones, nunca lleguen a la placa.
 const GEOMETRY = {
-  far: { left: 62.5, bottom: 35.5, width: 21.5, bar: 41 },
-  near: { left: 14, bottom: -3, width: 25, bar: 33 },
+  far: { left: 63.5, bottom: 35.5, width: 19.5, bar: 33 },
+  near: { left: 15.25, bottom: -3, width: 22.5, bar: 33 },
 } as const;
 const FIELD_RATIO = 16 / 9;
+// Lo que más sube cada Pokémon al animarse, en fracción de su altura: el tuyo se lanza hacia arriba al
+// atacar (lunge-near: −10 %) y los dos crecen un poco al entrar (rebote de mon-enter, ~9 %). Más un hueco fijo.
+const RISE = { near: 0.1, far: 0.09 } as const;
+const GAP = 2; // % del alto del campo
 
 // Dónde va la barra: con su borde de abajo justo encima de la cabeza (lo alto del dibujo, no del sprite),
 // centrada sobre el Pokémon. Está anclada por abajo: si aparecen estados (que van debajo de la barra de
@@ -53,8 +59,8 @@ function barPosition(pos: 'near' | 'far', pads: SpritePads | null): { left: stri
   const p = pads ?? DEFAULT_PADS;
   const spriteHeight = g.width * FIELD_RATIO; // en % del alto del campo
   const headTop = g.bottom + spriteHeight * (1 - p.top - p.bottom);
-  const maxBottom = pos === 'far' ? 84 : 58; // que el nombre y la barra nunca se salgan por arriba
-  const bottom = Math.min(headTop + 1.5, maxBottom);
+  const maxBottom = pos === 'far' ? 80 : 58; // que el nombre y la barra nunca se salgan por arriba
+  const bottom = Math.min(headTop + spriteHeight * RISE[pos] + GAP, maxBottom);
   const left = Math.min(Math.max(g.left + g.width / 2 - g.bar / 2, 1), 99 - g.bar);
   return { left: `${left}%`, bottom: `${bottom}%`, width: `${g.bar}%` };
 }
@@ -76,8 +82,8 @@ export default function BattleField(props: Props) {
   const pos = (side: PlayerSlot) => (side === you ? 'near' : 'far');
   const farFrames = scene[opp].speciesId ? species?.get(scene[opp].speciesId!)?.sprites.front : undefined;
   const nearFrames = scene[you].speciesId ? species?.get(scene[you].speciesId!)?.sprites.back : undefined;
-  const farPads = useSpritePads(farFrames?.[0]);
-  const nearPads = useSpritePads(nearFrames?.[0]);
+  const farPads = useAnimationPads(farFrames);
+  const nearPads = useAnimationPads(nearFrames);
 
   return (
     <div className={`battle-field bg-${background}`}>
@@ -148,7 +154,6 @@ function Mon({
       className={`bf-mon bf-mon-${pos}${gone ? ' gone' : ''}`}
       style={{ left: `${g.left}%`, bottom: `${g.bottom}%`, width: `${g.width}%` }}
     >
-      {pos === 'far' ? <div className="bf-shadow" /> : null}
       <Tooltip className={`tip-mon tip-mon-${pos}`} content={<FieldMonTip data={data} species={s} />}>
       <div key={anim.n} className={`bf-mon-inner${anim.name ? ` anim-${anim.name}-${pos}` : ''}`}>
         <div className="bf-mon-ground" style={{ transform: `translateY(${(pad ?? 0) * 100}%)`, opacity: pad === null ? 0 : 1 }}>

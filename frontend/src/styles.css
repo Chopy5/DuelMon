@@ -1240,19 +1240,23 @@ select:focus {
 }
 
 .dex-row.chosen > td {
-  border-top: 1px solid #5d6b7a;
-  border-bottom: 1px solid #5d6b7a;
-  background: rgba(255, 255, 255, 0.6);
+  border-top: 1px solid #7f95ad;
+  border-bottom: 1px solid #7f95ad;
+  background: #e9eef4;
 }
 
 .dex-row.chosen > td:first-child {
-  border-left: 1px solid #5d6b7a;
+  border-left: 4px solid #5d7896;
   border-radius: 5px 0 0 5px;
 }
 
 .dex-row.chosen > td:last-child {
-  border-right: 1px solid #5d6b7a;
+  border-right: 1px solid #7f95ad;
   border-radius: 0 5px 5px 0;
+}
+
+.dex-row.chosen .row-name {
+  color: #4d5f72;
 }
 
 .dex-table {
@@ -1260,16 +1264,25 @@ select:focus {
   border-spacing: 0;
 }
 
+/* Movimiento actual de la casilla: bloque propio, separado de la lista */
 .pinned .dex-row {
   cursor: default;
 }
 
-.pinned .dex-row > td {
-  background: #eef6ff;
+.pinned .dex-row.chosen > td {
+  background: #e3f0ff;
+  border-color: #2f74c3;
 }
 
-.pinned + tbody tr:first-child > td {
-  border-top: 6px solid #fff;
+.pinned .dex-row.chosen > td:first-child {
+  border-left: 4px solid #2f74c3;
+}
+
+.pinned-gap > td {
+  height: 12px;
+  padding: 0;
+  border-bottom: 2px solid #c3cfdb;
+  background: transparent;
 }
 
 /* Cabeceras para ordenar */
@@ -1791,15 +1804,17 @@ mark.hl {
 }
 
 .team-card-mons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 210px));
+  gap: 2px 12px;
 }
 
 .team-card-mon {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .team-card-mon-name {
@@ -2261,17 +2276,6 @@ mark.hl {
 
 .bf-mon-ground {
   transition: opacity 0.15s;
-}
-
-.bf-shadow {
-  position: absolute;
-  left: 20%;
-  right: 20%;
-  bottom: -4%;
-  height: 9%;
-  border-radius: 50%;
-  background: rgba(30, 60, 20, 0.3);
-  z-index: 0;
 }
 
 /* Animaciones de los Pokémon */
@@ -3016,15 +3020,15 @@ mark.hl {
 .switch-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
 }
 
 .switch-button {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-height: 34px;
-  padding: 1px 4px 3px 2px;
+  gap: 3px;
+  min-height: 46px;
+  padding: 4px 6px 5px 4px;
   border: 1px solid #a1a9b3;
   border-radius: 5px;
   background: linear-gradient(180deg, #fdfdfd, #e6e9ed);
@@ -3056,12 +3060,14 @@ mark.hl {
 .switch-top {
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 4px;
   min-width: 0;
+  min-height: 30px;
 }
 
+/* El icono (40×30) cabe entero dentro del botón: sin márgenes negativos que lo saquen del borde */
 .switch-top .poke-icon {
-  margin: -6px -4px -4px -6px;
+  margin: 0;
 }
 
 .switch-name {
@@ -3088,23 +3094,20 @@ mark.hl {
   height: 100%;
 }
 
-.team-preview {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 8px 0;
-}
-
-.team-preview-mon {
+.controls-waiting-box {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  font-size: 10px;
+  gap: 6px;
+  padding: 12px 4px 6px;
+  font-size: 14px;
 }
 
-.team-preview-mon.fainted {
-  opacity: 0.4;
+.controls-waiting-box p {
+  margin: 0;
+}
+
+.controls-waiting-box em {
+  color: #4d5f72;
 }
 
 .controls-foot {
@@ -3776,24 +3779,36 @@ input.searching {
   background: #fffdf4;
 }
 
-.tb-move .type-badge {
-  min-width: 46px;
+.tb-move.filled input:not(.searching) {
+  background: #f3f8fe;
+}
+
+.tb-move-clear,
+.tb-move-clear-spacer {
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 
 .tb-move-clear {
-  width: 20px;
-  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #8a2a1c;
-  font-size: 15px;
-  line-height: 1;
+  color: #c62828;
   cursor: pointer;
 }
 
 .tb-move-clear:hover {
   background: #fbe3df;
+}
+
+.tb-move-clear:focus-visible {
+  outline: 2px solid #2f74c3;
+  outline-offset: 1px;
 }
 
 .tb-set-stats .statbars th {
@@ -4123,4 +4138,21 @@ input.searching {
 .login-title .logo {
   max-width: 100%;
   height: auto;
+}
+
+/* Lista de equipos: rejilla de 3 columnas (6 Pokémon = 2 filas de 3) */
+.team-card-mon-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .team-card-mons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pinned .dex-row.chosen .row-name {
+  color: #173352;
+  font-weight: 600;
 }

@@ -109,4 +109,31 @@ export function useSpritePads(url: string | undefined): SpritePads | null {
   return pads;
 }
 
+// Para todos los fotogramas de una animación: el pie se toma del primero (apoyo en la plataforma) y la cabeza
+// del fotograma en que el dibujo llega más alto, para que la barra de vida no lo pise en ningún momento.
+export function useAnimationPads(frames: string[] | undefined): SpritePads | null {
+  const keyOf = frames?.join('|') ?? '';
+  const [pads, setPads] = useState<SpritePads | null>(null);
+  useEffect(() => {
+    if (!frames?.length) return;
+    let alive = true;
+    const known = frames.map((f) => cache.get(f));
+    if (known.every((k) => k !== undefined)) {
+      setPads(combine(known as SpritePads[]));
+      return;
+    }
+    setPads(null);
+    Promise.all(frames.map((f) => spritePads(f))).then((all) => alive && setPads(combine(all)));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyOf]);
+  return pads;
+}
+
+function combine(all: SpritePads[]): SpritePads {
+  return { bottom: all[0].bottom, top: Math.min(...all.map((p) => p.top)) };
+}
+
 export { DEFAULT_PADS };

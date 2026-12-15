@@ -623,9 +623,6 @@ function SetPanel({
           <>
             <TypeBadges types={[sp.primaryType, sp.secondaryType]} />
             <div className="button-row tb-set-actions">
-              <Link to={`/dex/species/${sp.id}`} className="button button-sm" target="_blank" rel="noreferrer">
-                Ver en la Pokédex
-              </Link>
               <button type="button" className="button button-sm button-danger-soft" onClick={onRemove}>
                 Quitar del equipo
               </button>
@@ -645,7 +642,7 @@ function SetPanel({
         {slot.moves.map((m, i) => {
           const editing = field.kind === 'move' && field.index === i;
           return (
-            <div key={i} className={`tb-move${editing ? ' active' : ''}${m ? '' : ' missing'}`}>
+            <div key={i} className={`tb-move${editing ? ' active' : ''}${m ? ' filled' : ' missing'}`}>
               <input
                 ref={(el) => {
                   moveInputs.current[i] = el;
@@ -660,14 +657,20 @@ function SetPanel({
                 onChange={(e) => onQuery(e.target.value)}
               />
               {m ? (
-                <>
-                  <TypeBadge type={m.type} small />
-                  <CategoryIcon category={m.category} />
-                  <button type="button" className="tb-move-clear" aria-label={`Quitar ${m.name}`} onClick={() => onClearMove(i)}>
-                    ×
-                  </button>
-                </>
-              ) : null}
+                <button
+                  type="button"
+                  className="tb-move-clear"
+                  aria-label={`Quitar ${m.name}`}
+                  title="Quitar movimiento"
+                  onClick={() => onClearMove(i)}
+                >
+                  <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+                    <path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                  </svg>
+                </button>
+              ) : (
+                <span className="tb-move-clear-spacer" aria-hidden="true" />
+              )}
             </div>
           );
         })}

@@ -154,7 +154,7 @@ public class AuthService {
         RefreshToken rt = refreshTokenRepository.findByTokenAndRevokedFalseAndTrainerDeletedAtIsNull(hash)
                 .orElseThrow(() -> new InvalidCredentialsException("Refresh token inválido o revocado"));
 
-        // Comprobamos que el token no esté caducado -> OJO QUE ESTOS NO SE BORRAN -> SE BORRAN CON CRON CADA X TIEMPO
+        // Comprobamos que el token no esté caducado, si está caducado tiene que volver a iniciar sesión -> OJO QUE ESTOS NO SE BORRAN -> SE BORRAN CON CRON CADA X TIEMPO
         if (rt.isExpired()) {
             throw new InvalidCredentialsException("Refresh token caducado. Inicia sesión de nuevo");
         }

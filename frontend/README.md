@@ -1,6 +1,6 @@
 # DuelMon — Frontend
 
-Cliente web para la API de **DuelMon**, inspirado en los clientes de combate Pokémon de escritorio: barra de pestañas, paneles densos, Teambuilder, Pokédex y combates por turnos con animaciones, gritos, efectos de sonido y música.
+Cliente web para la API de **DuelMon**, inspirado en los clientes de combate Pokémon de escritorio: barra de pestañas, paneles densos, Teambuilder, Pokédex y combates por turnos con animaciones, gritos y efectos de sonido.
 
 Hecho con **React 19 + TypeScript + Vite** y **TanStack Query**, en CSS propio (sin librerías de componentes).
 
@@ -97,7 +97,7 @@ Copia `.env.example` a `.env.local` si necesitas cambiarlas.
   - si aceptan tu reto, se abre solo el combate (se comprueba `GET /battles/active` cada 4 s).
 
 ### Teambuilder
-- Lista de equipos con sus iconos y **buscador** (por nombre del equipo o de sus Pokémon). Puedes crear (máximo 30), editar, **duplicar** y borrar (con confirmación).
+- Lista de equipos con sus Pokémon en rejilla de 3 columnas (6 Pokémon = 2 filas de 3) y **buscador** (por nombre del equipo o de sus Pokémon). Puedes crear (máximo 30), editar, **duplicar** y borrar (con confirmación).
 - Al abrir un equipo se ve la **vista de equipo**: todas las fichas apiladas (sprite, tipos, 4 movimientos y estadísticas) y «+ Añadir Pokémon». Pulsando una ficha se entra a editarla.
 - Buscadores al estilo de los teambuilders, iguales en la Pokédex y en el editor:
   - una fila por resultado con icono, nombre (lo que escribes sale resaltado), tipos y cada valor con su etiqueta encima (PS, Atq, Def, AtE, DfE, Vel y Total; o Potencia, Precisión y PP);
@@ -109,9 +109,10 @@ Copia `.env.example` a `.env.local` si necesitas cambiarlas.
   - una **ficha** con la casilla «Pokémon», las **4 casillas de movimiento** y las estadísticas;
   - **se busca desde la casilla**: al escribir en «Pokémon» la lista de abajo muestra especies; al escribir en una casilla de movimiento muestra el learnset de esa especie (`GET /dex/species/{id}/moves`) filtrado por lo escrito, con selectores de tipo y categoría;
   - al pulsar un resultado se coloca en esa casilla y el cursor salta a la siguiente casilla vacía;
-  - si cambias de especie, se conservan los movimientos que también pueda aprender la nueva.
+  - si cambias de especie, se conservan los movimientos que también pueda aprender la nueva;
+  - las casillas de movimiento rellenas muestran solo el nombre, con una × roja para quitarlo.
 - **Guardar nunca hace perder nada**: valida antes de enviar con las mismas reglas que la API (1 a 6 Pokémon, sin especies repetidas, 4 movimientos distintos cada uno). Si algo no cumple, o la API lo rechaza (422 `invalid-pokemon-team`), no se guarda y te quedas en la misma pantalla con todos tus cambios; cada aviso lleva con un clic al Pokémon que tiene el problema. Al guardar un equipo nuevo sigues en la misma ficha en la que estabas.
-- En las listas de resultados, el movimiento actual de la casilla aparece fijado arriba, y los ya elegidos (o los Pokémon que ya están en el equipo) salen recuadrados. Se ordena pulsando la cabecera de cada columna.
+- En las listas de resultados, el movimiento actual de la casilla aparece arriba en azul, separado del resto y sin repetirse en la lista; los ya elegidos en otras casillas salen sombreados en gris azulado, y los Pokémon que ya están en el equipo, recuadrados. Se ordena pulsando la cabecera de cada columna.
 - Tras guardar, enseña las **estadísticas finales** que calcula la API.
 - Avisa si sales con cambios sin guardar.
 
@@ -136,13 +137,13 @@ Copia `.env.example` a `.env.local` si necesitas cambiarlas.
 - **Sonido**:
   - el **grito** de cada Pokémon al salir y al debilitarse, este más grave;
   - efectos de golpe (normal, súper eficaz y poco eficaz), fallo, subida y bajada de estadísticas, curación, crítico y estados;
-  - **música de combate** en bucle y fanfarria de victoria o derrota.
+  - fanfarria corta de victoria o derrota (no hay música de fondo).
 
-  La música y los efectos se sintetizan en el navegador (Web Audio). Hay botones de sonido y música, control de volumen y velocidad de animación (normal, rápida o sin animación). Todo se recuerda entre visitas.
+  Los efectos se sintetizan en el navegador (Web Audio). Hay botón de sonido, control de volumen y velocidad de animación (normal, rápida o sin animación). Todo se recuerda entre visitas.
 - **Registro del combate** a la derecha, con cabecera por turno y frases en español («¡Starmie rival usó **Blizzard**!», «¡Es súper eficaz!», «(Charizard ha perdido un 41 % de su vida)»…). La vida y el daño se muestran siempre en porcentaje, también los de tu Pokémon.
 - **Fichas al pasar el ratón**: sobre un movimiento (tipo, categoría, potencia, precisión, PP, prioridad, objetivo y efectos), sobre un Pokémon de tu equipo (tipos, vida, estado y movimientos) y sobre los Pokémon del campo (tipos, vida, estado y modificadores).
-- Tras elegir, se indica la acción («Charizard usará Body Slam. Esperando a misty…»). Al cambiar de Pokémon, el anterior vuelve a su Poké Ball («¡Charizard, vuelve!») antes de que salga el nuevo.
-- **Decisiones**: bajo «Atacar», los 4 movimientos en una fila (nombre, tipo con su color y PP); bajo «Cambiar», tus Pokémon con icono, estado y barra de PS. Si no queda PP en ningún movimiento aparece **Forcejeo**. Hay botón para rendirse (con confirmación) y pantalla final de victoria, derrota o empate.
+- Tras elegir, los botones se sustituyen por la acción elegida y la espera («Charizard usará Body Slam.» / «Esperando a misty…»). La API no permite deshacer una acción enviada, así que no hay botón de cancelar. Al cambiar de Pokémon, el anterior vuelve a su Poké Ball («¡Charizard, vuelve!») antes de que salga el nuevo.
+- **Decisiones**: bajo «Atacar», los 4 movimientos en una fila (nombre, tipo con su color y PP); bajo «Cambiar», tus Pokémon con icono, estado y barra de PS. Si no queda PP en ningún movimiento aparece **Forcejeo**. Hay botón para rendirse (con confirmación) y pantalla final de victoria, derrota o empate
 - **Recarga segura**: tras un F5 se pide todo el historial (`events?after=0`) y se sigue donde estaba.
 
 ## 6. Cómo habla con la API
@@ -160,7 +161,7 @@ Copia `.env.example` a `.env.local` si necesitas cambiarlas.
 
   Aceptar o rechazar algo ya resuelto (404 o 409) se trata como «ya estaba resuelta» y se refresca la lista, sin mostrarlo como error.
 - **Caché**: la Pokédex y los avatares son públicos y llevan `ETag`. El navegador los revalida solo (304), sin código adicional.
-- **Combate**: se piden eventos cada 1,5 s con `GET /battles/{id}/events?after=<último seq>`. Al acabar cada tanda de animaciones se vuelve a leer `GET /battles/{id}`, que es la vista oficial: PS exactos, PP y si te toca actuar. La acción se envía con el `turn` actual (`POST /battles/{id}/actions` → 202).
+- **Combate**: se piden eventos cada 1 s (en pausa con la pestaña en segundo plano; si la API responde 429 o 503 se espera lo que diga `Retry-After`) con `GET /battles/{id}/events?after=<último seq>`. Al acabar cada tanda de animaciones se vuelve a leer `GET /battles/{id}`, que es la vista oficial: PS exactos, PP y si te toca actuar. La acción se envía con el `turn` actual (`POST /battles/{id}/actions` → 202).
 
 ## 7. Estructura
 
@@ -171,7 +172,7 @@ src/
   components/   Layout (cabecera y avisos), tablas de la dex, modales, avisos, selector de equipo…
   pages/        Login, Inicio, Perfil, Entrenadores, Perfil público, Equipos, Editor, Pokédex, Ficha
   battle/       BattlePage (motor de reproducción y sondeo) · BattleField (campo y efectos)
-                BattleControls · BattleLog · scene.ts (estado y textos) · audio.ts (música y efectos)
+                BattleControls · BattleLog · scene.ts (estado y textos) · audio.ts (efectos) · useEloChange.ts
                 SoundSettings
   lib/          format.ts (nombres en español, colores de tipo, fechas, errores) · validation.ts
                 sound.ts (gritos y volumen) · species.ts · hooks.ts
@@ -194,4 +195,4 @@ src/
 - El logo (`src/components/Logo.tsx`) es una versión simplificada en SVG del diseño de DuelMon: «Duel» en azul, «Mon» en morado y dos colas enfrentadas. Usa la fuente Arial Black si el sistema la tiene (Windows y macOS); si no, otra negrita.
 
 - Los sprites, gritos y avatares los sirve la API desde su carpeta `static/`. Son arte de Nintendo / Game Freak: úsalo solo en la práctica, sin publicarlo.
-- La interfaz está **inspirada** en los clientes de combate de escritorio, pero no usa su código, sus imágenes ni su música. La música y los efectos son originales y se generan en el navegador.
+- La interfaz está **inspirada** en los clientes de combate de escritorio, pero no usa su código, sus imágenes ni sus sonidos. Los efectos son originales y se generan en el navegador.

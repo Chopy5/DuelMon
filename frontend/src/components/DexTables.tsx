@@ -211,11 +211,11 @@ export function MoveTable({
                 : sort === 'pp'
                   ? m.pp
                   : m.priority;
-    const list = [...moves].sort((a, b) => cmp(key(a), key(b)) || a.name.localeCompare(b.name));
+    const list = moves.filter((m) => m.id !== pinned?.id).sort((a, b) => cmp(key(a), key(b)) || a.name.localeCompare(b.name));
     return dir === 'desc' ? list.reverse() : list;
-  }, [moves, sort, dir]);
+  }, [moves, sort, dir, pinned]);
 
-  if (moves.length === 0) return <p className="muted">Ningún movimiento coincide con la búsqueda.</p>;
+  if (moves.length === 0 && !pinned) return <p className="muted">Ningún movimiento coincide con la búsqueda.</p>;
 
   return (
     <div className="results">
@@ -247,6 +247,9 @@ export function MoveTable({
           {pinned ? (
             <tbody className="pinned">
               <MoveRows move={pinned} disabled={false} isOpen={false} activate={() => undefined} sort={sort} pinned />
+              <tr className="pinned-gap" aria-hidden="true">
+                <td colSpan={6} />
+              </tr>
             </tbody>
           ) : null}
           <tbody>

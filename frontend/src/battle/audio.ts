@@ -1,11 +1,10 @@
-import { getVolume, isMusicOn, isMuted, subscribeSound } from '../lib/sound';
+import { getVolume, isMuted, subscribeSound } from '../lib/sound';
 
-// Música y efectos de combate sintetizados con Web Audio (sin ficheros: todo se genera en el navegador).
-// La música es una composición original de estilo 8 bits; los efectos imitan los sonidos clásicos de combate.
+// Efectos de combate sintetizados con Web Audio (sin ficheros: todo se genera en el navegador).
+// No hay música de fondo: solo efectos, la fanfarria final y los gritos (lib/sound.ts).
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 
 function audio(): AudioContext | null {
@@ -13,9 +12,7 @@ function audio(): AudioContext | null {
   if (!ctx) {
     ctx = new AudioContext();
     master = ctx.createGain();
-    musicBus = ctx.createGain();
     sfxBus = ctx.createGain();
-    musicBus.connect(master);
     sfxBus.connect(master);
     master.connect(ctx.destination);
     applyVolume();
@@ -26,10 +23,9 @@ function audio(): AudioContext | null {
 }
 
 function applyVolume() {
-  if (!ctx || !master || !musicBus || !sfxBus) return;
+  if (!ctx || !master || !sfxBus) return;
   const v = isMuted() ? 0 : getVolume();
   master.gain.setTargetAtTime(v, ctx.currentTime, 0.02);
-  musicBus.gain.setTargetAtTime(isMusicOn() ? 0.22 : 0, ctx.currentTime, 0.05);
   sfxBus.gain.setTargetAtTime(0.55, ctx.currentTime, 0.02);
 }
 
@@ -178,92 +174,5 @@ export function jingle(win: boolean) {
     tone(sfxBus, at, freq(n), d * 0.95, 'square', 0.14);
     tone(sfxBus, at, freq(n) / 2, d * 0.95, 'triangle', 0.18);
     at += d;
-  }
-}
-
-// ---------- Música de combate (bucle de 8 compases en La menor, 144 bpm) ----------
-const BPM = 144;
-const EIGHTH = 60 / BPM / 2;
-
-// [nota | null, duración en corcheas]; cada compás suma 8
-const LEAD: [string | null, number][] = [
-  ['A4', 2], ['C5', 1], ['E5', 1], ['A5', 2], ['G5', 1], ['E5', 1],
-  ['F5', 2], ['E5', 1], ['C5', 1], ['A4', 3], [null, 1],
-  ['G4', 2], ['B4', 1], ['D5', 1], ['G5', 2], ['F5', 1], ['D5', 1],
-  ['E5', 3], ['D5', 1], ['C5', 1], ['B4', 1], ['G#4', 2],
-  ['A4', 1], ['A4', 1], ['C5', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['E5', 2],
-  ['F5', 1], ['F5', 1], ['A5', 1], ['F5', 1], ['E5', 2], ['C5', 2],
-  ['D5', 1], ['D5', 1], ['G5', 1], ['D5', 1], ['B4', 2], ['G4', 2],
-  ['G#4', 2], ['B4', 2], ['E5', 2], ['D5', 1], ['B4', 1],
-];
-const ROOTS = ['A2', 'F2', 'G2', 'E2', 'A2', 'F2', 'G2', 'E2'];
-const FIFTHS = ['E3', 'C3', 'D3', 'B2', 'E3', 'C3', 'D3', 'B2'];
-
-// Secuencia aplanada por corcheas (64 pasos)
-interface Step {
-  lead: { note: string; len: number } | null;
-  bass: string;
-  kick: boolean;
-  hat: boolean;
-  snare: boolean;
-}
-const STEPS: Step[] = (() => {
-  const steps: Step[] = [];
-  const leadAt = new Map<number, { note: string; len: number }>();
-  let pos = 0;
-  for (const [note, len] of LEAD) {
-    if (note) leadAt.set(pos, { note, len });
-    pos += len;
-  }
-  for (let i = 0; i < 64; i++) {
-    const bar = Math.floor(i / 8);
-    const beat = i % 8;
-    const root = ROOTS[bar];
-    const octave = root.replace(/\d$/, (d) => String(Number(d) + 1));
-    const pattern = [root, root, octave, root, root, octave, FIFTHS[bar], octave];
-    steps.push({
-      lead: leadAt.get(i) ?? null,
-      bass: pattern[beat],
-      kick: beat === 0 || beat === 4,
-      snare: beat === 2 || beat === 6,
-      hat: beat % 2 === 1,
-    });
-  }
-  return steps;
-})();
-
-let musicTimer: number | null = null;
-let nextTime = 0;
-let stepIndex = 0;
-
-function scheduleMusic() {
-  const c = ctx;
-  if (!c || !musicBus) return;
-  while (nextTime < c.currentTime + 0.15) {
-    const s = STEPS[stepIndex];
-    if (s.lead) {
-      tone(musicBus, nextTime, freq(s.lead.note), s.lead.len * EIGHTH * 0.92, 'square', 0.16);
-    }
-    tone(musicBus, nextTime, freq(s.bass), EIGHTH * 0.85, 'triangle', 0.32);
-    if (s.kick) tone(musicBus, nextTime, 150, 0.12, 'sine', 0.5, 45);
-    if (s.snare) noise(musicBus, nextTime, 0.1, 0.22, 3000, 'highpass');
-    if (s.hat) noise(musicBus, nextTime, 0.03, 0.08, 8000, 'highpass');
-    nextTime += EIGHTH;
-    stepIndex = (stepIndex + 1) % STEPS.length;
-  }
-}
-
-export function startMusic() {
-  const c = audio();
-  if (!c || musicTimer !== null) return;
-  nextTime = c.currentTime + 0.1;
-  stepIndex = 0;
-  musicTimer = window.setInterval(scheduleMusic, 40);
-}
-
-export function stopMusic() {
-  if (musicTimer !== null) {
-    window.clearInterval(musicTimer);
-    musicTimer = null;
   }
 }

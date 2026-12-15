@@ -10,15 +10,16 @@ import { ErrorBox, Loading, Modal } from '../components/ui';
 import { TYPE_COLORS, errorMessage, isStatus } from '../lib/format';
 import { playCry } from '../lib/sound';
 import { useSpeciesIndex } from '../lib/species';
-import { jingle, sfx, startMusic, stopMusic, unlockAudio } from './audio';
+import { jingle, sfx, unlockAudio } from './audio';
 import BattleControls from './BattleControls';
 import BattleField, { backgroundFor, type AnimName, type Fx } from './BattleField';
 import BattleLog from './BattleLog';
 import SidePanel, { type PanelCell } from './SidePanel';
 import SoundSettings, { type Speed } from './SoundSettings';
+import { useEloChange } from './useEloChange';
 import { applyEvent, describe, emptyScene, other, syncWithView, type LogLine, type Scene } from './scene';
 
-const POLL_MS = 1500;
+const POLL_MS = 1000; // eventos del combate: cada segundo (las rutas de combate no tienen límite de peticiones)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SPEED_FACTOR: Record<Speed, number> = { normal: 1, fast: 0.5, instant: 0 };
 const STATUS_COLORS: Record<string, string> = {
@@ -100,6 +101,7 @@ function Battle({ battleId }: { battleId: string }) {
   const effectivenessRef = useRef<'super-effective' | 'not-very-effective' | null>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const pollingRef = useRef(false);
+  const backoffUntilRef = useRef(0);
   const skipRef = useRef(false); // «Saltar animación»: el resto de la tanda va sin esperas
 
   useEffect(() => {
@@ -115,7 +117,6 @@ function Battle({ battleId }: { battleId: string }) {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      stopMusic();
     };
   }, []);
 
@@ -237,7 +238,6 @@ function Battle({ battleId }: { battleId: string }) {
       setProcessed((p) => [...p, entry]);
       if (quiet) {
         if (e.type === 'battle-ended') {
-          stopMusic();
           jingle(e.winner === you);
         }
         return 0;
@@ -358,7 +358,6 @@ function Battle({ battleId }: { battleId: string }) {
         case 'switch-required':
           return 200;
         case 'battle-ended':
-          stopMusic();
           jingle(e.winner === you);
           return 300;
       }
@@ -389,6 +388,7 @@ function Battle({ battleId }: { battleId: string }) {
   // Pide eventos nuevos (after = último seq recibido)
   const poll = useCallback(async () => {
     if (pollingRef.current || runningRef.current || !mountedRef.current) return;
+    if (Date.now() < backoffUntilRef.current) return; // la API pidió esperar (429/503 con Retry-After)
     pollingRef.current = true;
     try {
       const res = await battlesApi.events(battleId, fetchedSeqRef.current);
@@ -405,6 +405,9 @@ function Battle({ battleId }: { battleId: string }) {
       }
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) setGone(true);
+      else if (e instanceof ApiError && (e.status === 429 || e.status === 503)) {
+        backoffUntilRef.current = Date.now() + (e.retryAfter ?? 5) * 1000;
+      }
     } finally {
       pollingRef.current = false;
     }
@@ -460,11 +463,25 @@ function Battle({ battleId }: { battleId: string }) {
 
   // Sondeo mientras el combate siga vivo
   const finished = view.data?.phase === 'finished' && synced;
+  // Con la pestaña en segundo plano no se sondea; al volver se pide lo pendiente al momento
   useEffect(() => {
     if (!ready || finished || gone) return;
-    const id = window.setInterval(() => void poll(), POLL_MS);
-    return () => window.clearInterval(id);
+    const id = window.setInterval(() => {
+      if (!document.hidden) void poll();
+    }, POLL_MS);
+    const onVisible = () => {
+      if (!document.hidden) void poll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [ready, finished, gone, poll]);
+
+  // Variación de ELO al terminar (comparando el perfil de antes y de después)
+  // El resultado no se muestra: se mantiene el cálculo y la actualización del perfil (ELO de la cabecera y del perfil)
+  useEloChange(battleId, ready, finished, finished && view.data?.winner === null);
 
   // Si la vista va por delante o por detrás de lo reproducido, se pone al día
   useEffect(() => {
@@ -480,10 +497,9 @@ function Battle({ battleId }: { battleId: string }) {
     if (finished) queryClient.invalidateQueries({ queryKey: ['battle', 'active'] });
   }, [finished, queryClient]);
 
-  // Música: suena mientras el combate siga en marcha
+  // El navegador solo deja sonar audio tras una interacción: se desbloquea con el primer clic
   useEffect(() => {
     if (!ready || view.data?.phase === 'finished') return;
-    startMusic();
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock);
     return () => {
