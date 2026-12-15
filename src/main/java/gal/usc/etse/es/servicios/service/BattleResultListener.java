@@ -1,5 +1,6 @@
 package gal.usc.etse.es.servicios.service;
 
+import gal.usc.etse.es.servicios.model.event.BattleFinishedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.resilience.annotation.Retryable;

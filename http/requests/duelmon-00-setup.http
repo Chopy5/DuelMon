@@ -35,7 +35,7 @@ Content-Type: application/json
     client.test("0.1 Registrar a A (crea el sufijo único de esta tanda)", function () {
         client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
         client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
-        client.assert(response.body.token === undefined, "no debe devolver token");
+        client.assert(response.body.accessToken === undefined, "no debe devolver accessToken");
     });
     client.global.set("idA", response.body.id);
 %}
@@ -84,10 +84,10 @@ Content-Type: application/json
     client.log("RESULTADO | 0.4 Login de A | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("0.4 Login de A", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.accessToken !== undefined && response.body.accessToken !== null, "falta response.body.accessToken");
         client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
     });
-    client.global.set("tokenA", response.body.token);
+    client.global.set("tokenA", response.body.accessToken);
     client.global.set("refreshA", response.body.refreshToken);
 %}
 
@@ -101,10 +101,10 @@ Content-Type: application/json
     client.log("RESULTADO | 0.5 Login de B | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("0.5 Login de B", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.accessToken !== undefined && response.body.accessToken !== null, "falta response.body.accessToken");
         client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
     });
-    client.global.set("tokenB", response.body.token);
+    client.global.set("tokenB", response.body.accessToken);
     client.global.set("refreshB", response.body.refreshToken);
 %}
 
@@ -118,10 +118,10 @@ Content-Type: application/json
     client.log("RESULTADO | 0.6 Login de C | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("0.6 Login de C", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.accessToken !== undefined && response.body.accessToken !== null, "falta response.body.accessToken");
         client.assert(response.body.refreshToken !== undefined && response.body.refreshToken !== null, "falta response.body.refreshToken");
     });
-    client.global.set("tokenC", response.body.token);
+    client.global.set("tokenC", response.body.accessToken);
     client.global.set("refreshC", response.body.refreshToken);
 %}
 

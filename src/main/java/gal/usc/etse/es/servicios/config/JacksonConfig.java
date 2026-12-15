@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.config;
 
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.core.JacksonException;

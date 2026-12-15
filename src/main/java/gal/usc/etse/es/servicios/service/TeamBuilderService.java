@@ -1,12 +1,12 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.*;
+import gal.usc.etse.es.servicios.exception.*;
 import gal.usc.etse.es.servicios.model.dto.TeamRequest;
 import gal.usc.etse.es.servicios.model.dto.TeamResponse;
 import gal.usc.etse.es.servicios.model.entity.*;
 import gal.usc.etse.es.servicios.repository.MoveRepository;
 import gal.usc.etse.es.servicios.repository.PokemonTeamRepository;
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;

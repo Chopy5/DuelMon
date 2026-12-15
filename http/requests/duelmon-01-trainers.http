@@ -227,6 +227,72 @@ GET {{api}}/trainers?name=ab
     });
 %}
 
+
+### ============================================================
+### 3b. GET /trainers/by-username/{username}  (búsqueda EXACTA, un único resumen)
+### ============================================================
+
+### 3b.1 Buscar a B por su nombre exacto -> 200
+GET {{api}}/trainers/by-username/{{userB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3b.1 Buscar a B por su nombre exacto -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3b.1 Buscar a B por su nombre exacto -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("idB"), "id de B");
+        client.assert(response.body.username === client.global.get("userB"), "username de B");
+        client.assert(response.body.avatar !== undefined && response.body.avatar !== null, "falta avatar");
+    });
+%}
+
+### 3b.2 Sin distinguir mayúsculas -> 200 (mismo entrenador)
+< {%
+    request.variables.set("userBMayus", client.global.get("userB").toUpperCase());
+%}
+GET {{api}}/trainers/by-username/{{userBMayus}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3b.2 Sin distinguir mayúsculas -> 200 (mismo entrenador) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3b.2 Sin distinguir mayúsculas -> 200 (mismo entrenador)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("idB"), "id de B");
+    });
+%}
+
+### 3b.3 Nombre que no existe -> 404
+GET {{api}}/trainers/by-username/nadie_nadie_nadie
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3b.3 Nombre que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3b.3 Nombre que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3b.4 Sin token -> 401
+GET {{api}}/trainers/by-username/{{userB}}
+
+> {%
+    client.log("RESULTADO | 3b.4 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3b.4 Sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
+### 3b.5 Nombre de 51 caracteres -> 422
+GET {{api}}/trainers/by-username/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3b.5 Nombre de 51 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3b.5 Nombre de 51 caracteres -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    });
+%}
+
 ### ============================================================
 ### 4. PATCH /me  (modificar mi perfil)
 ### ============================================================
@@ -627,9 +693,9 @@ Content-Type: application/json
     client.log("RESULTADO | 5.4 La contraseña nueva sí -> 200 (guarda el token nuevo de C) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("5.4 La contraseña nueva sí -> 200 (guarda el token nuevo de C)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.token !== undefined && response.body.token !== null, "falta response.body.token");
+        client.assert(response.body.accessToken !== undefined && response.body.accessToken !== null, "falta response.body.accessToken");
     });
-    client.global.set("tokenC", response.body.token);
+    client.global.set("tokenC", response.body.accessToken);
     client.global.set("refreshC", response.body.refreshToken);
 %}
 

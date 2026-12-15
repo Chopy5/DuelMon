@@ -574,6 +574,76 @@ GET {{host}}/static/avatars/red.png
     });
 %}
 
+
+### 6.7 Ruta antigua sin /static (avatar), con token -> 404
+GET {{host}}/avatars/red.png
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.7 Ruta antigua sin /static (avatar), con token -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.7 Ruta antigua sin /static (avatar), con token -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.8 Ruta antigua sin /static (sprite), con token -> 404
+GET {{host}}/sprites/front/0006.png
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 6.8 Ruta antigua sin /static (sprite), con token -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.8 Ruta antigua sin /static (sprite), con token -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.9 GET /avatars/red -> 200 con id y url (sin token)
+GET {{api}}/avatars/red
+
+> {%
+    client.log("RESULTADO | 6.9 GET /avatars/red -> 200 con id y url (sin token) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.9 GET /avatars/red -> 200 con id y url (sin token)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === "red", "id");
+        client.assert(response.body.url.indexOf("red.png") > 0, "url");
+    });
+%}
+
+### 6.10 GET /avatars/no-existe-este-avatar -> 404
+GET {{api}}/avatars/no-existe-este-avatar
+
+> {%
+    client.log("RESULTADO | 6.10 GET /avatars/no-existe-este-avatar -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.10 GET /avatars/no-existe-este-avatar -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 6.11 GET /dex/types -> 200 lista de tipos (sin token)
+GET {{api}}/dex/types
+
+> {%
+    client.log("RESULTADO | 6.11 GET /dex/types -> 200 lista de tipos (sin token) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.11 GET /dex/types -> 200 lista de tipos (sin token)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.length > 0, "lista vacía");
+        client.assert(response.body.indexOf("fire") >= 0, "falta fire");
+        client.assert(response.body.indexOf("water") >= 0, "falta water");
+    });
+%}
+
+### 6.12 GET /dex/move-categories -> 200 con physical, special, status (sin token)
+GET {{api}}/dex/move-categories
+
+> {%
+    client.log("RESULTADO | 6.12 GET /dex/move-categories -> 200 con physical, special, status (sin token) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.12 GET /dex/move-categories -> 200 con physical, special, status (sin token)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.length === 3, "deben ser 3");
+        client.assert(response.body.indexOf("physical") >= 0 && response.body.indexOf("special") >= 0 && response.body.indexOf("status") >= 0, "faltan categorías");
+    });
+%}
+
 ### ============================================================
 ### 7. Solo los GET son públicos
 ### ============================================================

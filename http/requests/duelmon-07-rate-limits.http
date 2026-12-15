@@ -39,7 +39,7 @@ Content-Type: application/json
     client.test("0.2 Login del usuario propio -> 200 (guarda rlToken)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
     });
-    client.global.set("rlToken", response.body.token);
+    client.global.set("rlToken", response.body.accessToken);
 %}
 
 ### ============================================================

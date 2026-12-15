@@ -1,16 +1,15 @@
 package gal.usc.etse.es.servicios;
 
 import com.jayway.jsonpath.JsonPath;
-import gal.usc.etse.es.servicios.config.RateLimitingInterceptor;
 import gal.usc.etse.es.servicios.model.battle.BattleSession;
 import gal.usc.etse.es.servicios.model.dto.DeleteAccountRequest;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
+import gal.usc.etse.es.servicios.ratelimit.RateLimitingInterceptor;
 import gal.usc.etse.es.servicios.repository.AvatarRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
-import gal.usc.etse.es.servicios.service.AvatarService;
-import gal.usc.etse.es.servicios.service.BattleRegistry;
+import gal.usc.etse.es.servicios.repository.memory.BattleRegistry;
 import gal.usc.etse.es.servicios.service.BattleService;
 import gal.usc.etse.es.servicios.service.TrainerService;
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 //  - Antes de cada test vacía el limitador de peticiones (si no, los tests se pisan entre sí con 429).
 //  - Después de cada test limpia combates en memoria y da de baja las cuentas creadas.
 @SpringBootTest
-abstract class ApiTestBase {
+public abstract class ApiTestBase {
 
     protected static final String API = "/api/v1";
     protected static final String PASSWORD = "Password123";
@@ -60,8 +59,8 @@ abstract class ApiTestBase {
     @Autowired protected WebApplicationContext context;
     @Autowired protected TrainerRepository trainerRepository;
     @Autowired protected PasswordEncoder passwordEncoder;
-    @Autowired protected AvatarService avatarService;
     @Autowired protected AvatarRepository avatarRepository;
+    @Autowired protected gal.usc.etse.es.servicios.service.AvatarService avatarService;
     @Autowired protected TrainerService trainerService;
     @Autowired protected BattleService battleService;
     @Autowired protected BattleRegistry battleRegistry;

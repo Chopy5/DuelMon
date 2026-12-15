@@ -29,6 +29,75 @@ Content-Type: application/json
     client.global.set("reqAB", response.body.id);
 %}
 
+### 1.1b GET de la solicitud: el emisor A la lee -> 200
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1b GET de la solicitud: el emisor A la lee -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1b GET de la solicitud: el emisor A la lee -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("reqAB"), "id");
+        client.assert(response.body.sender.id === client.global.get("idA"), "emisor");
+        client.assert(response.body.receiver.id === client.global.get("idB"), "receptor");
+    });
+%}
+
+### 1.1c GET de la solicitud: el receptor B la lee -> 200
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 1.1c GET de la solicitud: el receptor B la lee -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1c GET de la solicitud: el receptor B la lee -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.id === client.global.get("reqAB"), "id");
+    });
+%}
+
+### 1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe)
+GET {{api}}/me/friend-requests/{{reqAB}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1d GET de la solicitud: un tercero (C) -> 404 (no revela que existe)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.1e GET de una solicitud que no existe -> 404
+GET {{api}}/me/friend-requests/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1e GET de una solicitud que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1e GET de una solicitud que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 1.1f GET de la solicitud con id mal formado -> 400
+GET {{api}}/me/friend-requests/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.1f GET de la solicitud con id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1f GET de la solicitud con id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 1.1g GET de la solicitud sin token -> 401
+GET {{api}}/me/friend-requests/{{reqAB}}
+
+> {%
+    client.log("RESULTADO | 1.1g GET de la solicitud sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.1g GET de la solicitud sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
 ### 1.2 Repetir la misma solicitud -> 409
 POST {{api}}/me/friend-requests
 Authorization: Bearer {{tokenA}}
@@ -366,6 +435,63 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
+### 3.8b GET del amigo: B lee a A -> 200
+GET {{api}}/me/friends/{{idA}}
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 3.8b GET del amigo: B lee a A -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8b GET del amigo: B lee a A -> 200", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.trainer.id === client.global.get("idA"), "amigo");
+        client.assert(response.body.since !== undefined && response.body.since !== null, "falta since");
+    });
+%}
+
+### 3.8c GET del amigo: A lee a B -> 200 (simétrico)
+GET {{api}}/me/friends/{{idB}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.8c GET del amigo: A lee a B -> 200 (simétrico) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8c GET del amigo: A lee a B -> 200 (simétrico)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.trainer.id === client.global.get("idB"), "amigo");
+    });
+%}
+
+### 3.8d GET de alguien que no es amigo (C lee a A) -> 404
+GET {{api}}/me/friends/{{idA}}
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 3.8d GET de alguien que no es amigo (C lee a A) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8d GET de alguien que no es amigo (C lee a A) -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 3.8e GET de amigo con id mal formado -> 400
+GET {{api}}/me/friends/xx
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 3.8e GET de amigo con id mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8e GET de amigo con id mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    });
+%}
+
+### 3.8f GET de amigo sin token -> 401
+GET {{api}}/me/friends/{{idA}}
+
+> {%
+    client.log("RESULTADO | 3.8f GET de amigo sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8f GET de amigo sin token -> 401", function () {
+        client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
+    });
+%}
+
 ### 3.9 Aceptar otra vez la misma -> 404 (ya no está pendiente)
 POST {{api}}/me/friend-requests/{{reqAB}}/accept
 Authorization: Bearer {{tokenB}}
@@ -565,6 +691,39 @@ Authorization: Bearer {{tokenB}}
 > {%
     client.log("RESULTADO | 5.6 Un tercero (B) no puede borrarla -> 404 (no revela que existe) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("5.6 Un tercero (B) no puede borrarla -> 404 (no revela que existe)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor)
+DELETE {{api}}/me/friend-requests/{{reqCA}}
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6b El receptor (A) no puede retirarla con DELETE -> 404 (solo el emisor)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor)
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor) | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6c El emisor (C) no puede rechazarla con POST decline -> 404 (solo el receptor)", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
+    });
+%}
+
+### 5.6d Un tercero (B) tampoco puede rechazarla -> 404
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 5.6d Un tercero (B) tampoco puede rechazarla -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6d Un tercero (B) tampoco puede rechazarla -> 404", function () {
         client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
     });
 %}

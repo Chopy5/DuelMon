@@ -1,17 +1,17 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.DuplicateResourceException;
-import gal.usc.etse.es.servicios.exceptions.InvalidCredentialsException;
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
+import gal.usc.etse.es.servicios.exception.DuplicateResourceException;
+import gal.usc.etse.es.servicios.exception.InvalidCredentialsException;
+import gal.usc.etse.es.servicios.exception.InvalidInputException;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.RefreshToken;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
-import gal.usc.etse.es.servicios.service.AvatarService;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.security.JwtService;
 import gal.usc.etse.es.servicios.security.TokenHasher;
+import gal.usc.etse.es.servicios.service.AvatarService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.security.authentication.AuthenticationManager;

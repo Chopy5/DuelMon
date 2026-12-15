@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.model.entity;
 
-import gal.usc.etse.es.servicios.exceptions.InvalidPokemonTeamException;
+import gal.usc.etse.es.servicios.exception.InvalidPokemonTeamException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

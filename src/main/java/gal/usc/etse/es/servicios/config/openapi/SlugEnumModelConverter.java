@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.config.openapi;
 
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverter;
 import io.swagger.v3.core.converter.ModelConverterContext;

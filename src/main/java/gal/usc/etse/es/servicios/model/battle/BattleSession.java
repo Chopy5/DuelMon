@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.model.battle;
 
-import gal.usc.etse.es.servicios.exceptions.BattleNotFoundException;
+import gal.usc.etse.es.servicios.exception.BattleNotFoundException;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import org.jspecify.annotations.Nullable;

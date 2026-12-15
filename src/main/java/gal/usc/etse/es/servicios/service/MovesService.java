@@ -1,7 +1,7 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
-import gal.usc.etse.es.servicios.exceptions.MoveNotFoundException;
+import gal.usc.etse.es.servicios.exception.InvalidInputException;
+import gal.usc.etse.es.servicios.exception.MoveNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.MoveResponse;
 import gal.usc.etse.es.servicios.model.dto.PageResponse;
 import gal.usc.etse.es.servicios.model.entity.Move;
@@ -9,7 +9,7 @@ import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.enums.MoveClass;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import gal.usc.etse.es.servicios.repository.MoveRepository;
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;

@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.ResourceNotFoundException;
+import gal.usc.etse.es.servicios.exception.ResourceNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.AvatarResponse;
 import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.repository.AvatarRepository;

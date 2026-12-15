@@ -1,12 +1,12 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.BattleConflictException;
-import gal.usc.etse.es.servicios.exceptions.BattleInviteNotFoundException;
-import gal.usc.etse.es.servicios.exceptions.DuplicateResourceException;
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
-import gal.usc.etse.es.servicios.exceptions.InvalidPokemonTeamException;
-import gal.usc.etse.es.servicios.exceptions.TeamNotFoundException;
-import gal.usc.etse.es.servicios.exceptions.TrainerNotFoundException;
+import gal.usc.etse.es.servicios.exception.BattleConflictException;
+import gal.usc.etse.es.servicios.exception.BattleInviteNotFoundException;
+import gal.usc.etse.es.servicios.exception.DuplicateResourceException;
+import gal.usc.etse.es.servicios.exception.InvalidInputException;
+import gal.usc.etse.es.servicios.exception.InvalidPokemonTeamException;
+import gal.usc.etse.es.servicios.exception.TeamNotFoundException;
+import gal.usc.etse.es.servicios.exception.TrainerNotFoundException;
 import gal.usc.etse.es.servicios.model.battle.BattleInvite;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteAcceptRequest;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteRequest;
@@ -17,6 +17,7 @@ import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.model.enums.InviteStatus;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
+import gal.usc.etse.es.servicios.repository.memory.BattleInviteRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;

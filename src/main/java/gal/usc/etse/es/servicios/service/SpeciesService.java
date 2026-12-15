@@ -1,14 +1,14 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
-import gal.usc.etse.es.servicios.exceptions.PokemonNotFoundException;
+import gal.usc.etse.es.servicios.exception.InvalidInputException;
+import gal.usc.etse.es.servicios.exception.PokemonNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.PageResponse;
 import gal.usc.etse.es.servicios.model.dto.SpeciesResponse;
 import gal.usc.etse.es.servicios.model.dto.SpeciesSummary;
 import gal.usc.etse.es.servicios.model.entity.Species;
 import gal.usc.etse.es.servicios.model.enums.PokemonType;
 import gal.usc.etse.es.servicios.repository.SpeciesRepository;
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;

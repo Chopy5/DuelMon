@@ -1,7 +1,7 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.BattleConflictException;
-import gal.usc.etse.es.servicios.exceptions.InvalidInputException;
+import gal.usc.etse.es.servicios.exception.BattleConflictException;
+import gal.usc.etse.es.servicios.exception.InvalidInputException;
 import gal.usc.etse.es.servicios.model.battle.BattleAction;
 import gal.usc.etse.es.servicios.model.battle.BattleEvent;
 import gal.usc.etse.es.servicios.model.battle.BattlePhase;
@@ -12,7 +12,11 @@ import gal.usc.etse.es.servicios.model.battle.PlayerSlot;
 import gal.usc.etse.es.servicios.model.dto.BattleView;
 import gal.usc.etse.es.servicios.model.entity.PokemonTeam;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
+import gal.usc.etse.es.servicios.model.event.BattleFinishedEvent;
+import gal.usc.etse.es.servicios.model.event.BattleUpdatedEvent;
+import gal.usc.etse.es.servicios.repository.memory.BattleRegistry;
 import gal.usc.etse.es.servicios.security.ActiveTrainerChecker;
+import gal.usc.etse.es.servicios.service.battle.BattleEngine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;

@@ -1,9 +1,10 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.*;
+import gal.usc.etse.es.servicios.exception.*;
 import gal.usc.etse.es.servicios.model.dto.*;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.model.entity.TrainerStat;
+import gal.usc.etse.es.servicios.model.event.BattleFinishedEvent;
 import gal.usc.etse.es.servicios.repository.RefreshTokenRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import org.springframework.beans.factory.annotation.Autowired;

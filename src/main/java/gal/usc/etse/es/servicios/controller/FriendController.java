@@ -225,12 +225,4 @@ public class FriendController {
         UUID me = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(friendService.getFriend(me, friendId));
     }
-
-
-
-
-
-
-
-
 }

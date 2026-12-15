@@ -2,7 +2,7 @@ package gal.usc.etse.es.servicios.config.openapi;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import gal.usc.etse.es.servicios.config.HttpcacheConfig;
+import gal.usc.etse.es.servicios.config.HttpCacheConfig;
 import gal.usc.etse.es.servicios.model.battle.BattleEvent;
 import gal.usc.etse.es.servicios.model.entity.MoveEffect;
 import io.swagger.v3.oas.models.Components;
@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
     *   1. Rutas: springdoc escribe la versión completa (/api/v1.0/...) pero la API se usa como /api/v1/...
     *   2. Errores: todas las respuestas 4xx/5xx en application/problem+json con el esquema Problem
     *      (el ProblemDetail de Spring no sirve: no tiene timestamp, invalidFields... y mete un campo "properties")
-    *   3. Caché: ETag, If-None-Match y 304 en las rutas que filtra HttpcacheConfig
+    *   3. Caché: ETag, If-None-Match y 304 en las rutas que filtra HttpCacheConfig
     *   4. Polimorfismo: BattleEvent y MoveEffect como oneOf con discriminador "type" y el nombre que escribe Jackson
     *   5. Obligatorios: en las respuestas, todo campo no @Nullable sale como required (útil para generar
     *      tipos del cliente sin que todo sea opcional)
@@ -82,7 +82,7 @@ public class ApiDocumentCustomizer implements OpenApiCustomizer {
         schemas.put(PROBLEM, problemSchema());
         openApi.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> {
             errorsAsProblem(operation);
-            if (method == PathItem.HttpMethod.GET && HttpcacheConfig.isPublicPath(path)) {
+            if (method == PathItem.HttpMethod.GET && HttpCacheConfig.isPublicPath(path)) {
                 documentEtag(operation);
             }
         }));

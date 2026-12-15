@@ -1,7 +1,7 @@
 package gal.usc.etse.es.servicios.controller;
 
-import gal.usc.etse.es.servicios.config.RateLimited;
 import gal.usc.etse.es.servicios.model.dto.*;
+import gal.usc.etse.es.servicios.ratelimit.RateLimited;
 import gal.usc.etse.es.servicios.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;

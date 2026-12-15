@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.*;
+import gal.usc.etse.es.servicios.exception.*;
 import gal.usc.etse.es.servicios.model.dto.FriendRequestResponse;
 import gal.usc.etse.es.servicios.model.dto.FriendResponse;
 import gal.usc.etse.es.servicios.model.dto.PageResponse;
@@ -8,6 +8,7 @@ import gal.usc.etse.es.servicios.model.entity.FriendRequest;
 import gal.usc.etse.es.servicios.model.entity.Friendship;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.model.enums.InboxDirection;
+import gal.usc.etse.es.servicios.model.event.BattleFinishedEvent;
 import gal.usc.etse.es.servicios.repository.FriendRequestRepository;
 import gal.usc.etse.es.servicios.repository.FriendshipRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;

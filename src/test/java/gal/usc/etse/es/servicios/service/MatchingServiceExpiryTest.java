@@ -1,7 +1,7 @@
 package gal.usc.etse.es.servicios.service;
 
-import gal.usc.etse.es.servicios.exceptions.BattleConflictException;
-import gal.usc.etse.es.servicios.exceptions.BattleInviteNotFoundException;
+import gal.usc.etse.es.servicios.exception.BattleConflictException;
+import gal.usc.etse.es.servicios.exception.BattleInviteNotFoundException;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteAcceptRequest;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteRequest;
 import gal.usc.etse.es.servicios.model.dto.BattleInviteResponse;
@@ -11,6 +11,7 @@ import gal.usc.etse.es.servicios.model.enums.BattleMode;
 import gal.usc.etse.es.servicios.model.enums.InboxDirection;
 import gal.usc.etse.es.servicios.model.enums.InviteStatus;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
+import gal.usc.etse.es.servicios.repository.memory.BattleInviteRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -119,7 +120,7 @@ class MatchingServiceExpiryTest {
         service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         // Antes de caducar es un duplicado
         assertThatThrownBy(() -> service.send(aliceId, new BattleInviteRequest(bobId, teamId)))
-                .isInstanceOf(gal.usc.etse.es.servicios.exceptions.DuplicateResourceException.class);
+                .isInstanceOf(gal.usc.etse.es.servicios.exception.DuplicateResourceException.class);
 
         clock.advance(TTL.plusSeconds(1));
 

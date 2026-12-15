@@ -21,10 +21,14 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 
 import static gal.usc.etse.es.servicios.config.WebMvcConfig.API;
@@ -35,8 +39,11 @@ public class SecurityConfig {
 
     private final String jwtSecret;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final List<String> allowedOrigins;
 
-    public SecurityConfig(@Value("${duelmon.jwt.secret}") String jwtSecret, RestAuthenticationEntryPoint authenticationEntryPoint) {
+    public SecurityConfig(@Value("${duelmon.jwt.secret}") String jwtSecret,
+                          RestAuthenticationEntryPoint authenticationEntryPoint,
+                          @Value("${duelmon.cors.allowed-origins}") List<String> allowedOrigins) {
 
         // Comprobamos que el secret es correcto
         if (jwtSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
@@ -45,6 +52,7 @@ public class SecurityConfig {
 
         this.jwtSecret = jwtSecret;
         this.authenticationEntryPoint = authenticationEntryPoint;
+        this.allowedOrigins = allowedOrigins;
     }
 
     // Hash BCrypt
@@ -64,6 +72,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // CORS antes que la autenticación -> el preflight (OPTIONS) no lleva token
                 .csrf(csrf -> csrf.disable())   // Desactiva CSRF -> no nos afecta, no hay cookies de sesión
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Política stateless
 
@@ -87,6 +96,23 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .build();
+    }
+
+    // CORS: solo los orígenes de duelmon.cors.allowed-origins (el front) pueden llamar a la API desde el navegador
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        // Cabeceras que el front puede leer en la respuesta
+        config.setExposedHeaders(List.of("Location", "Retry-After", "WWW-Authenticate"));
+        config.setAllowCredentials(false);  // Usamos Bearer token, no cookies
+        config.setMaxAge(3600L);            // El navegador cachea el preflight 1 hora
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 
     // Decodificador de JWT -> verificar tokens

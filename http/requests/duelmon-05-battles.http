@@ -46,6 +46,58 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
+### 1.2b A consulta su combate activo -> 200 (GET /battles/active)
+GET {{api}}/battles/active
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 1.2b A consulta su combate activo -> 200 (GET /battles/active) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2b A consulta su combate activo -> 200 (GET /battles/active)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.battleId === client.global.get("battleId"), "battleId distinto del combate de A");
+        client.assert(response.body.you === "p1", "A debería ser p1");
+    });
+%}
+
+### 1.2c B consulta su combate activo -> 200 como p2
+GET {{api}}/battles/active
+Authorization: Bearer {{tokenB}}
+
+> {%
+    client.log("RESULTADO | 1.2c B consulta su combate activo -> 200 como p2 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2c B consulta su combate activo -> 200 como p2", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+        client.assert(response.body.battleId === client.global.get("battleId"), "battleId distinto del combate de B");
+        client.assert(response.body.you === "p2", "B debería ser p2");
+    });
+%}
+
+### 1.2d C (sin combate) -> 204 sin cuerpo
+GET {{api}}/battles/active
+Authorization: Bearer {{tokenC}}
+
+> {%
+    client.log("RESULTADO | 1.2d C (sin combate) -> 204 sin cuerpo | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2d C (sin combate) -> 204 sin cuerpo", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}
+
+### 1.2e A, que ya está combatiendo, intenta invitar a C -> 409 battle-conflict
+POST {{api}}/me/battle-invites
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{"trainerId": "{{idC}}", "teamId": "{{teamA}}"}
+
+> {%
+    client.log("RESULTADO | 1.2e A, que ya está combatiendo, intenta invitar a C -> 409 battle-conflict | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2e A, que ya está combatiendo, intenta invitar a C -> 409 battle-conflict", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:battle-conflict", "type: " + response.body.type);
+    });
+%}
+
 ### 1.3 C (ajeno) -> 404 (no revela que existe)
 GET {{api}}/battles/{{battleId}}
 Authorization: Bearer {{tokenC}}
@@ -544,6 +596,17 @@ Authorization: Bearer {{tokenA}}
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
         client.assert(response.body.phase === "finished", "response.body.phase debería ser finished");
         client.assert(response.body.winner === "p2", "response.body.winner debería ser p2");
+    });
+%}
+
+### 5.6b Tras terminar, A ya no tiene combate activo -> 204
+GET {{api}}/battles/active
+Authorization: Bearer {{tokenA}}
+
+> {%
+    client.log("RESULTADO | 5.6b Tras terminar, A ya no tiene combate activo -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.6b Tras terminar, A ya no tiene combate activo -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
     });
 %}
 

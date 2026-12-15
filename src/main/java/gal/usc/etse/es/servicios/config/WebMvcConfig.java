@@ -1,6 +1,7 @@
 package gal.usc.etse.es.servicios.config;
 
-import gal.usc.etse.es.servicios.utils.FormatUtils;
+import gal.usc.etse.es.servicios.ratelimit.RateLimitingInterceptor;
+import gal.usc.etse.es.servicios.util.FormatUtils;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.convert.converter.ConverterFactory;

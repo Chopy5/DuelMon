@@ -1,6 +1,6 @@
 package gal.usc.etse.es.servicios.config.openapi;
 
-import gal.usc.etse.es.servicios.config.RateLimited;
+import gal.usc.etse.es.servicios.ratelimit.RateLimited;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.headers.Header;

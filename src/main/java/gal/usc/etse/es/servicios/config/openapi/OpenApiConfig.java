@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Configuration;
 
                         **Versionado**: todas las rutas cuelgan de `/api/v1`.
 
-                        **Autenticación**: `POST /api/v1/auth/login` devuelve `token` (access token JWT, 15 min) y \
+                        **Autenticación**: `POST /api/v1/auth/login` devuelve `accessToken` (JWT, 15 min) y \
                         `refreshToken` (opaco, 7 días, se rota en cada `POST /api/v1/auth/refresh`). El access token \
                         se manda en `Authorization: Bearer <token>`. Son públicos `/auth/**`, `GET /dex/**` y \
                         `GET /avatars/**`; todo lo demás exige token. El jugador es siempre el sujeto del token: \
@@ -43,7 +43,9 @@ import org.springframework.context.annotation.Configuration;
                         **Errores** (RFC 9457, `application/problem+json`): `type` = `urn:duelmon:error:<slug>`, \
                         más `title`, `status`, `detail` y `timestamp`. Los recursos ajenos devuelven **404** \
                         (nunca 403) para no revelar que existen. Criterio: 400 = sintaxis o regla simple; \
-                        422 = validación de campos/parámetros/equipo; 409 = conflicto de estado o duplicado.
+                        422 = validación de campos/parámetros/equipo; 409 = conflicto de estado o duplicado. Los errores \
+                        que genera Spring antes de llegar a un endpoint (ruta inexistente, método no permitido, \
+                        parámetro obligatorio ausente) salen con el mismo formato y `type` = `urn:duelmon:error:http-error`.
 
                         **Enums**: en JSON y en los parámetros se escriben como *slug* en minúsculas con guiones \
                         (`user-teams`, `super-effective`); en los parámetros también se aceptan en mayúsculas.
@@ -57,6 +59,10 @@ import org.springframework.context.annotation.Configuration;
                         **Caché**: el catálogo público (dex y avatares) lleva `ETag`; el cliente revalida con \
                         `If-None-Match` y recibe 304 si no cambió. Los ficheros de sprites, gritos y avatares se \
                         sirven aparte en `/static/...` (fuera de `/api/v1`, públicos).
+
+                        **CORS**: solo los orígenes configurados en `duelmon.cors.allowed-origins` (por defecto \
+                        `http://localhost:5173`, el front) pueden llamar a la API desde un navegador. El front puede \
+                        leer las cabeceras `Location`, `Retry-After` y `WWW-Authenticate`.
 
                         **Combates**: transporte por *polling*. Una acción se acepta con 202 y su resultado llega \
                         por `GET /battles/{battleId}/events?after=<lastSeq>`.""",
