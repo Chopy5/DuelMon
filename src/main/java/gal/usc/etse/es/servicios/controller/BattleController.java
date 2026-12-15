@@ -7,6 +7,7 @@ import gal.usc.etse.es.servicios.service.BattleService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,33 +33,41 @@ public class BattleController {
         this.battleService = battleService;
     }
 
-    // Foto completa desde mi perspectiva (para pintar la pantalla o reconectar)
     @GetMapping(path = "/{battleId}", version = "1.0+")
-    public BattleView getBattle(@PathVariable UUID battleId, Authentication authentication) {
-        return battleService.getView(battleId, playerId(authentication));
+    public ResponseEntity<BattleView> getBattle(@PathVariable UUID battleId, Authentication authentication) {
+        return ResponseEntity.ok(battleService.getView(battleId, playerId(authentication)));
     }
 
-    // POLLING: eventos posteriores a "after". Primera llamada: after=0
     @GetMapping(path = "/{battleId}/events", version = "1.0+")
-    public BattleEventsResponse getEvents(@PathVariable UUID battleId,
-                                          Authentication authentication,
-                                          @RequestParam(defaultValue = "0") @Min(0) int after) {
-        return BattleEventsResponse.from(battleService.poll(battleId, playerId(authentication), after));
+    public ResponseEntity<BattleEventsResponse> getEvents(@PathVariable UUID battleId,
+                                                          Authentication authentication,
+                                                          @RequestParam(defaultValue = "0") @Min(0) int after) {
+        return ResponseEntity.ok(BattleEventsResponse.from(
+                battleService.poll(battleId, playerId(authentication), after)));
     }
 
     // 202: la acción se ha registrado; el resultado se ve por los eventos
     @PostMapping(path = "/{battleId}/actions", version = "1.0+")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    public void submitAction(@PathVariable UUID battleId,
-                             Authentication authentication,
-                             @Valid @RequestBody BattleActionRequest request) {
+    public ResponseEntity<Void> submitAction(@PathVariable UUID battleId,
+                                             Authentication authentication,
+                                             @Valid @RequestBody BattleActionRequest request) {
         battleService.submitAction(battleId, playerId(authentication), request.turn(), request.toAction());
+        return ResponseEntity.accepted().build();
     }
 
+    // 204: te has rendido
     @PostMapping(path = "/{battleId}/forfeit", version = "1.0+")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void forfeit(@PathVariable UUID battleId, Authentication authentication) {
+    public ResponseEntity<Void> forfeit(@PathVariable UUID battleId, Authentication authentication) {
         battleService.forfeit(battleId, playerId(authentication));
+        return ResponseEntity.noContent().build();
+    }
+
+    // Mi combate en curso: 200 con la vista completa, o 204 si no tengo ninguno
+    @GetMapping(path = "/active", version = "1.0+")
+    public ResponseEntity<BattleView> getActiveBattle(Authentication authentication) {
+        return battleService.getActiveView(playerId(authentication))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     private static UUID playerId(Authentication authentication) {

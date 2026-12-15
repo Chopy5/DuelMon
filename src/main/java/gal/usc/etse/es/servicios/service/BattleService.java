@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -208,6 +209,16 @@ public class BattleService {
                 }
             }
         }
+    }
+
+    // Mi combate en curso, si lo hay (para recuperar la pantalla tras recargar la página)
+    // Un jugador solo puede tener uno activo: createBattle lo comprueba
+    public Optional<BattleView> getActiveView(UUID playerId) {
+        return registry.activeOf(playerId).stream().findFirst().map(session -> {
+            synchronized (session) {
+                return BattleView.from(session, session.slotOf(playerId));
+            }
+        });
     }
 
 }

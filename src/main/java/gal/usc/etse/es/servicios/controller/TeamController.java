@@ -67,10 +67,10 @@ public class TeamController {
     }
 
     @DeleteMapping(path = "/{teamId}", version = "1.0+")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTeam(@PathVariable UUID teamId,
+    public ResponseEntity<Void> deleteTeam(@PathVariable UUID teamId,
                            Authentication authentication) {
         UUID playerId = UUID.fromString(authentication.getName());
         teamBuilderService.deleteTeam(playerId, teamId);
+        return ResponseEntity.noContent().build();
     }
 }
