@@ -218,11 +218,11 @@ class FriendControllerIntegrationTest extends ApiTestBase {
     }
 
     @Test
-    void listRequests_missingOrInvalidDirection_returns400() throws Exception {
+    void listRequests_directionDefaultsToIn_andInvalidReturns400() throws Exception {
         Trainer a = newTrainer();
 
         mockMvc.perform(get(REQUESTS).with(as(a)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
         mockMvc.perform(get(REQUESTS).param("direction", "sideways").with(as(a)))
                 .andExpect(status().isBadRequest());
     }
@@ -306,7 +306,8 @@ class FriendControllerIntegrationTest extends ApiTestBase {
 
         // La respuesta es el nuevo amigo (el emisor) y desde cuándo lo es
         mockMvc.perform(post(REQUESTS + "/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.endsWith("/api/v1/me/friends/" + a.getId())))
                 .andExpect(jsonPath("$.trainer.id").value(a.getId().toString()))
                 .andExpect(jsonPath("$.trainer.username").value(a.getUsername()))
                 .andExpect(jsonPath("$.since").exists());
@@ -332,7 +333,7 @@ class FriendControllerIntegrationTest extends ApiTestBase {
         String requestId = sendRequest(a, b);
 
         mockMvc.perform(post(REQUESTS + "/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 
     @Test
@@ -368,7 +369,7 @@ class FriendControllerIntegrationTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
         // Aceptar dos veces: la segunda ya no existe -> 404
         mockMvc.perform(post(REQUESTS + "/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
         mockMvc.perform(post(REQUESTS + "/{id}/accept", requestId).with(as(b)))
                 .andExpect(status().isNotFound());
         // Y solo hay UNA amistad, no dos
@@ -411,9 +412,9 @@ class FriendControllerIntegrationTest extends ApiTestBase {
         Trainer b = newTrainer();
         Trainer c = newTrainer();
 
-        // El receptor la rechaza
+        // El receptor la rechaza (decline)
         String r1 = sendRequest(a, b);
-        mockMvc.perform(delete(REQUESTS + "/{id}", r1).with(as(b))).andExpect(status().isNoContent());
+        mockMvc.perform(post(REQUESTS + "/{id}/decline", r1).with(as(b))).andExpect(status().isNoContent());
         mockMvc.perform(get(REQUESTS).param("direction", "OUT").with(as(a)))
                 .andExpect(jsonPath("$.totalElements").value(0));
 
@@ -444,7 +445,7 @@ class FriendControllerIntegrationTest extends ApiTestBase {
         Trainer a = newTrainer();
         Trainer b = newTrainer();
         String requestId = sendRequest(a, b);
-        mockMvc.perform(delete(REQUESTS + "/{id}", requestId).with(as(b))).andExpect(status().isNoContent());
+        mockMvc.perform(post(REQUESTS + "/{id}/decline", requestId).with(as(b))).andExpect(status().isNoContent());
 
         mockMvc.perform(post(REQUESTS).with(as(a)).contentType(JSON).content(body(b)))
                 .andExpect(status().isCreated());
@@ -582,6 +583,6 @@ class FriendControllerIntegrationTest extends ApiTestBase {
     private void makeFriends(Trainer a, Trainer b) throws Exception {
         String requestId = sendRequest(a, b);
         mockMvc.perform(post(REQUESTS + "/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 }

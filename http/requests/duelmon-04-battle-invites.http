@@ -16,7 +16,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.1 A invita a B con su equipo -> 201 pending | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -24,24 +24,24 @@ Content-Type: application/json
         client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
         client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
         client.assert(response.body.status === "pending", "response.body.status debería ser pending");
-        client.assert(response.body.from.id === client.global.get("idA"), "from");
-        client.assert(response.body.to.id === client.global.get("idB"), "to");
+        client.assert(response.body.sender.id === client.global.get("idA"), "sender");
+        client.assert(response.body.receiver.id === client.global.get("idB"), "receiver");
         client.assert(response.body.expiresAt !== undefined && response.body.expiresAt !== null, "falta response.body.expiresAt");
         client.assert(response.body.battleId === undefined || response.body.battleId === null, "response.body.battleId no debería venir");
     });
     client.global.set("inv1", response.body.id);
 %}
 
-### 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409
+### 1.2 Invitar otra vez a quien ya tiene una pendiente -> 409
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409", function () {
+    client.log("RESULTADO | 1.2 Invitar otra vez a quien ya tiene una pendiente -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2 Invitar otra vez a quien ya tiene una pendiente -> 409", function () {
         client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
     });
 %}
@@ -51,7 +51,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userA}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idA}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.3 A se invita a sí mismo -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -60,16 +60,16 @@ Content-Type: application/json
     });
 %}
 
-### 1.4 Usuario que no existe -> 404
+### 1.4 Entrenador que no existe -> 404
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "nadie_nadie_nadie", "teamId": "{{teamA}}"}
+{"trainerId": "00000000-0000-0000-0000-000000000000", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.4 Usuario que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.4 Usuario que no existe -> 404", function () {
+    client.log("RESULTADO | 1.4 Entrenador que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.4 Entrenador que no existe -> 404", function () {
         client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
     });
 %}
@@ -79,7 +79,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "00000000-0000-0000-0000-000000000000"}
+{"trainerId": "{{idC}}", "teamId": "00000000-0000-0000-0000-000000000000"}
 
 > {%
     client.log("RESULTADO | 1.5 Equipo que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -93,7 +93,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "{{teamB}}"}
+{"trainerId": "{{idC}}", "teamId": "{{teamB}}"}
 
 > {%
     client.log("RESULTADO | 1.6 Usar el equipo de OTRO (teamB) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -102,7 +102,7 @@ Content-Type: application/json
     });
 %}
 
-### 1.7 Falta username -> 422
+### 1.7 Falta trainerId -> 422
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
@@ -110,38 +110,24 @@ Content-Type: application/json
 {"teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.7 Falta username -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.7 Falta username -> 422", function () {
+    client.log("RESULTADO | 1.7 Falta trainerId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.7 Falta trainerId -> 422", function () {
         client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
-        client.assert(response.body.invalidFields.username !== undefined && response.body.invalidFields.username !== null, "falta response.body.invalidFields.username");
+        client.assert(response.body.invalidFields.trainerId !== undefined && response.body.invalidFields.trainerId !== null, "falta response.body.invalidFields.trainerId");
     });
 %}
 
-### 1.8 username en blanco -> 422
+### 1.8 trainerId mal formado -> 400
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": " ", "teamId": "{{teamA}}"}
+{"trainerId": "no-uuid", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.8 username en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.8 username en blanco -> 422", function () {
-        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
-    });
-%}
-
-### 1.9 username de 51 caracteres -> 422
-POST {{api}}/me/battle-invites
-Authorization: Bearer {{tokenA}}
-Content-Type: application/json
-
-{"username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "teamId": "{{teamA}}"}
-
-> {%
-    client.log("RESULTADO | 1.9 username de 51 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.9 username de 51 caracteres -> 422", function () {
-        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    client.log("RESULTADO | 1.8 trainerId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.8 trainerId mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
     });
 %}
 
@@ -150,7 +136,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}"}
+{"trainerId": "{{idB}}"}
 
 > {%
     client.log("RESULTADO | 1.10 Falta teamId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -165,7 +151,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "xx"}
+{"trainerId": "{{idB}}", "teamId": "xx"}
 
 > {%
     client.log("RESULTADO | 1.11 teamId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -192,7 +178,7 @@ Content-Type: application/json
 POST {{api}}/me/battle-invites
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.13 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -410,7 +396,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 3.7 A invita otra vez a B -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -496,7 +482,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 4.1 A invita a B de nuevo -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -687,30 +673,18 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
-### 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201
+### 5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idC}}", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201", function () {
-        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
-        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
-    });
-    client.global.set("inv5", response.body.id);
-%}
-
-### 5.5c A cancela esa invitación -> 204
-DELETE {{api}}/me/battle-invites/{{inv5}}
-Authorization: Bearer {{tokenA}}
-
-> {%
-    client.log("RESULTADO | 5.5c A cancela esa invitación -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.5c A cancela esa invitación -> 204", function () {
-        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    client.log("RESULTADO | 5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:battle-conflict", "response.body.type debería ser battle-conflict");
     });
 %}
 

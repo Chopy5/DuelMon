@@ -6,16 +6,11 @@ import gal.usc.etse.es.servicios.model.dto.BattleView;
 import gal.usc.etse.es.servicios.service.BattleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,18 +19,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
+
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_BATTLES;
 
 // Transporte HTTP del combate (versión polling). Solo traduce HTTP <-> BattleService.
 // Migrar a SSE = añadir otro controlador con SseEmitter; este puede quedarse como respaldo.
 // El jugador es el usuario autenticado (el sujeto del JWT es el UUID del entrenador).
 @RestController
 @RequestMapping("/battles")
-@Tag(name = "Combates")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = TAG_BATTLES)
 public class BattleController {
 
     private final BattleService battleService;
@@ -46,16 +41,11 @@ public class BattleController {
 
     @Operation(
             summary = "Obtener vista del combate",
-            description = "Devuelve la foto completa del combate desde la perspectiva del jugador autenticado (datos completos propios y solo datos públicos del rival)."
+            description = "Foto completa del combate **desde mi punto de vista**: mi equipo entero con PS exactos y PP; del rival solo lo público (Pokémon activo con PS en porcentaje). Un combate terminado se conserva 10 minutos."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Vista del combate obtenida"),
-            @ApiResponse(responseCode = "400", description = "UUID de combate inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Combate no encontrado o el jugador no participa en él",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)")
     })
     @GetMapping(path = "/{battleId}", version = "1.0+")
     public ResponseEntity<BattleView> getBattle(
@@ -67,18 +57,12 @@ public class BattleController {
 
     @Operation(
             summary = "Obtener eventos del combate (polling)",
-            description = "Devuelve los eventos ocurridos con secuencia mayor que `after`, junto con la fase, turno actual y si se requiere acción."
+            description = "Polling: devuelve solo los eventos con `seq > after`. El cliente guarda el `lastSeq` de la respuesta y lo manda como `after` en la siguiente consulta. Tras recargar la página, usar el `lastSeq` de `BattleView` para no releer el historial."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Eventos obtenidos correctamente"),
-            @ApiResponse(responseCode = "400", description = "UUID o parámetro `after` con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Combate no encontrado o sin acceso",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetro `after` negativo",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "`after` negativo (`query-validation-error`)")
     })
     @GetMapping(path = "/{battleId}/events", version = "1.0+")
     public ResponseEntity<BattleEventsResponse> getEvents(
@@ -94,20 +78,13 @@ public class BattleController {
     // 202: la acción se ha registrado; el resultado se ve por los eventos
     @Operation(
             summary = "Enviar acción de turno",
-            description = "Registra un movimiento o cambio de Pokémon para el turno indicado. Devuelve 202 Accepted; la resolución se consulta por eventos."
+            description = "Registra un movimiento (`move`) o un cambio (`switch`) para el turno `turn`. Devuelve 202 sin cuerpo: el resultado llega por los eventos. Cuando los dos bandos han actuado se resuelve el turno. Si un Pokémon se debilita, solo su dueño manda un `switch` en la fase `waiting-switch`."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "202", description = "Acción registrada correctamente"),
-            @ApiResponse(responseCode = "400", description = "Acción inválida (movimiento sin PP, índice fuera de rango o JSON malformado)",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Combate no encontrado o sin acceso",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Turno incorrecto, acción ya enviada o fase de combate incompatible",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Error de validación en el cuerpo",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "202", description = "Acción registrada (sin cuerpo)"),
+            @ApiResponse(responseCode = "400", description = "Acción ilegal (`bad-request`): movimiento inexistente o sin PP (si todos están a 0 se usa Struggle), cambio a un Pokémon inexistente, ya en combate o debilitado, o mover en fase de cambio; o JSON ilegible"),
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
+            @ApiResponse(responseCode = "409", description = "El combate terminó, `turn` no es el actual, ahora no se espera acción tuya o ya enviaste la tuya (`battle-conflict`)")
     })
     @PostMapping(path = "/{battleId}/actions", version = "1.0+")
     public ResponseEntity<Void> submitAction(
@@ -122,18 +99,12 @@ public class BattleController {
     // 204: te has rendido
     @Operation(
             summary = "Rendirse en el combate",
-            description = "Finaliza el combate otorgando la victoria al oponente."
+            description = "Termina el combate y gana el rival (`battle-ended` con `reason=forfeit`)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Rendición procesada"),
-            @ApiResponse(responseCode = "400", description = "UUID de combate inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Combate no encontrado o sin acceso",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "El combate ya ha finalizado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe, ya se purgó o no participas en él (`not-found`)"),
+            @ApiResponse(responseCode = "409", description = "El combate ya había terminado (`battle-conflict`)")
     })
     @PostMapping(path = "/{battleId}/forfeit", version = "1.0+")
     public ResponseEntity<Void> forfeit(
@@ -147,13 +118,11 @@ public class BattleController {
     // Mi combate en curso: 200 con la vista completa, o 204 si no tengo ninguno
     @Operation(
             summary = "Obtener combate activo actual",
-            description = "Devuelve la vista del combate en curso del entrenador autenticado, o 204 No Content si no tiene ninguno activo."
+            description = "Mi combate en curso (como mucho hay uno), para recuperar la pantalla al recargar. Un combate ya terminado no sale aquí."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Combate activo encontrado"),
-            @ApiResponse(responseCode = "204", description = "El entrenador no tiene ningún combate en curso"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "200", description = "Combate en curso"),
+            @ApiResponse(responseCode = "204", description = "No tienes ningún combate en curso (sin cuerpo)")
     })
     @GetMapping(path = "/active", version = "1.0+")
     public ResponseEntity<BattleView> getActiveBattle(Authentication authentication) {

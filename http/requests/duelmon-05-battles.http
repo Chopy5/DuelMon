@@ -573,7 +573,7 @@ Content-Type: application/json
 %}
 
 ### 5.9 B (ganador) sube ELO por encima de 1200
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenB}}
 
 > {%
@@ -586,7 +586,7 @@ Authorization: Bearer {{tokenB}}
 %}
 
 ### 5.10 A (perdedor) baja de 1200
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -603,7 +603,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 5.11 Tras terminar, A puede volver a invitar -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));

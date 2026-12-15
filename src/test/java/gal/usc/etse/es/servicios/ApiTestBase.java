@@ -4,8 +4,10 @@ import com.jayway.jsonpath.JsonPath;
 import gal.usc.etse.es.servicios.config.RateLimitingInterceptor;
 import gal.usc.etse.es.servicios.model.battle.BattleSession;
 import gal.usc.etse.es.servicios.model.dto.DeleteAccountRequest;
+import gal.usc.etse.es.servicios.model.entity.Avatar;
 import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.model.enums.BattleMode;
+import gal.usc.etse.es.servicios.repository.AvatarRepository;
 import gal.usc.etse.es.servicios.repository.TrainerRepository;
 import gal.usc.etse.es.servicios.service.AvatarService;
 import gal.usc.etse.es.servicios.service.BattleRegistry;
@@ -59,6 +61,7 @@ abstract class ApiTestBase {
     @Autowired protected TrainerRepository trainerRepository;
     @Autowired protected PasswordEncoder passwordEncoder;
     @Autowired protected AvatarService avatarService;
+    @Autowired protected AvatarRepository avatarRepository;
     @Autowired protected TrainerService trainerService;
     @Autowired protected BattleService battleService;
     @Autowired protected BattleRegistry battleRegistry;
@@ -102,7 +105,7 @@ abstract class ApiTestBase {
             passwordHash = passwordEncoder.encode(PASSWORD);
         }
         Trainer t = trainerRepository.saveAndFlush(new Trainer(
-                username, username.toLowerCase() + "@test.local", passwordHash, avatarService.getDefault()));
+                username, username.toLowerCase() + "@test.local", passwordHash, avatarRepository.findById(Avatar.DEFAULT_ID).orElseThrow()));
         trainers.add(t);
         return t;
     }

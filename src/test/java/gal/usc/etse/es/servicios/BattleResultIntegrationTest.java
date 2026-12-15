@@ -452,7 +452,7 @@ class BattleResultIntegrationTest extends ApiTestBase {
 
     // Lee una estadística del perfil propio: modeIndex 0 = random, 1 = user-teams
     private int stat(Trainer t, int modeIndex, String field) throws Exception {
-        String body = bodyOf(mockMvc.perform(get(API + "/trainers/me").with(as(t))).andExpect(status().isOk()));
+        String body = bodyOf(mockMvc.perform(get(API + "/me").with(as(t))).andExpect(status().isOk()));
         Integer value = read(body, "$.stats[" + modeIndex + "]." + field);
         return value;
     }
@@ -462,6 +462,6 @@ class BattleResultIntegrationTest extends ApiTestBase {
                 .contentType(JSON).content("{\"trainerId\":\"%s\"}".formatted(b.getId())))
                 .andExpect(status().isCreated())), "$.id");
         mockMvc.perform(post(API + "/me/friend-requests/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 }

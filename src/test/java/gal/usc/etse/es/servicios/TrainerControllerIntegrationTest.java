@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TrainerControllerIntegrationTest extends ApiTestBase {
 
     private static final String TRAINERS = API + "/trainers";
-    private static final String ME = TRAINERS + "/me";
+    private static final String ME = API + "/me";
 
     // ======================================================================
     //  GET /trainers/me
@@ -153,17 +153,16 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         // Prefijo en mayúsculas: la búsqueda no distingue
         mockMvc.perform(get(TRAINERS).param("name", prefix.toUpperCase()).with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(3))
-                .andExpect(jsonPath("$.content.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(3))
                 // Ordenados por nombre sin distinguir mayúsculas: a, B, c
-                .andExpect(jsonPath("$.content[0].id").value(a.getId().toString()))
-                .andExpect(jsonPath("$.content[1].id").value(b.getId().toString()))
-                .andExpect(jsonPath("$.content[1].username").value(prefix + "B"))
-                .andExpect(jsonPath("$.content[2].id").value(c.getId().toString()))
+                .andExpect(jsonPath("$[0].id").value(a.getId().toString()))
+                .andExpect(jsonPath("$[1].id").value(b.getId().toString()))
+                .andExpect(jsonPath("$[1].username").value(prefix + "B"))
+                .andExpect(jsonPath("$[2].id").value(c.getId().toString()))
                 // Solo el resumen: id, nombre y avatar
-                .andExpect(jsonPath("$.content[0].avatar.id").value(Avatar.DEFAULT_ID))
-                .andExpect(jsonPath("$.content[0].mail").doesNotExist())
-                .andExpect(jsonPath("$.content[0].stats").doesNotExist());
+                .andExpect(jsonPath("$[0].avatar.id").value(Avatar.DEFAULT_ID))
+                .andExpect(jsonPath("$[0].mail").doesNotExist())
+                .andExpect(jsonPath("$[0].stats").doesNotExist());
     }
 
     @Test
@@ -174,29 +173,26 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
 
         mockMvc.perform(get(TRAINERS).param("name", name).with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].id").value(t.getId().toString()));
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(t.getId().toString()));
 
         // Un prefijo MÁS largo que el nombre no encuentra nada
         mockMvc.perform(get(TRAINERS).param("name", name + "zzz").with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0))
-                .andExpect(jsonPath("$.content.length()").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
-    void search_noMatches_returnsEmptyPageNot404() throws Exception {
+    void search_noMatches_returnsEmptyListNot404() throws Exception {
         Trainer viewer = newTrainer();
 
         mockMvc.perform(get(TRAINERS).param("name", "zzzzzzzzqq").with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(0))
-                .andExpect(jsonPath("$.totalElements").value(0))
-                .andExpect(jsonPath("$.page").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
-    void search_isFixedToOnePageOf20_evenWithMoreMatches() throws Exception {
+    void search_returnsAtMost20_evenWithMoreMatches() throws Exception {
         String prefix = "p" + shortId();
         for (int i = 0; i < 22; i++) {
             newTrainer(prefix + String.format("%02d", i));
@@ -205,14 +201,10 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
 
         mockMvc.perform(get(TRAINERS).param("name", prefix).with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(20))
-                .andExpect(jsonPath("$.size").value(20))
-                .andExpect(jsonPath("$.page").value(0))
-                .andExpect(jsonPath("$.totalElements").value(22))
-                .andExpect(jsonPath("$.totalPages").value(2))
-                // Orden alfabético: el primero es el 00 y el último de la página el 19
-                .andExpect(jsonPath("$.content[0].username").value(prefix + "00"))
-                .andExpect(jsonPath("$.content[19].username").value(prefix + "19"));
+                .andExpect(jsonPath("$.length()").value(20))
+                // Orden alfabético: el primero es el 00 y el último de la lista el 19
+                .andExpect(jsonPath("$[0].username").value(prefix + "00"))
+                .andExpect(jsonPath("$[19].username").value(prefix + "19"));
     }
 
     @Test
@@ -223,10 +215,10 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         // "%%" y "_a" son texto literal: no pueden coincidir con "cualquier cosa"
         mockMvc.perform(get(TRAINERS).param("name", "%%").with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
         mockMvc.perform(get(TRAINERS).param("name", "_t").with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
@@ -237,7 +229,7 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
 
         mockMvc.perform(get(TRAINERS).param("name", "  " + name + "  ").with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].id").value(t.getId().toString()));
+                .andExpect(jsonPath("$[0].id").value(t.getId().toString()));
     }
 
     @Test
@@ -249,7 +241,7 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
 
         mockMvc.perform(get(TRAINERS).param("name", name).with(as(viewer)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
@@ -306,9 +298,9 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
                 .andExpect(jsonPath("$.username").value(newName));
         // Y la búsqueda encuentra el nombre nuevo y ya no el viejo
         mockMvc.perform(get(TRAINERS).param("name", newName).with(as(viewer)))
-                .andExpect(jsonPath("$.totalElements").value(1));
+                .andExpect(jsonPath("$.length()").value(1));
         mockMvc.perform(get(TRAINERS).param("name", t.getUsername()).with(as(viewer)))
-                .andExpect(jsonPath("$.totalElements").value(0));
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
@@ -409,11 +401,11 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
     }
 
     @Test
-    void patch_avatar_unknownId_returns400() throws Exception {
+    void patch_avatar_unknownId_returns404() throws Exception {
         Trainer t = newTrainer();
 
         patchMe(t, "{\"avatar\":\"no-existe-este-avatar\"}")
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
         // Sigue con el de antes
         mockMvc.perform(get(ME).with(as(t)))
                 .andExpect(jsonPath("$.avatar.id").value(Avatar.DEFAULT_ID));
@@ -558,9 +550,10 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         // Más de 72 caracteres -> 422
         patchMe(t, "{\"newPassword\":\"%s\",\"currentPassword\":\"%s\"}".formatted("a".repeat(73), PASSWORD))
                 .andExpect(status().isUnprocessableContent());
-        // 8 espacios: pasa el tamaño mínimo pero está en blanco -> 400
+        // 8 espacios: pasa el tamaño mínimo pero está en blanco -> 422 (@Pattern)
         patchMe(t, "{\"newPassword\":\"        \",\"currentPassword\":\"%s\"}".formatted(PASSWORD))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.invalidFields.newPassword").exists());
         // 40 caracteres que ocupan 80 bytes (BCrypt solo admite 72 bytes) -> 400
         patchMe(t, "{\"newPassword\":\"%s\",\"currentPassword\":\"%s\"}".formatted("ñ".repeat(40), PASSWORD))
                 .andExpect(status().isBadRequest());
@@ -621,16 +614,16 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         Trainer t = newTrainer();
 
         // Sin cuerpo -> 400
-        mockMvc.perform(delete(ME).with(as(t))).andExpect(status().isBadRequest());
+        mockMvc.perform(post(ME + "/delete").with(as(t))).andExpect(status().isBadRequest());
         // Contraseña en blanco -> 422
-        mockMvc.perform(delete(ME).with(as(t)).contentType(JSON).content("{\"password\":\"\"}"))
+        mockMvc.perform(post(ME + "/delete").with(as(t)).contentType(JSON).content("{\"password\":\"\"}"))
                 .andExpect(status().isUnprocessableContent());
         // Contraseña de más de 72 caracteres -> 422
-        mockMvc.perform(delete(ME).with(as(t)).contentType(JSON)
+        mockMvc.perform(post(ME + "/delete").with(as(t)).contentType(JSON)
                         .content("{\"password\":\"%s\"}".formatted("a".repeat(73))))
                 .andExpect(status().isUnprocessableContent());
         // Sin token -> 401
-        mockMvc.perform(delete(ME).contentType(JSON).content("{\"password\":\"%s\"}".formatted(PASSWORD)))
+        mockMvc.perform(post(ME + "/delete").contentType(JSON).content("{\"password\":\"%s\"}".formatted(PASSWORD)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -731,11 +724,12 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         Trainer invited = newTrainer();
         UUID teamT = createTeam(t, TEAM_CHARIZARD);
         UUID teamRival = createTeam(rival, TEAM_BLASTOISE);
-        startBattle(t, teamT, rival, teamRival);
+        // Primero invita (estando ya en combate no podría) y luego empieza un combate con otro
         String inviteId = JsonPath.read(bodyOf(mockMvc.perform(post(API + "/me/battle-invites").with(as(t))
                         .contentType(JSON)
-                        .content("{\"username\":\"%s\",\"teamId\":\"%s\"}".formatted(invited.getUsername(), teamT))
+                        .content("{\"trainerId\":\"%s\",\"teamId\":\"%s\"}".formatted(invited.getId(), teamT))
                 ).andExpect(status().isCreated())), "$.id");
+        startBattle(t, teamT, rival, teamRival);
 
         deleteAccount(t, PASSWORD).andExpect(status().isConflict());
 
@@ -756,11 +750,11 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
         // t invita a other, third invita a t
         String sentByT = JsonPath.read(bodyOf(mockMvc.perform(post(API + "/me/battle-invites").with(as(t))
                 .contentType(JSON)
-                .content("{\"username\":\"%s\",\"teamId\":\"%s\"}".formatted(other.getUsername(), teamT))
+                .content("{\"trainerId\":\"%s\",\"teamId\":\"%s\"}".formatted(other.getId(), teamT))
         ).andExpect(status().isCreated())), "$.id");
         String receivedByT = JsonPath.read(bodyOf(mockMvc.perform(post(API + "/me/battle-invites").with(as(third))
                 .contentType(JSON)
-                .content("{\"username\":\"%s\",\"teamId\":\"%s\"}".formatted(t.getUsername(), teamThird))
+                .content("{\"trainerId\":\"%s\",\"teamId\":\"%s\"}".formatted(t.getId(), teamThird))
         ).andExpect(status().isCreated())), "$.id");
 
         deleteAccount(t, PASSWORD).andExpect(status().isNoContent());
@@ -780,7 +774,7 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
     }
 
     private org.springframework.test.web.servlet.ResultActions deleteAccount(Trainer t, String password) throws Exception {
-        return mockMvc.perform(delete(ME).with(as(t)).contentType(JSON)
+        return mockMvc.perform(post(ME + "/delete").with(as(t)).contentType(JSON)
                 .content("{\"password\":\"%s\"}".formatted(password)));
     }
 
@@ -804,6 +798,6 @@ class TrainerControllerIntegrationTest extends ApiTestBase {
                 .contentType(JSON).content("{\"trainerId\":\"%s\"}".formatted(b.getId()))
         ).andExpect(status().isCreated())), "$.id");
         mockMvc.perform(post(API + "/me/friend-requests/{id}/accept", requestId).with(as(b)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 }

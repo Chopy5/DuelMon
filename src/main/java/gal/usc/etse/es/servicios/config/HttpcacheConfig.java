@@ -19,13 +19,21 @@ public class HttpcacheConfig {
             "/api/*/dex/species/*/moves",
             "/api/*/dex/moves",
             "/api/*/dex/moves/*",
-            "/api/*/avatars"
+            "/api/*/dex/types",
+            "/api/*/dex/move-categories",
+            "/api/*/avatars",
+            "/api/*/avatars/*"
     );
 
     // Lo privado no lo cacheamos -> menos riesgo y tampoco ahorrariamos mucho
     // Tampoco cacheamos amistades, solicitudes, ni busquedas de entrenadores -> cambian mucho
 
     private static final AntPathMatcher MATCHER = new AntPathMatcher();
+
+    // Si una ruta lleva ETag -> lo usa también la documentación OpenAPI, para que no se desincronice
+    public static boolean isPublicPath(String path) {
+        return PUBLIC_PATHS.stream().anyMatch(p -> MATCHER.match(p, path));
+    }
 
     // Filtramos para que solo aplique Etag en las rutas publicas
     // En las privadas no pasaria nada pero no se usa porque no cachea

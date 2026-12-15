@@ -3,7 +3,10 @@ package gal.usc.etse.es.servicios.controller;
 import gal.usc.etse.es.servicios.model.dto.AvatarResponse;
 import gal.usc.etse.es.servicios.service.AvatarService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
@@ -15,9 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_AVATARS;
+
 @RestController
 @RequestMapping("/avatars")
-@Tag(name = "Avatares")
+@Tag(name = TAG_AVATARS)
+@SecurityRequirements // Público: sin candado en la documentación (permitAll en SecurityConfig)
 public class AvatarController {
     private final AvatarService avatarService;
     // Caché con etags
@@ -31,7 +37,7 @@ public class AvatarController {
     // Devuelve lista de avatares
     @Operation(
             summary = "Listar avatares disponibles",
-            description = "Devuelve el catálogo público de avatares disponibles para los entrenadores, con caché HTTP pública y soporte ETag."
+            description = "Catálogo público de avatares (se usa también en el registro, antes de tener sesión). `url` apunta al fichero estático en `/static/avatars/...`."
     )
     @ApiResponse(responseCode = "200", description = "Lista de avatares obtenida correctamente")
     @GetMapping(version = "1.0+")
@@ -42,8 +48,18 @@ public class AvatarController {
     }
 
     // Avatar por id
+    @Operation(
+            summary = "Obtener un avatar",
+            description = "Datos de un avatar concreto por su id (público)."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Avatar encontrado"),
+            @ApiResponse(responseCode = "404", description = "No existe ningún avatar con ese id (`not-found`)")
+    })
     @GetMapping(path = "/{avatarId}", version = "1.0+")
-    public ResponseEntity<AvatarResponse> get(@PathVariable String avatarId) {
+    public ResponseEntity<AvatarResponse> get(
+            @Parameter(description = "Id del avatar", example = "red")
+            @PathVariable String avatarId) {
         return ResponseEntity.ok()
                 .cacheControl(AVATAR_CACHE)
                 .body(avatarService.get(avatarId));

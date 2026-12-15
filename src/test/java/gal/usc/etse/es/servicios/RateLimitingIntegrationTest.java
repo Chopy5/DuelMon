@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RateLimitingIntegrationTest extends ApiTestBase {
 
     private static final String AUTH = API + "/auth";
-    private static final String ME = API + "/trainers/me";
+    private static final String ME = API + "/me";
 
     // Cuerpo de registro inválido a propósito: responde 422 sin crear cuentas, pero gasta una ficha del cubo
     private static final String BAD_REGISTER = "{\"username\":\"x\",\"mail\":\"mal\",\"password\":\"1\"}";
@@ -94,12 +94,12 @@ class RateLimitingIntegrationTest extends ApiTestBase {
     void deleteMe_wrongPasswordAttempts_areLimitedToFivePerMinute() throws Exception {
         Trainer t = newTrainer();
         for (int i = 0; i < 5; i++) {
-            mockMvc.perform(delete(ME).with(as(t)).contentType(JSON).content("{\"password\":\"Incorrecta999\"}"))
+            mockMvc.perform(post(ME + "/delete").with(as(t)).contentType(JSON).content("{\"password\":\"Incorrecta999\"}"))
                     .andExpect(status().isBadRequest());
         }
 
         // La sexta ya no llega ni a comprobar la contraseña, aunque fuera la buena
-        mockMvc.perform(delete(ME).with(as(t)).contentType(JSON).content("{\"password\":\"%s\"}".formatted(PASSWORD)))
+        mockMvc.perform(post(ME + "/delete").with(as(t)).contentType(JSON).content("{\"password\":\"%s\"}".formatted(PASSWORD)))
                 .andExpect(status().isTooManyRequests());
         // La cuenta sigue existiendo
         mockMvc.perform(get(ME).with(as(t))).andExpect(status().isOk());

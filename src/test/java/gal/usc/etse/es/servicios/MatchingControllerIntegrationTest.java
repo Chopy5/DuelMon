@@ -26,14 +26,14 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         Trainer b = newTrainer();
         UUID teamA = createTeam(a, TEAM_CHARIZARD);
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), teamA)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", Matchers.containsString("/me/battle-invites/")))
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.from.id").value(a.getId().toString()))
-                .andExpect(jsonPath("$.from.username").value(a.getUsername()))
-                .andExpect(jsonPath("$.to.id").value(b.getId().toString()))
-                .andExpect(jsonPath("$.to.username").value(b.getUsername()))
+                .andExpect(jsonPath("$.sender.id").value(a.getId().toString()))
+                .andExpect(jsonPath("$.sender.username").value(a.getUsername()))
+                .andExpect(jsonPath("$.receiver.id").value(b.getId().toString()))
+                .andExpect(jsonPath("$.receiver.username").value(b.getUsername()))
                 .andExpect(jsonPath("$.status").value("pending"))
                 .andExpect(jsonPath("$.createdAt").exists())
                 .andExpect(jsonPath("$.expiresAt").exists())
@@ -45,23 +45,11 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
     }
 
     @Test
-    void send_usernameIsCaseInsensitive_andTrimmed() throws Exception {
-        Trainer a = newTrainer();
-        Trainer b = newTrainer();
-        UUID teamA = createTeam(a, TEAM_CHARIZARD);
-
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON)
-                        .content(invite("  " + b.getUsername().toUpperCase() + "  ", teamA)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.to.id").value(b.getId().toString()));
-    }
-
-    @Test
     void send_toYourself_returns400() throws Exception {
         Trainer a = newTrainer();
         UUID teamA = createTeam(a, TEAM_CHARIZARD);
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(a.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(a.getId(), teamA)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -73,9 +61,9 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         trainerService.deleteTrainer(gone.getId(),
                 new gal.usc.etse.es.servicios.model.dto.DeleteAccountRequest(PASSWORD));
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite("noexiste" + shortId(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(UUID.randomUUID(), teamA)))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(gone.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(gone.getId(), teamA)))
                 .andExpect(status().isNotFound());
     }
 
@@ -86,10 +74,10 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         UUID teamOfB = createTeam(b, TEAM_BLASTOISE);
 
         // Equipo de otra persona
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), teamOfB)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), teamOfB)))
                 .andExpect(status().isNotFound());
         // Equipo inexistente
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), UUID.randomUUID())))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), UUID.randomUUID())))
                 .andExpect(status().isNotFound());
     }
 
@@ -100,24 +88,21 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
 
         // Sin cuerpo -> 400
         mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON)).andExpect(status().isBadRequest());
-        // Falta el username -> 422
+        // Falta el trainerId -> 422
         mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content("{\"teamId\":\"%s\"}".formatted(teamA)))
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.invalidFields.username").exists());
-        // username en blanco -> 422
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite("   ", teamA)))
-                .andExpect(status().isUnprocessableContent());
-        // username demasiado largo -> 422
+                .andExpect(jsonPath("$.invalidFields.trainerId").exists());
+        // trainerId mal formado -> 400
         mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON)
-                        .content(invite("x".repeat(Trainer.USERNAME_MAX + 1), teamA)))
-                .andExpect(status().isUnprocessableContent());
+                        .content("{\"trainerId\":\"no-uuid\",\"teamId\":\"%s\"}".formatted(teamA)))
+                .andExpect(status().isBadRequest());
         // Falta el teamId -> 422
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content("{\"username\":\"alguien\"}"))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content("{\"trainerId\":\"%s\"}".formatted(UUID.randomUUID())))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.invalidFields.teamId").exists());
         // teamId mal formado -> 400
         mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON)
-                        .content("{\"username\":\"alguien\",\"teamId\":\"no-uuid\"}"))
+                        .content("{\"trainerId\":\"%s\",\"teamId\":\"no-uuid\"}".formatted(UUID.randomUUID())))
                 .andExpect(status().isBadRequest());
     }
 
@@ -128,7 +113,7 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         UUID teamA = createTeam(a, TEAM_CHARIZARD);
         send(a, b, teamA);
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), teamA)))
                 .andExpect(status().isConflict());
     }
 
@@ -140,7 +125,7 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         UUID teamB = createTeam(b, TEAM_BLASTOISE);
         send(b, a, teamB);
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), teamA)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value(Matchers.containsString("acepta")));
     }
@@ -156,12 +141,12 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
             String id = send(a, targets.get(i), teamA);
             if (i == 0) first = id;
         }
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(targets.get(10).getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(targets.get(10).getId(), teamA)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value(Matchers.containsString("10")));
 
         mockMvc.perform(delete(INVITES + "/{id}", first).with(as(a))).andExpect(status().isNoContent());
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(targets.get(10).getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(targets.get(10).getId(), teamA)))
                 .andExpect(status().isCreated());
     }
 
@@ -173,13 +158,13 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
         String id = send(a, b, teamA);
         mockMvc.perform(post(INVITES + "/{id}/decline", id).with(as(b))).andExpect(status().isNoContent());
 
-        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getUsername(), teamA)))
+        mockMvc.perform(post(INVITES).with(as(a)).contentType(JSON).content(invite(b.getId(), teamA)))
                 .andExpect(status().isCreated());
     }
 
     @Test
     void send_withoutToken_returns401() throws Exception {
-        mockMvc.perform(post(INVITES).contentType(JSON).content(invite("alguien", UUID.randomUUID())))
+        mockMvc.perform(post(INVITES).contentType(JSON).content(invite(UUID.randomUUID(), UUID.randomUUID())))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -565,14 +550,14 @@ class MatchingControllerIntegrationTest extends ApiTestBase {
     //  Auxiliares
     // ======================================================================
 
-    private static String invite(String username, UUID teamId) {
-        return "{\"username\":\"%s\",\"teamId\":\"%s\"}".formatted(username, teamId);
+    private static String invite(UUID trainerId, UUID teamId) {
+        return "{\"trainerId\":\"%s\",\"teamId\":\"%s\"}".formatted(trainerId, teamId);
     }
 
     // from invita a to con el equipo dado y devuelve el id de la invitación
     private String send(Trainer from, Trainer to, UUID team) throws Exception {
         ResultActions result = mockMvc.perform(post(INVITES).with(as(from)).contentType(JSON)
-                        .content(invite(to.getUsername(), team)))
+                        .content(invite(to.getId(), team)))
                 .andExpect(status().isCreated());
         return read(bodyOf(result), "$.id");
     }

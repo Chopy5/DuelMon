@@ -1,11 +1,46 @@
 ### DuelMon - 07 LÍMITE DE PETICIONES (429)
-### Cada endpoint limitado tiene su propio cubo por IP: login 5/min, registro 5/min, PATCH /me 5/min, DELETE /me 5/min, GET /trainers?name 20/min, refresh 30/min, logout 30/min.
+### Cada endpoint limitado tiene su propio cubo por IP: login 5/min, registro 5/min, PATCH /me 5/min, POST /me/delete 5/min, GET /trainers?name 20/min, refresh 30/min, logout 30/min.
 ### Respuesta 429 con cabecera Retry-After; las permitidas llevan X-Rate-Limit-Remaining.
 ### EJECUTA ESTE ARCHIVO ESPERANDO ~60 s desde la última vez que usaste login/registro. Cada bloque agota su cubo a propósito.
-### No depende de duelmon-00-setup.http (usa credenciales falsas a propósito).
+### No depende de duelmon-00-setup.http: crea su propio usuario rl_<sufijo> (sección 0), lo usa en las búsquedas y lo borra al final (sección 5).
 
 @host = http://localhost:8080
 @api = {{host}}/api/v1
+
+### ============================================================
+### 0. Usuario propio para las búsquedas (se borra en la sección 5)
+### ============================================================
+
+### 0.1 Registrar un usuario propio -> 201
+< {%
+    client.global.set("rlSfx", Math.random().toString(36).substring(2, 8));
+%}
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{"username": "rl_{{rlSfx}}", "mail": "rl_{{rlSfx}}@test.local", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.1 Registrar un usuario propio -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.1 Registrar un usuario propio -> 201", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
+    });
+    client.global.set("rlId", response.body.id);
+%}
+
+### 0.2 Login del usuario propio -> 200 (guarda rlToken)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{"identifier": "rl_{{rlSfx}}", "password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 0.2 Login del usuario propio -> 200 (guarda rlToken) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("0.2 Login del usuario propio -> 200 (guarda rlToken)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    });
+    client.global.set("rlToken", response.body.token);
+%}
 
 ### ============================================================
 ### 1. Login: 5 permitidos y el 6º bloqueado (intentos fallidos = 401)
@@ -195,12 +230,12 @@ Content-Type: application/json
 %}
 
 ### ============================================================
-### 3. Búsqueda de entrenadores: 20 permitidas y la 21ª bloqueada (requiere duelmon-00-setup)
+### 3. Búsqueda de entrenadores: 20 permitidas y la 21ª bloqueada (con el usuario propio de la sección 0)
 ### ============================================================
 
 ### 3.1 Búsqueda 1 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.1 Búsqueda 1 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -211,7 +246,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.2 Búsqueda 2 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.2 Búsqueda 2 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -222,7 +257,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.3 Búsqueda 3 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.3 Búsqueda 3 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -233,7 +268,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.4 Búsqueda 4 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.4 Búsqueda 4 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -244,7 +279,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.5 Búsqueda 5 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.5 Búsqueda 5 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -255,7 +290,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.6 Búsqueda 6 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.6 Búsqueda 6 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -266,7 +301,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.7 Búsqueda 7 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.7 Búsqueda 7 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -277,7 +312,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.8 Búsqueda 8 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.8 Búsqueda 8 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -288,7 +323,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.9 Búsqueda 9 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.9 Búsqueda 9 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -299,7 +334,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.10 Búsqueda 10 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.10 Búsqueda 10 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -310,7 +345,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.11 Búsqueda 11 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.11 Búsqueda 11 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -321,7 +356,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.12 Búsqueda 12 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.12 Búsqueda 12 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -332,7 +367,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.13 Búsqueda 13 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.13 Búsqueda 13 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -343,7 +378,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.14 Búsqueda 14 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.14 Búsqueda 14 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -354,7 +389,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.15 Búsqueda 15 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.15 Búsqueda 15 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -365,7 +400,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.16 Búsqueda 16 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.16 Búsqueda 16 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -376,7 +411,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.17 Búsqueda 17 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.17 Búsqueda 17 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -387,7 +422,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.18 Búsqueda 18 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.18 Búsqueda 18 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -398,7 +433,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.19 Búsqueda 19 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.19 Búsqueda 19 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -409,7 +444,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.20 Búsqueda 20 -> 200
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.20 Búsqueda 20 -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -420,7 +455,7 @@ Authorization: Bearer {{tokenA}}
 
 ### 3.21 Búsqueda 21 -> 429
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.21 Búsqueda 21 -> 429 | esperado 429 | llegó " + response.status + (response.status === 429 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -430,20 +465,20 @@ Authorization: Bearer {{tokenA}}
     });
 %}
 
-### 3.22 GET /trainers/me (sin límite) sigue funcionando
-GET {{api}}/trainers/me
-Authorization: Bearer {{tokenA}}
+### 3.22 GET /me (sin límite) sigue funcionando
+GET {{api}}/me
+Authorization: Bearer {{rlToken}}
 
 > {%
-    client.log("RESULTADO | 3.22 GET /trainers/me (sin límite) sigue funcionando | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.22 GET /trainers/me (sin límite) sigue funcionando", function () {
+    client.log("RESULTADO | 3.22 GET /me (sin límite) sigue funcionando | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.22 GET /me (sin límite) sigue funcionando", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
     });
 %}
 
 ### 3.23 GET /trainers/{id} (sin límite) sigue funcionando
-GET {{api}}/trainers/{{idB}}
-Authorization: Bearer {{tokenA}}
+GET {{api}}/trainers/{{rlId}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 3.23 GET /trainers/{id} (sin límite) sigue funcionando | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -463,7 +498,7 @@ Authorization: Bearer {{tokenA}}
     while (Date.now() < fin) { }
 %}
 GET {{api}}/trainers?name=ab
-Authorization: Bearer {{tokenA}}
+Authorization: Bearer {{rlToken}}
 
 > {%
     client.log("RESULTADO | 4.1 Espera ~60 s y vuelve a buscar -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -472,3 +507,21 @@ Authorization: Bearer {{tokenA}}
     });
 %}
 
+
+### ============================================================
+### 5. Limpieza: borrar el usuario propio
+### ============================================================
+
+### 5.1 Borrar la cuenta propia -> 204
+POST {{api}}/me/delete
+Authorization: Bearer {{rlToken}}
+Content-Type: application/json
+
+{"password": "Password123"}
+
+> {%
+    client.log("RESULTADO | 5.1 Borrar la cuenta propia -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.1 Borrar la cuenta propia -> 204", function () {
+        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    });
+%}

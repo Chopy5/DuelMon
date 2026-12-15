@@ -6,16 +6,12 @@ import gal.usc.etse.es.servicios.model.entity.Trainer;
 import gal.usc.etse.es.servicios.service.TrainerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,10 +19,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_TRAINERS;
+
 @RestController
 @RequestMapping("/trainers")
-@Tag(name = "Entrenadores")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = TAG_TRAINERS)
 public class TrainerController {
 
     private final TrainerService trainerService;
@@ -39,16 +36,11 @@ public class TrainerController {
     // Perfil público por UUID -> solo devuelve datos públicos
     @Operation(
             summary = "Obtener perfil público por UUID",
-            description = "Devuelve la información pública de un entrenador (sin correo ni monedas)."
+            description = "Datos públicos de otro entrenador: sin correo ni monedas."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Perfil público obtenido"),
-            @ApiResponse(responseCode = "400", description = "UUID con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Entrenador no encontrado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe o la cuenta está borrada (`not-found`)")
     })
     @GetMapping(path = "/{id}", version = "1.0+")
     public ResponseEntity<PublicTrainerResponse> getById(
@@ -62,16 +54,12 @@ public class TrainerController {
    //  @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
     @Operation(
             summary = "Buscar entrenador por nombre exacto",
-            description = "Resuelve un nombre de usuario exacto (sin distinción de mayúsculas) a su resumen con UUID y avatar."
+            description = "Búsqueda **exacta** sin distinguir mayúsculas. Sirve para URLs con nombre en el front: se resuelve el nombre a su id y a partir de ahí se trabaja siempre con el id (los nombres se pueden cambiar). Sin límite de peticiones."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Entrenador encontrado"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "No existe ningún entrenador activo con ese nombre",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Nombre de usuario no válido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe ningún entrenador activo con ese nombre (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "Nombre en blanco o de más de 50 caracteres (`query-validation-error`, `invalidParams.username`)")
     })
     @GetMapping(path = "/by-username/{username}", version = "1.0+")
     public ResponseEntity<TrainerSummary> getByUsername(
@@ -85,14 +73,12 @@ public class TrainerController {
     @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
     @Operation(
             summary = "Buscar entrenadores por prefijo de nombre",
-            description = "Devuelve hasta 20 entrenadores activos cuyo nombre comienza por el prefijo indicado (mínimo 2 caracteres)."
+            description = "Búsqueda por **prefijo** sin distinguir mayúsculas. Devuelve como mucho 20 resultados, en orden alfabético y sin paginar. Si no hay coincidencias devuelve una lista vacía (no 404)."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Resultados de búsqueda obtenidos"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Prefijo demasiado corto o inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "200", description = "Resultados de búsqueda (posiblemente vacíos)"),
+            @ApiResponse(responseCode = "400", description = "Falta el parámetro `name` (`http-error`)"),
+            @ApiResponse(responseCode = "422", description = "`name` en blanco, con menos de 2 o más de 50 caracteres (`query-validation-error`, `invalidParams.name`)")
     })
     @GetMapping(version = "1.0+")
     public ResponseEntity<List<TrainerSummary>> search(

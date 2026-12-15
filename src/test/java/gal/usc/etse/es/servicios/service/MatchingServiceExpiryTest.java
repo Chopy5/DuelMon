@@ -26,7 +26,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,15 +63,15 @@ class MatchingServiceExpiryTest {
         teamId = UUID.randomUUID();
         Trainer alice = trainer(aliceId, "alice");
         Trainer bob = trainer(bobId, "bob");
-        when(trainerRepository.findWithStatsByIdAndDeletedAtIsNull(aliceId)).thenReturn(Optional.of(alice));
-        when(trainerRepository.findWithStatsByUsernameLowerAndDeletedAtIsNull("bob")).thenReturn(Optional.of(bob));
+        when(trainerRepository.findByIdAndDeletedAtIsNull(aliceId)).thenReturn(Optional.of(alice));
+        when(trainerRepository.findByIdAndDeletedAtIsNull(bobId)).thenReturn(Optional.of(bob));
     }
 
     // ---------------------------------------------------------------------
 
     @Test
     void invite_isPendingUntilTheTtl_thenExpired() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         assertThat(sent.status()).isEqualTo(InviteStatus.PENDING);
         assertThat(sent.expiresAt()).isEqualTo(clock.instant().plus(TTL));
 
@@ -86,7 +85,7 @@ class MatchingServiceExpiryTest {
 
     @Test
     void expiredInvite_disappearsFromBothInboxes() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         assertThat(service.list(bobId, InboxDirection.IN)).hasSize(1);
         assertThat(service.list(aliceId, InboxDirection.OUT)).hasSize(1);
 
@@ -100,7 +99,7 @@ class MatchingServiceExpiryTest {
 
     @Test
     void expiredInvite_cannotBeAcceptedDeclinedOrCancelled() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         clock.advance(TTL.plusSeconds(1));
 
         assertThatThrownBy(() -> service.accept(bobId, sent.id(), new BattleInviteAcceptRequest(UUID.randomUUID())))
@@ -117,39 +116,45 @@ class MatchingServiceExpiryTest {
 
     @Test
     void afterExpiry_theSenderCanInviteTheSameTrainerAgain() {
-        service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         // Antes de caducar es un duplicado
-        assertThatThrownBy(() -> service.send(aliceId, new BattleInviteRequest("bob", teamId)))
+        assertThatThrownBy(() -> service.send(aliceId, new BattleInviteRequest(bobId, teamId)))
                 .isInstanceOf(gal.usc.etse.es.servicios.exceptions.DuplicateResourceException.class);
 
         clock.advance(TTL.plusSeconds(1));
 
-        BattleInviteResponse again = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse again = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         assertThat(again.status()).isEqualTo(InviteStatus.PENDING);
     }
 
     @Test
     void expiredInvites_doNotCountTowardsTheLimitOfTenPending() {
-        when(trainerRepository.findWithStatsByUsernameLowerAndDeletedAtIsNull(anyString()))
-                .thenAnswer(inv -> Optional.of(trainer(UUID.randomUUID(), inv.getArgument(0))));
+        // 11 rivales distintos que existen (se crean antes: no se puede crear un mock dentro de otro stub)
+        UUID[] rivals = new UUID[11];
+        for (int i = 0; i < rivals.length; i++) {
+            rivals[i] = UUID.randomUUID();
+            Trainer rival = trainer(rivals[i], "rival" + i);
+            when(trainerRepository.findByIdAndDeletedAtIsNull(rivals[i])).thenReturn(Optional.of(rival));
+        }
 
         for (int i = 0; i < 10; i++) {
-            service.send(aliceId, new BattleInviteRequest("rival" + i, teamId));
+            service.send(aliceId, new BattleInviteRequest(rivals[i], teamId));
         }
-        assertThatThrownBy(() -> service.send(aliceId, new BattleInviteRequest("rival10", teamId)))
+        UUID rival10 = rivals[10];
+        assertThatThrownBy(() -> service.send(aliceId, new BattleInviteRequest(rival10, teamId)))
                 .isInstanceOf(BattleConflictException.class)
                 .hasMessageContaining("10");
 
         clock.advance(TTL.plusSeconds(1));
 
         // Las 10 caducaron: ya se pueden mandar más
-        assertThat(service.send(aliceId, new BattleInviteRequest("rival10", teamId)).status())
+        assertThat(service.send(aliceId, new BattleInviteRequest(rival10, teamId)).status())
                 .isEqualTo(InviteStatus.PENDING);
     }
 
     @Test
     void invites_areKeptForOneHourAfterTheirExpiry_thenPurged() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
         service.decline(bobId, sent.id());      // caduca a los 5 min (t0 + 5 min) aunque ya esté rechazada
 
         // A los 59 min (menos de 1 h pasada su caducidad) todavía se puede consultar el resultado
@@ -166,7 +171,7 @@ class MatchingServiceExpiryTest {
 
     @Test
     void purge_neverRemovesAPendingInvite() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
 
         service.purgeInvites();
 
@@ -175,7 +180,7 @@ class MatchingServiceExpiryTest {
 
     @Test
     void cancelAllOf_cancelsPendingInvitesInBothDirections() {
-        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest("bob", teamId));
+        BattleInviteResponse sent = service.send(aliceId, new BattleInviteRequest(bobId, teamId));
 
         service.cancelAllOf(bobId);     // bob se da de baja
 

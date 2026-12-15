@@ -1,5 +1,6 @@
 package gal.usc.etse.es.servicios.model.battle;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import gal.usc.etse.es.servicios.model.enums.PrimaryStatusType;
 import gal.usc.etse.es.servicios.model.enums.SideConditionType;
@@ -16,8 +17,9 @@ import java.util.UUID;
 // Los eventos públicos llevan el HP en porcentaje (como Showdown con el rival).
 // El HP exacto del propio jugador sale en BattleView.
 //
-// @JsonTypeInfo: el JSON incluye "type" con el nombre del record (p. ej. "MoveUsed"),
-// igual que haces con MoveEffect.
+// @JsonTypeInfo + @JsonSubTypes: el JSON incluye "type" con un nombre en kebab-case (p. ej. "move-used"),
+// igual que en MoveEffect. Si se añade un record nuevo hay que añadirlo también a @JsonSubTypes
+// (lo comprueba BattleEventSubTypesTest).
 @Schema(
         description = "Evento inmutable ocurrido en un combate (polimórfico según el campo `type` con el nombre del evento)",
         discriminatorProperty = "type",
@@ -47,7 +49,32 @@ import java.util.UUID;
                 BattleEvent.SideConditionEnded.class
         }
 )
-@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME, property = "type")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = BattleEvent.BattleStarted.class, name = "battle-started"),
+        @JsonSubTypes.Type(value = BattleEvent.TurnStarted.class, name = "turn-started"),
+        @JsonSubTypes.Type(value = BattleEvent.BattleEnded.class, name = "battle-ended"),
+        @JsonSubTypes.Type(value = BattleEvent.SwitchedIn.class, name = "switched-in"),
+        @JsonSubTypes.Type(value = BattleEvent.Fainted.class, name = "fainted"),
+        @JsonSubTypes.Type(value = BattleEvent.SwitchRequired.class, name = "switch-required"),
+        @JsonSubTypes.Type(value = BattleEvent.MoveUsed.class, name = "move-used"),
+        @JsonSubTypes.Type(value = BattleEvent.MoveMissed.class, name = "move-missed"),
+        @JsonSubTypes.Type(value = BattleEvent.MoveFailed.class, name = "move-failed"),
+        @JsonSubTypes.Type(value = BattleEvent.CannotMove.class, name = "cannot-move"),
+        @JsonSubTypes.Type(value = BattleEvent.Charging.class, name = "charging"),
+        @JsonSubTypes.Type(value = BattleEvent.MultiHitCount.class, name = "multi-hit-count"),
+        @JsonSubTypes.Type(value = BattleEvent.CriticalHit.class, name = "critical-hit"),
+        @JsonSubTypes.Type(value = BattleEvent.MoveEffectiveness.class, name = "move-effectiveness"),
+        @JsonSubTypes.Type(value = BattleEvent.Damaged.class, name = "damaged"),
+        @JsonSubTypes.Type(value = BattleEvent.Healed.class, name = "healed"),
+        @JsonSubTypes.Type(value = BattleEvent.StatChanged.class, name = "stat-changed"),
+        @JsonSubTypes.Type(value = BattleEvent.StatusInflicted.class, name = "status-inflicted"),
+        @JsonSubTypes.Type(value = BattleEvent.StatusCured.class, name = "status-cured"),
+        @JsonSubTypes.Type(value = BattleEvent.VolatileStarted.class, name = "volatile-started"),
+        @JsonSubTypes.Type(value = BattleEvent.VolatileEnded.class, name = "volatile-ended"),
+        @JsonSubTypes.Type(value = BattleEvent.SideConditionStarted.class, name = "side-condition-started"),
+        @JsonSubTypes.Type(value = BattleEvent.SideConditionEnded.class, name = "side-condition-ended")
+})
 public sealed interface BattleEvent {
 
     enum DamageCause { MOVE, RECOIL, CONFUSION, BURN, POISON, TOXIC, LEECH_SEED }

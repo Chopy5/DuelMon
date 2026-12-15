@@ -130,7 +130,7 @@ Content-Type: application/json
 ### ============================================================
 
 ### 0.7 Comprobar que el token de A funciona
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenA}}
 
 > {%

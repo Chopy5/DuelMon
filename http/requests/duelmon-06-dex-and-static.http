@@ -504,7 +504,7 @@ GET {{api}}/avatars
 %}
 
 ### 6.2 Sprite frontal de charizard (nº 6) -> 200 imagen
-GET {{host}}/sprites/front/0006.png
+GET {{host}}/static/sprites/front/0006.png
 
 > {%
     client.log("RESULTADO | 6.2 Sprite frontal de charizard (nº 6) -> 200 imagen | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -515,7 +515,7 @@ GET {{host}}/sprites/front/0006.png
 %}
 
 ### 6.2b Sprite trasero -> 200
-GET {{host}}/sprites/back/0006.png
+GET {{host}}/static/sprites/back/0006.png
 
 > {%
     client.log("RESULTADO | 6.2b Sprite trasero -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -525,7 +525,7 @@ GET {{host}}/sprites/back/0006.png
 %}
 
 ### 6.2c Icono -> 200
-GET {{host}}/sprites/icons/0006.png
+GET {{host}}/static/sprites/icons/0006.png
 
 > {%
     client.log("RESULTADO | 6.2c Icono -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -535,7 +535,7 @@ GET {{host}}/sprites/icons/0006.png
 %}
 
 ### 6.3 Sprite que no existe -> 404
-GET {{host}}/sprites/front/9999.png
+GET {{host}}/static/sprites/front/9999.png
 
 > {%
     client.log("RESULTADO | 6.3 Sprite que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -545,7 +545,7 @@ GET {{host}}/sprites/front/9999.png
 %}
 
 ### 6.4 Cry de charizard -> 200
-GET {{host}}/cries/0006.ogg
+GET {{host}}/static/cries/0006.ogg
 
 > {%
     client.log("RESULTADO | 6.4 Cry de charizard -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -555,7 +555,7 @@ GET {{host}}/cries/0006.ogg
 %}
 
 ### 6.5 Cry que no existe -> 404
-GET {{host}}/cries/9999.ogg
+GET {{host}}/static/cries/9999.ogg
 
 > {%
     client.log("RESULTADO | 6.5 Cry que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -565,7 +565,7 @@ GET {{host}}/cries/9999.ogg
 %}
 
 ### 6.6 Avatar estático de red -> 200
-GET {{host}}/avatars/red.png
+GET {{host}}/static/avatars/red.png
 
 > {%
     client.log("RESULTADO | 6.6 Avatar estático de red -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));

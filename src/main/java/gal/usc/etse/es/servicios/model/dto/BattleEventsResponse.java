@@ -27,7 +27,7 @@ public record BattleEventsResponse(
         @Schema(description = "Lista ordenada de eventos ocurridos desde `after`")
         List<Entry> events
 ) {
-    @Schema(description = "Entrada individual del registro de combate")
+    @Schema(name = "BattleEventEntry", description = "Entrada individual del registro de combate")
     public record Entry(
             @Schema(description = "Número de secuencia único del evento", example = "12")
             int seq,

@@ -1,7 +1,7 @@
 ### DuelMon - 02 AMIGOS (/me/friend-requests y /me/friends)
 ### Requiere duelmon-00-setup.http. Usa A, B y C. Ejecuta EN ORDEN.
 ### Solicitudes pendientes: máximo 50. Páginas: size 1..50. direction = IN | OUT (no distingue mayúsculas).
-### Aceptar: POST /me/friend-requests/{id}/accept (sin cuerpo). Rechazar o retirar: DELETE /me/friend-requests/{id}.
+### Aceptar: POST /me/friend-requests/{id}/accept (sin cuerpo). Rechazar (receptor): POST /me/friend-requests/{id}/decline. Retirar (emisor): DELETE /me/friend-requests/{id}.
 
 @host = http://localhost:8080
 @api = {{host}}/api/v1
@@ -207,14 +207,14 @@ Authorization: Bearer {{tokenA}}
     });
 %}
 
-### 2.5 Sin direction -> 400
+### 2.5 Sin direction -> 200 (por defecto IN)
 GET {{api}}/me/friend-requests
 Authorization: Bearer {{tokenA}}
 
 > {%
-    client.log("RESULTADO | 2.5 Sin direction -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("2.5 Sin direction -> 400", function () {
-        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    client.log("RESULTADO | 2.5 Sin direction -> 200 (por defecto IN) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.5 Sin direction -> 200 (por defecto IN)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
     });
 %}
 
@@ -355,14 +355,14 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
-### 3.8 B acepta -> 200 (sin cuerpo)
+### 3.8 B acepta -> 201 con el nuevo amigo
 POST {{api}}/me/friend-requests/{{reqAB}}/accept
 Authorization: Bearer {{tokenB}}
 
 > {%
-    client.log("RESULTADO | 3.8 B acepta -> 200 (sin cuerpo) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.8 B acepta -> 200 (sin cuerpo)", function () {
-        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    client.log("RESULTADO | 3.8 B acepta -> 201 con el nuevo amigo | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8 B acepta -> 201 con el nuevo amigo", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
     });
 %}
 
@@ -508,13 +508,13 @@ Content-Type: application/json
     client.global.set("reqCA", response.body.id);
 %}
 
-### 5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204
-DELETE {{api}}/me/friend-requests/{{reqCA}}
+### 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
 Authorization: Bearer {{tokenA}}
 
 > {%
-    client.log("RESULTADO | 5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204", function () {
+    client.log("RESULTADO | 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204", function () {
         client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
     });
 %}
@@ -532,7 +532,7 @@ Authorization: Bearer {{tokenA}}
 %}
 
 ### 5.4 La solicitud rechazada ya no existe: rechazarla otra vez -> 404
-DELETE {{api}}/me/friend-requests/{{reqCA}}
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -709,14 +709,14 @@ Content-Type: application/json
     client.global.set("reqAB", response.body.id);
 %}
 
-### 6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos)
+### 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)
 POST {{api}}/me/friend-requests/{{reqAB}}/accept
 Authorization: Bearer {{tokenB}}
 
 > {%
-    client.log("RESULTADO | 6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos)", function () {
-        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    client.log("RESULTADO | 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos) | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
     });
 %}
 

@@ -392,23 +392,38 @@ class DexControllerIntegrationTest {
     }
 
     @Test
+    void avatarById_isPublic_hasEtag_andUnknownReturns404() throws Exception {
+        String etag = mockMvc.perform(get("/api/v1/avatars/red"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("red"))
+                .andExpect(header().exists("ETag"))
+                .andReturn().getResponse().getHeader("ETag");
+
+        mockMvc.perform(get("/api/v1/avatars/red").header("If-None-Match", etag))
+                .andExpect(status().isNotModified());
+        mockMvc.perform(get("/api/v1/avatars/no-existe")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void staticResources_areServedWithoutToken_andCachedForADay() throws Exception {
-        mockMvc.perform(get("/avatars/red.png"))
+        mockMvc.perform(get("/static/avatars/red.png"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/png"))
                 .andExpect(header().string("Cache-Control", Matchers.containsString("max-age=86400")))
                 .andExpect(header().string("Cache-Control", Matchers.containsString("public")));
-        mockMvc.perform(get("/cries/0006.ogg"))
+        mockMvc.perform(get("/static/cries/0006.ogg"))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/sprites/back/0006.png"))
+        mockMvc.perform(get("/static/sprites/back/0006.png"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/png"));
     }
 
     @Test
     void staticResources_unknownFile_returns404() throws Exception {
-        mockMvc.perform(get("/avatars/no-existe.png")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/cries/9999.ogg")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/static/avatars/no-existe.png")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/static/cries/9999.ogg")).andExpect(status().isNotFound());
+        // La ruta antigua sin /static ya no es pública ni sirve ficheros
+        mockMvc.perform(get("/avatars/red.png")).andExpect(status().isUnauthorized());
     }
 
     // ======================================================================

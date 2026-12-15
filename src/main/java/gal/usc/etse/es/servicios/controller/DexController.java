@@ -9,10 +9,9 @@ import gal.usc.etse.es.servicios.service.MovesService;
 import gal.usc.etse.es.servicios.service.SpeciesService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -24,15 +23,17 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.CacheControl;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_DEX;
+
 @RestController
 @RequestMapping("/dex") //RequestMapping define la ruta base para toda la clase
-@Tag(name = "Pokédex")
+@Tag(name = TAG_DEX)
+@SecurityRequirements // Público: sin candado en la documentación (permitAll en SecurityConfig)
 public class DexController {
 
     // Longitud máxima de un identificador
@@ -61,14 +62,12 @@ public class DexController {
 
     @Operation(
             summary = "Buscar especies Pokémon",
-            description = "Devuelve una lista paginada de especies de la Pokédex filtrable por prefijo de nombre y tipo elemental."
+            description = "Especies paginadas, ordenadas por número de la Pokédex. `prefix` se normaliza (sin acentos ni mayúsculas) y `type` filtra por el tipo primario o el secundario. Con el tamaño por defecto (100) el catálogo cabe en una sola página."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de especies obtenida correctamente"),
-            @ApiResponse(responseCode = "400", description = "Tipo elemental con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetros de consulta fuera de rango",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "`type` no es un tipo válido; el `detail` lista los aceptados (`type-mismatch`)"),
+            @ApiResponse(responseCode = "422", description = "`prefix` de más de 50 caracteres, `page` negativo o `size` fuera de 1..100 (`query-validation-error`)")
     })
     @GetMapping(path = "/species", version = "1.0+")  //GetMapping es para rutas de endpoints concretos, en este caso GET
     public ResponseEntity<PageResponse<SpeciesSummary>> searchSpecies(   //Devuelve una list de pokemon, nunca puede ser null -> CASI SIEMPRE
@@ -89,18 +88,17 @@ public class DexController {
 
     @Operation(
             summary = "Obtener detalle de una especie Pokémon",
-            description = "Devuelve la ficha completa de una especie (estadísticas, tipos, sprites, grito y lista de IDs de movimientos que aprende)."
+            description = "Ficha completa de una especie: tipos, estadísticas base, sprites, grito y los ids de los movimientos que aprende. `speciesId` acepta el slug o el número de la Pokédex (`pikachu` o `25`)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Especie encontrada"),
-            @ApiResponse(responseCode = "404", description = "Especie no encontrada",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Identificador no válido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "El id queda vacío al normalizarlo (`bad-request`)"),
+            @ApiResponse(responseCode = "404", description = "No existe esa especie (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "Id en blanco o de más de 50 caracteres (`query-validation-error`)")
     })
     @GetMapping(path = "/species/{speciesId}", version = "1.0+")
     public ResponseEntity<SpeciesResponse> getSpecies(
-        @Parameter(description = "Identificador textual de la especie", example = "pikachu")
+        @Parameter(description = "Slug o número de la Pokédex de la especie", example = "pikachu")
         @PathVariable("speciesId") @NotBlank @Size(max = ID_MAX) String speciesId) {
 
         return ResponseEntity.ok().cacheControl(DEX_CACHE).body(this.speciesService.getPokemon(speciesId));
@@ -108,20 +106,17 @@ public class DexController {
 
     @Operation(
             summary = "Listar movimientos aprendibles por una especie",
-            description = "Devuelve los movimientos que puede aprender una especie concreta, filtrables por prefijo, tipo o categoría."
+            description = "Learnset de la especie (lo que se puede poner en un equipo), ordenado por id y sin paginar. Filtros opcionales por prefijo, tipo y categoría."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Movimientos obtenidos correctamente"),
-            @ApiResponse(responseCode = "400", description = "Parámetro de tipo o categoría con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Especie no encontrada",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetros de ruta o consulta no válidos",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "`type` o `category` no válidos; el `detail` lista los aceptados (`type-mismatch`)"),
+            @ApiResponse(responseCode = "404", description = "No existe esa especie (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "Id o `prefix` en blanco o de más de 50 caracteres (`query-validation-error`)")
     })
     @GetMapping(path = "/species/{speciesId}/moves", version = "1.0+")
     public ResponseEntity<List<MoveResponse>> getSpeciesMoves(
-        @Parameter(description = "Identificador textual de la especie", example = "pikachu")
+        @Parameter(description = "Slug o número de la Pokédex de la especie", example = "pikachu")
         @PathVariable("speciesId") @NotBlank @Size(max = ID_MAX) String speciesId,    // No hace falta poner required = true porque es parte de la ruta, si no está presente ya da 404
         @Parameter(description = "Prefijo del nombre del movimiento", example = "thund")
         @RequestParam(value = "prefix", required = false) @Size(max = ID_MAX) @Nullable String prefix,
@@ -135,14 +130,12 @@ public class DexController {
 
     @Operation(
             summary = "Buscar movimientos",
-            description = "Devuelve una lista paginada de movimientos disponibles filtrable por prefijo, tipo y categoría."
+            description = "Todos los movimientos, paginados y ordenados por id. Filtros opcionales por prefijo, tipo y categoría."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de movimientos obtenida correctamente"),
-            @ApiResponse(responseCode = "400", description = "Parámetro de tipo o categoría con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetros de consulta fuera de rango",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "`type` o `category` no válidos; el `detail` lista los aceptados (`type-mismatch`)"),
+            @ApiResponse(responseCode = "422", description = "`prefix` de más de 50 caracteres, `page` negativo o `size` fuera de 1..100 (`query-validation-error`)")
     })
     @GetMapping(path = "/moves", version = "1.0+")
     public ResponseEntity<PageResponse<MoveResponse>> getMoves(
@@ -163,14 +156,13 @@ public class DexController {
 
     @Operation(
             summary = "Obtener detalle de un movimiento",
-            description = "Devuelve toda la información y efectos de un movimiento por su identificador."
+            description = "Datos de un movimiento, con sus efectos (`effects`, polimórficos según `type`)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Movimiento encontrado"),
-            @ApiResponse(responseCode = "404", description = "Movimiento no encontrado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Identificador no válido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "El id queda vacío al normalizarlo (`bad-request`)"),
+            @ApiResponse(responseCode = "404", description = "No existe ese movimiento (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "Id en blanco o de más de 50 caracteres (`query-validation-error`)")
     })
     @GetMapping(path = "/moves/{moveId}", version = "1.0+")
     public ResponseEntity<MoveResponse> getMove(
@@ -181,12 +173,22 @@ public class DexController {
     }
 
     // Devuelve los tipos existentes -> para desplegables en el front
+    @Operation(
+            summary = "Listar los tipos elementales",
+            description = "Slugs de todos los tipos (`fire`, `water`...), para los desplegables y el filtro `type`."
+    )
+    @ApiResponse(responseCode = "200", description = "Lista de tipos")
     @GetMapping(path = "/types", version = "1.0+")
     public ResponseEntity<List<PokemonType>> getTypes() {
         return ResponseEntity.ok().cacheControl(DEX_CACHE).body(List.of(PokemonType.values()));
     }
 
     // Devuelve las categorias de movimientos existentes -> para desplegables en el front
+    @Operation(
+            summary = "Listar las categorías de movimiento",
+            description = "`physical`, `special` y `status`, para los desplegables y el filtro `category`."
+    )
+    @ApiResponse(responseCode = "200", description = "Lista de categorías")
     @GetMapping(path = "/move-categories", version = "1.0+")
     public ResponseEntity<List<MoveClass>> getMoveCategories() {
         return ResponseEntity.ok().cacheControl(DEX_CACHE).body(List.of(MoveClass.values()));

@@ -6,11 +6,9 @@ import gal.usc.etse.es.servicios.service.FriendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -18,7 +16,6 @@ import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -27,12 +24,12 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.UUID;
 
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_FRIENDS;
 import static gal.usc.etse.es.servicios.config.WebMvcConfig.V1;
 
 @RestController
 @RequestMapping("/me")
-@Tag(name = "Amistades")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = TAG_FRIENDS)
 public class FriendController {
 
     private final FriendService friendService;
@@ -44,16 +41,11 @@ public class FriendController {
 
     @Operation(
             summary = "Listar mis amigos",
-            description = "Devuelve una lista paginada de los amigos actuales del entrenador autenticado."
+            description = "Mis amigos, paginados y ordenados por el nombre del otro entrenador."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de amigos obtenida correctamente"),
-            @ApiResponse(responseCode = "400", description = "Parámetros de paginación con formato inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetros de paginación fuera de rango",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "422", description = "`page` negativo o `size` fuera de 1..50 (`query-validation-error`)")
     })
     @GetMapping(path = "/friends", version = "1.0+")
     public ResponseEntity<PageResponse<FriendResponse>> listFriends(Authentication authentication,
@@ -73,16 +65,11 @@ public class FriendController {
 
     @Operation(
             summary = "Eliminar un amigo",
-            description = "Rompe la relación de amistad con el entrenador indicado."
+            description = "Rompe la amistad con ese entrenador (para los dos). Después se puede volver a enviar una solicitud."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Amistad eliminada"),
-            @ApiResponse(responseCode = "400", description = "UUID de amigo inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "No existe amistad con ese entrenador",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No sois amigos o el entrenador no existe (`not-found`)")
     })
     @DeleteMapping(path = "/friends/{friendId}", version = "1.0+")
     public ResponseEntity<Void> removeFriend(
@@ -97,16 +84,12 @@ public class FriendController {
 
     @Operation(
             summary = "Listar solicitudes de amistad",
-            description = "Devuelve una página de solicitudes de amistad recibidas (`in`) o enviadas (`out`), ordenadas de más reciente a más antigua."
+            description = "Solicitudes pendientes recibidas (`in`, por defecto) o enviadas (`out`), de la más nueva a la más vieja. Las caducadas (7 días) no aparecen."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Solicitudes obtenidas correctamente"),
-            @ApiResponse(responseCode = "400", description = "Parámetro `direction` inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Parámetros de paginación fuera de rango",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "`direction` no es `in` ni `out` (`type-mismatch`)"),
+            @ApiResponse(responseCode = "422", description = "`page` negativo o `size` fuera de 1..50 (`query-validation-error`)")
     })
     @GetMapping(path = "/friend-requests", version = "1.0+")
     public ResponseEntity<PageResponse<FriendRequestResponse>> listRequests(Authentication authentication,
@@ -126,21 +109,14 @@ public class FriendController {
 
     @Operation(
             summary = "Enviar solicitud de amistad",
-            description = "Envía una nueva solicitud de amistad al entrenador especificado."
+            description = "Envía una solicitud al entrenador `trainerId`. Caduca a los 7 días (`expiresAt`)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Solicitud enviada correctamente",
                     headers = @Header(name = "Location", description = "URI de la solicitud creada", schema = @Schema(type = "string", format = "uri"))),
-            @ApiResponse(responseCode = "400", description = "Petición inválida (p. ej. enviarse solicitud a uno mismo)",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Entrenador destinatario no encontrado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Ya son amigos o ya existe una solicitud pendiente entre ambos",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Error de validación en el cuerpo",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "Te la envías a ti mismo (`bad-request`) o JSON ilegible"),
+            @ApiResponse(responseCode = "404", description = "El destinatario no existe o su cuenta está borrada (`not-found`)"),
+            @ApiResponse(responseCode = "409", description = "Ya sois amigos, ya le enviaste una pendiente, él ya te envió una (acéptala) o tienes el máximo de 50 enviadas pendientes (`duplicate-resource`)")
     })
     @PostMapping(path = "/friend-requests", version = "1.0+")
     public ResponseEntity<FriendRequestResponse> sendRequest(Authentication authentication,
@@ -157,17 +133,12 @@ public class FriendController {
 
     @Operation(
             summary = "Aceptar solicitud de amistad",
-            description = "Acepta una solicitud de amistad recibida y crea la amistad correspondiente."
+            description = "Solo el receptor. Crea la amistad y borra las solicitudes entre ambos (en los dos sentidos). Si la solicitud ya se resolvió da 404: el front debe tratarlo como \"ya resuelta\" y refrescar la lista."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Solicitud aceptada y amistad creada",
-                    headers = @Header(name = "Location", description = "URI de la amistad creada", schema = @Schema(type = "string", format = "uri"))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Solicitud no encontrada",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "La solicitud no está pendiente o ya existe una amistad",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+                    headers = @Header(name = "Location", description = "URI de la amistad: `/api/v1/me/friends/{friendId}` (id del entrenador amigo)", schema = @Schema(type = "string", format = "uri"))),
+            @ApiResponse(responseCode = "404", description = "No existe, ya se resolvió, caducó o no eres el receptor (`not-found`)")
     })
     @PostMapping(path = "/friend-requests/{requestId}/accept", version = "1.0+")
     public ResponseEntity<FriendResponse> acceptRequest(Authentication authentication,
@@ -188,14 +159,11 @@ public class FriendController {
 
     @Operation(
             summary = "Rechazar solicitud de amistad",
-            description = "El receptor rechaza y elimina una solicitud de amistad pendiente."
+            description = "Solo el receptor. Borra la solicitud (no queda en estado \"rechazada\")."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Solicitud rechazada"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Solicitud no encontrada",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe, ya se resolvió, caducó o no eres el receptor (`not-found`)")
     })
     @PostMapping(path = "/friend-requests/{requestId}/decline", version = "1.0+")
     public ResponseEntity<Void> declineRequest(Authentication authentication,
@@ -209,14 +177,11 @@ public class FriendController {
     // Emisor retira su solicitud
     @Operation(
             summary = "Retirar solicitud de amistad",
-            description = "El emisor cancela una solicitud de amistad pendiente."
+            description = "Solo el emisor. Borra la solicitud que envió."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Solicitud retirada"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Solicitud no encontrada",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "No existe, ya se resolvió, caducó o no eres el emisor (`not-found`)")
     })
     @DeleteMapping(path = "/friend-requests/{requestId}", version = "1.0+")
     public ResponseEntity<Void> cancelRequest(Authentication authentication,
@@ -228,16 +193,35 @@ public class FriendController {
     }
 
     // Consultar una solicitud concreta -> solo si es emisor o receptor, sino 404
+    @Operation(
+            summary = "Consultar una solicitud de amistad",
+            description = "Solo la ven el emisor y el receptor, y solo mientras está pendiente."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Solicitud encontrada"),
+            @ApiResponse(responseCode = "404", description = "No existe, ya se resolvió, caducó o no participas en ella (`not-found`)")
+    })
     @GetMapping(path = "/friend-requests/{requestId}", version = "1.0+")
     public ResponseEntity<FriendRequestResponse> getRequest(Authentication authentication,
+                                                            @Parameter(description = "UUID de la solicitud de amistad", example = "a3f1c8e2-4b5d-4c9a-8e21-123456789abc")
                                                             @PathVariable UUID requestId) {
         UUID me = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(friendService.getRequest(me, requestId));
     }
 
     // Consultar una amistad concreta -> si el del ID es amigo suyo, sino 404
+    @Operation(
+            summary = "Consultar un amigo",
+            description = "`friendId` es el id del **entrenador** amigo (no de la amistad)."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Amistad encontrada"),
+            @ApiResponse(responseCode = "404", description = "No sois amigos o el entrenador no existe (`not-found`)")
+    })
     @GetMapping(path = "/friends/{friendId}", version = "1.0+")
-    public ResponseEntity<FriendResponse> getFriend(Authentication authentication, @PathVariable UUID friendId) {
+    public ResponseEntity<FriendResponse> getFriend(Authentication authentication,
+                                                    @Parameter(description = "UUID del entrenador amigo", example = "d290f1ee-6c54-4b01-90e6-d701748f0851")
+                                                    @PathVariable UUID friendId) {
         UUID me = UUID.fromString(authentication.getName());
         return ResponseEntity.ok(friendService.getFriend(me, friendId));
     }

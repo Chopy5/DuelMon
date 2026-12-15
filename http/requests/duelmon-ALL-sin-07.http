@@ -139,7 +139,7 @@ Content-Type: application/json
 ### ============================================================
 
 ### 0.7 Comprobar que el token de A funciona
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -171,15 +171,15 @@ GET {{api}}/avatars
 ### Requiere haber ejecutado duelmon-00-setup.http. Ejecuta las peticiones EN ORDEN, de una en una.
 ### Este archivo cambia el nombre, el correo y la contraseña de C (la sección 5 hace login de nuevo y guarda el token nuevo).
 ### Cada petición lleva su comprobación (client.test): el resultado esperado está en el título.
-### IMPORTANTE: PATCH /me y DELETE /me tienen límite de 5 por minuto.
+### IMPORTANTE: PATCH /me y POST /me/delete tienen límite de 5 por minuto.
 
 
 ### ============================================================
-### 1. GET /trainers/me  (perfil propio)
+### 1. GET /me  (perfil propio)
 ### ============================================================
 
 ### 1.1 Perfil propio -> 200 con datos privados y 2 estadísticas a 1200
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -200,7 +200,7 @@ Authorization: Bearer {{tokenA}}
 %}
 
 ### 1.2 Sin token -> 401
-GET {{api}}/trainers/me
+GET {{api}}/me
 
 > {%
     client.log("RESULTADO | 1.2 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -210,7 +210,7 @@ GET {{api}}/trainers/me
 %}
 
 ### 1.3 Token basura -> 401
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer esto.no.es.un.token
 
 > {%
@@ -285,11 +285,11 @@ Authorization: Bearer {{tokenB}}
     client.log("RESULTADO | 3.1 Buscar el nombre exacto de A -> 200 y lo encuentra | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("3.1 Buscar el nombre exacto de A -> 200 y lo encuentra", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements >= 1, "debería encontrar a A");
-        client.assert(response.body.content.some(function (t) { return t.id === client.global.get("idA"); }), "A no está en los resultados");
-        client.assert(response.body.content[0].mail === undefined || response.body.content[0].mail === null, "response.body.content[0].mail no debería venir");
-        client.assert(response.body.content[0].stats === undefined || response.body.content[0].stats === null, "response.body.content[0].stats no debería venir");
-        client.assert(response.body.size === 20, "response.body.size debería ser 20");
+        client.assert(Array.isArray(response.body) && response.body.length >= 1, "debería encontrar a A");
+        client.assert(response.body.length <= 20, "como máximo 20 resultados");
+        client.assert(response.body.some(function (t) { return t.id === client.global.get("idA"); }), "A no está en los resultados");
+        client.assert(response.body[0].mail === undefined || response.body[0].mail === null, "response.body[0].mail no debería venir");
+        client.assert(response.body[0].stats === undefined || response.body[0].stats === null, "response.body[0].stats no debería venir");
     });
 %}
 
@@ -301,20 +301,19 @@ Authorization: Bearer {{tokenB}}
     client.log("RESULTADO | 3.2 Prefijo 'ash_' en MAYÚSCULAS (no distingue) -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("3.2 Prefijo 'ash_' en MAYÚSCULAS (no distingue) -> 200", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements >= 1, "debería encontrar a ash_...");
+        client.assert(response.body.length >= 1, "debería encontrar a ash_...");
     });
 %}
 
-### 3.3 Sin coincidencias -> 200 con página vacía (no 404)
+### 3.3 Sin coincidencias -> 200 con lista vacía (no 404)
 GET {{api}}/trainers?name=zzzzzzzzqq
 Authorization: Bearer {{tokenB}}
 
 > {%
-    client.log("RESULTADO | 3.3 Sin coincidencias -> 200 con página vacía (no 404) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.3 Sin coincidencias -> 200 con página vacía (no 404)", function () {
+    client.log("RESULTADO | 3.3 Sin coincidencias -> 200 con lista vacía (no 404) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.3 Sin coincidencias -> 200 con lista vacía (no 404)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements === 0, "response.body.totalElements debería ser 0");
-        client.assert(response.body.content.length === 0, "response.body.content.length debería ser 0");
+        client.assert(Array.isArray(response.body) && response.body.length === 0, "response.body debería ser una lista vacía");
     });
 %}
 
@@ -326,7 +325,7 @@ Authorization: Bearer {{tokenB}}
     client.log("RESULTADO | 3.4 Comodines '%%' son texto literal, no 'todo' -> 0 resultados | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
     client.test("3.4 Comodines '%%' son texto literal, no 'todo' -> 0 resultados", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements === 0, "response.body.totalElements debería ser 0");
+        client.assert(response.body.length === 0, "response.body.length debería ser 0");
     });
 %}
 
@@ -396,11 +395,11 @@ GET {{api}}/trainers?name=ab
 %}
 
 ### ============================================================
-### 4. PATCH /trainers/me  (modificar mi perfil)
+### 4. PATCH /me  (modificar mi perfil)
 ### ============================================================
 
 ### 4.1 Cuerpo vacío {} -> 200 y no cambia nada
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -415,7 +414,7 @@ Content-Type: application/json
 %}
 
 ### 4.2 Cambiar solo el nombre (no pide contraseña) -> 200
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -431,7 +430,7 @@ Content-Type: application/json
 %}
 
 ### 4.3 Nombre ya usado por B (mismo nombre) -> 409
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -445,7 +444,7 @@ Content-Type: application/json
 %}
 
 ### 4.4 Nombre ya usado por B en MAYÚSCULAS -> 409
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -459,7 +458,7 @@ Content-Type: application/json
 %}
 
 ### 4.5 Nombre con espacios -> 422 con invalidFields.username
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -474,14 +473,14 @@ Content-Type: application/json
 %}
 
 ### 4.6 Nombre de 1 carácter -> 422
-# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /trainers/me). Es normal que tarde.
+# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /me). Es normal que tarde.
 < {%
     if (client.global.get("sinLimite") !== "si") {
         var fin = Date.now() + 61000;
         while (Date.now() < fin) { }
     }
 %}
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -495,7 +494,7 @@ Content-Type: application/json
 %}
 
 ### 4.7 Nombre con @ -> 422
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -509,7 +508,7 @@ Content-Type: application/json
 %}
 
 ### 4.8 Cambiar el avatar a uno que existe -> 200
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -523,22 +522,22 @@ Content-Type: application/json
     });
 %}
 
-### 4.9 Avatar que no existe -> 400
-PATCH {{api}}/trainers/me
+### 4.9 Avatar que no existe -> 404
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
 {"avatar": "no-existe-este-avatar"}
 
 > {%
-    client.log("RESULTADO | 4.9 Avatar que no existe -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.9 Avatar que no existe -> 400", function () {
-        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    client.log("RESULTADO | 4.9 Avatar que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.9 Avatar que no existe -> 404", function () {
+        client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
     });
 %}
 
 ### 4.10 Avatar con símbolos -> 422
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -552,14 +551,14 @@ Content-Type: application/json
 %}
 
 ### 4.11 Cambiar el correo SIN contraseña actual -> 400
-# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /trainers/me). Es normal que tarde.
+# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /me). Es normal que tarde.
 < {%
     if (client.global.get("sinLimite") !== "si") {
         var fin = Date.now() + 61000;
         while (Date.now() < fin) { }
     }
 %}
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -573,7 +572,7 @@ Content-Type: application/json
 %}
 
 ### 4.12 Cambiar el correo con contraseña INCORRECTA -> 400
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -587,7 +586,7 @@ Content-Type: application/json
 %}
 
 ### 4.13 Correo ya usado por B -> 409
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -601,7 +600,7 @@ Content-Type: application/json
 %}
 
 ### 4.14 Correo con formato inválido -> 422
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -616,7 +615,7 @@ Content-Type: application/json
 %}
 
 ### 4.15 Cambiar el correo correctamente (se guarda en minúsculas) -> 200
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -631,14 +630,14 @@ Content-Type: application/json
 %}
 
 ### 4.16 Nueva contraseña SIN la actual -> 400
-# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /trainers/me). Es normal que tarde.
+# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /me). Es normal que tarde.
 < {%
     if (client.global.get("sinLimite") !== "si") {
         var fin = Date.now() + 61000;
         while (Date.now() < fin) { }
     }
 %}
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -652,7 +651,7 @@ Content-Type: application/json
 %}
 
 ### 4.17 Nueva contraseña de 5 caracteres -> 422
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -666,7 +665,7 @@ Content-Type: application/json
 %}
 
 ### 4.18 Nueva contraseña de 73 caracteres -> 422
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -679,22 +678,22 @@ Content-Type: application/json
     });
 %}
 
-### 4.19 Nueva contraseña de 8 espacios (en blanco) -> 400
-PATCH {{api}}/trainers/me
+### 4.19 Nueva contraseña de 8 espacios (en blanco) -> 422
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
 {"newPassword": "        ", "currentPassword": "Password123"}
 
 > {%
-    client.log("RESULTADO | 4.19 Nueva contraseña de 8 espacios (en blanco) -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.19 Nueva contraseña de 8 espacios (en blanco) -> 400", function () {
-        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    client.log("RESULTADO | 4.19 Nueva contraseña de 8 espacios (en blanco) -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.19 Nueva contraseña de 8 espacios (en blanco) -> 422", function () {
+        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
     });
 %}
 
 ### 4.20 Nueva contraseña de 40 "ñ" (80 bytes, BCrypt admite 72) -> 400
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -708,14 +707,14 @@ Content-Type: application/json
 %}
 
 ### 4.21 JSON roto -> 400
-# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /trainers/me). Es normal que tarde.
+# PAUSA automática de 61 s antes de esta petición (límite de 5 por minuto en PATCH /me). Es normal que tarde.
 < {%
     if (client.global.get("sinLimite") !== "si") {
         var fin = Date.now() + 61000;
         while (Date.now() < fin) { }
     }
 %}
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -729,7 +728,7 @@ Content-Type: application/json
 %}
 
 ### 4.22 Sin token -> 401
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Content-Type: application/json
 
 {}
@@ -746,7 +745,7 @@ Content-Type: application/json
 ### ============================================================
 
 ### 5.1 Cambiar la contraseña de C correctamente -> 200
-PATCH {{api}}/trainers/me
+PATCH {{api}}/me
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -808,7 +807,7 @@ Content-Type: application/json
 ### DuelMon - 02 AMIGOS (/me/friend-requests y /me/friends)
 ### Requiere duelmon-00-setup.http. Usa A, B y C. Ejecuta EN ORDEN.
 ### Solicitudes pendientes: máximo 50. Páginas: size 1..50. direction = IN | OUT (no distingue mayúsculas).
-### Aceptar: POST /me/friend-requests/{id}/accept (sin cuerpo). Rechazar o retirar: DELETE /me/friend-requests/{id}.
+### Aceptar: POST /me/friend-requests/{id}/accept (sin cuerpo). Rechazar (receptor): POST /me/friend-requests/{id}/decline. Retirar (emisor): DELETE /me/friend-requests/{id}.
 
 
 ### ============================================================
@@ -1012,14 +1011,14 @@ Authorization: Bearer {{tokenA}}
     });
 %}
 
-### 2.5 Sin direction -> 400
+### 2.5 Sin direction -> 200 (por defecto IN)
 GET {{api}}/me/friend-requests
 Authorization: Bearer {{tokenA}}
 
 > {%
-    client.log("RESULTADO | 2.5 Sin direction -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("2.5 Sin direction -> 400", function () {
-        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
+    client.log("RESULTADO | 2.5 Sin direction -> 200 (por defecto IN) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("2.5 Sin direction -> 200 (por defecto IN)", function () {
+        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
     });
 %}
 
@@ -1160,14 +1159,14 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
-### 3.8 B acepta -> 200 (sin cuerpo)
+### 3.8 B acepta -> 201 con el nuevo amigo
 POST {{api}}/me/friend-requests/{{reqAB}}/accept
 Authorization: Bearer {{tokenB}}
 
 > {%
-    client.log("RESULTADO | 3.8 B acepta -> 200 (sin cuerpo) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.8 B acepta -> 200 (sin cuerpo)", function () {
-        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    client.log("RESULTADO | 3.8 B acepta -> 201 con el nuevo amigo | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.8 B acepta -> 201 con el nuevo amigo", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
     });
 %}
 
@@ -1313,13 +1312,13 @@ Content-Type: application/json
     client.global.set("reqCA", response.body.id);
 %}
 
-### 5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204
-DELETE {{api}}/me/friend-requests/{{reqCA}}
+### 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
 Authorization: Bearer {{tokenA}}
 
 > {%
-    client.log("RESULTADO | 5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.2 A rechaza la de C con DELETE (el receptor la descarta) -> 204", function () {
+    client.log("RESULTADO | 5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.2 A rechaza la de C con POST decline (el receptor la descarta) -> 204", function () {
         client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
     });
 %}
@@ -1337,7 +1336,7 @@ Authorization: Bearer {{tokenA}}
 %}
 
 ### 5.4 La solicitud rechazada ya no existe: rechazarla otra vez -> 404
-DELETE {{api}}/me/friend-requests/{{reqCA}}
+POST {{api}}/me/friend-requests/{{reqCA}}/decline
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -1514,14 +1513,14 @@ Content-Type: application/json
     client.global.set("reqAB", response.body.id);
 %}
 
-### 6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos)
+### 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)
 POST {{api}}/me/friend-requests/{{reqAB}}/accept
 Authorization: Bearer {{tokenB}}
 
 > {%
-    client.log("RESULTADO | 6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("6.9 B acepta -> 200 (A y B quedan amigos para los siguientes archivos)", function () {
-        client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
+    client.log("RESULTADO | 6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos) | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("6.9 B acepta -> 201 (A y B quedan amigos para los siguientes archivos)", function () {
+        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
     });
 %}
 
@@ -2178,7 +2177,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.1 A invita a B con su equipo -> 201 pending | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2186,24 +2185,24 @@ Content-Type: application/json
         client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
         client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
         client.assert(response.body.status === "pending", "response.body.status debería ser pending");
-        client.assert(response.body.from.id === client.global.get("idA"), "from");
-        client.assert(response.body.to.id === client.global.get("idB"), "to");
+        client.assert(response.body.sender.id === client.global.get("idA"), "sender");
+        client.assert(response.body.receiver.id === client.global.get("idB"), "receiver");
         client.assert(response.body.expiresAt !== undefined && response.body.expiresAt !== null, "falta response.body.expiresAt");
         client.assert(response.body.battleId === undefined || response.body.battleId === null, "response.body.battleId no debería venir");
     });
     client.global.set("inv1", response.body.id);
 %}
 
-### 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409
+### 1.2 Invitar otra vez a quien ya tiene una pendiente -> 409
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.2 Invitar con el nombre en MAYÚSCULAS a quien ya tiene una pendiente -> 409", function () {
+    client.log("RESULTADO | 1.2 Invitar otra vez a quien ya tiene una pendiente -> 409 | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.2 Invitar otra vez a quien ya tiene una pendiente -> 409", function () {
         client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
     });
 %}
@@ -2213,7 +2212,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userA}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idA}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.3 A se invita a sí mismo -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2222,16 +2221,16 @@ Content-Type: application/json
     });
 %}
 
-### 1.4 Usuario que no existe -> 404
+### 1.4 Entrenador que no existe -> 404
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "nadie_nadie_nadie", "teamId": "{{teamA}}"}
+{"trainerId": "00000000-0000-0000-0000-000000000000", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.4 Usuario que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.4 Usuario que no existe -> 404", function () {
+    client.log("RESULTADO | 1.4 Entrenador que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.4 Entrenador que no existe -> 404", function () {
         client.assert(response.status === 404, "esperado 404 y llegó " + response.status);
     });
 %}
@@ -2241,7 +2240,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "00000000-0000-0000-0000-000000000000"}
+{"trainerId": "{{idC}}", "teamId": "00000000-0000-0000-0000-000000000000"}
 
 > {%
     client.log("RESULTADO | 1.5 Equipo que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2255,7 +2254,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "{{teamB}}"}
+{"trainerId": "{{idC}}", "teamId": "{{teamB}}"}
 
 > {%
     client.log("RESULTADO | 1.6 Usar el equipo de OTRO (teamB) -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2264,7 +2263,7 @@ Content-Type: application/json
     });
 %}
 
-### 1.7 Falta username -> 422
+### 1.7 Falta trainerId -> 422
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
@@ -2272,38 +2271,24 @@ Content-Type: application/json
 {"teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.7 Falta username -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.7 Falta username -> 422", function () {
+    client.log("RESULTADO | 1.7 Falta trainerId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.7 Falta trainerId -> 422", function () {
         client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
-        client.assert(response.body.invalidFields.username !== undefined && response.body.invalidFields.username !== null, "falta response.body.invalidFields.username");
+        client.assert(response.body.invalidFields.trainerId !== undefined && response.body.invalidFields.trainerId !== null, "falta response.body.invalidFields.trainerId");
     });
 %}
 
-### 1.8 username en blanco -> 422
+### 1.8 trainerId mal formado -> 400
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": " ", "teamId": "{{teamA}}"}
+{"trainerId": "no-uuid", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 1.8 username en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.8 username en blanco -> 422", function () {
-        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
-    });
-%}
-
-### 1.9 username de 51 caracteres -> 422
-POST {{api}}/me/battle-invites
-Authorization: Bearer {{tokenA}}
-Content-Type: application/json
-
-{"username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "teamId": "{{teamA}}"}
-
-> {%
-    client.log("RESULTADO | 1.9 username de 51 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("1.9 username de 51 caracteres -> 422", function () {
-        client.assert(response.status === 422, "esperado 422 y llegó " + response.status);
+    client.log("RESULTADO | 1.8 trainerId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("1.8 trainerId mal formado -> 400", function () {
+        client.assert(response.status === 400, "esperado 400 y llegó " + response.status);
     });
 %}
 
@@ -2312,7 +2297,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}"}
+{"trainerId": "{{idB}}"}
 
 > {%
     client.log("RESULTADO | 1.10 Falta teamId -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2327,7 +2312,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "xx"}
+{"trainerId": "{{idB}}", "teamId": "xx"}
 
 > {%
     client.log("RESULTADO | 1.11 teamId mal formado -> 400 | esperado 400 | llegó " + response.status + (response.status === 400 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2354,7 +2339,7 @@ Content-Type: application/json
 POST {{api}}/me/battle-invites
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 1.13 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2572,7 +2557,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 3.7 A invita otra vez a B -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2658,7 +2643,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 4.1 A invita a B de nuevo -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2849,30 +2834,18 @@ Authorization: Bearer {{tokenB}}
     });
 %}
 
-### 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201
+### 5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict
 POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userC}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idC}}", "teamId": "{{teamA}}"}
 
 > {%
-    client.log("RESULTADO | 5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.5 A, ya en combate, SÍ puede enviar la invitación (falla al aceptar) -> 201", function () {
-        client.assert(response.status === 201, "esperado 201 y llegó " + response.status);
-        client.assert(response.body.id !== undefined && response.body.id !== null, "falta response.body.id");
-    });
-    client.global.set("inv5", response.body.id);
-%}
-
-### 5.5c A cancela esa invitación -> 204
-DELETE {{api}}/me/battle-invites/{{inv5}}
-Authorization: Bearer {{tokenA}}
-
-> {%
-    client.log("RESULTADO | 5.5c A cancela esa invitación -> 204 | esperado 204 | llegó " + response.status + (response.status === 204 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("5.5c A cancela esa invitación -> 204", function () {
-        client.assert(response.status === 204, "esperado 204 y llegó " + response.status);
+    client.log("RESULTADO | 5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict | esperado 409 | llegó " + response.status + (response.status === 409 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("5.5 A, ya en combate, NO puede enviar invitaciones -> 409 battle-conflict", function () {
+        client.assert(response.status === 409, "esperado 409 y llegó " + response.status);
+        client.assert(response.body.type === "urn:duelmon:error:battle-conflict", "response.body.type debería ser battle-conflict");
     });
 %}
 
@@ -3465,7 +3438,7 @@ Content-Type: application/json
 %}
 
 ### 5.9 B (ganador) sube ELO por encima de 1200
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenB}}
 
 > {%
@@ -3478,7 +3451,7 @@ Authorization: Bearer {{tokenB}}
 %}
 
 ### 5.10 A (perdedor) baja de 1200
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenA}}
 
 > {%
@@ -3495,7 +3468,7 @@ POST {{api}}/me/battle-invites
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"username": "{{userB}}", "teamId": "{{teamA}}"}
+{"trainerId": "{{idB}}", "teamId": "{{teamA}}"}
 
 > {%
     client.log("RESULTADO | 5.11 Tras terminar, A puede volver a invitar -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4025,7 +3998,7 @@ GET {{api}}/avatars
 %}
 
 ### 6.2 Sprite frontal de charizard (nº 6) -> 200 imagen
-GET {{host}}/sprites/front/0006.png
+GET {{host}}/static/sprites/front/0006.png
 
 > {%
     client.log("RESULTADO | 6.2 Sprite frontal de charizard (nº 6) -> 200 imagen | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4036,7 +4009,7 @@ GET {{host}}/sprites/front/0006.png
 %}
 
 ### 6.2b Sprite trasero -> 200
-GET {{host}}/sprites/back/0006.png
+GET {{host}}/static/sprites/back/0006.png
 
 > {%
     client.log("RESULTADO | 6.2b Sprite trasero -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4046,7 +4019,7 @@ GET {{host}}/sprites/back/0006.png
 %}
 
 ### 6.2c Icono -> 200
-GET {{host}}/sprites/icons/0006.png
+GET {{host}}/static/sprites/icons/0006.png
 
 > {%
     client.log("RESULTADO | 6.2c Icono -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4056,7 +4029,7 @@ GET {{host}}/sprites/icons/0006.png
 %}
 
 ### 6.3 Sprite que no existe -> 404
-GET {{host}}/sprites/front/9999.png
+GET {{host}}/static/sprites/front/9999.png
 
 > {%
     client.log("RESULTADO | 6.3 Sprite que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4066,7 +4039,7 @@ GET {{host}}/sprites/front/9999.png
 %}
 
 ### 6.4 Cry de charizard -> 200
-GET {{host}}/cries/0006.ogg
+GET {{host}}/static/cries/0006.ogg
 
 > {%
     client.log("RESULTADO | 6.4 Cry de charizard -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4076,7 +4049,7 @@ GET {{host}}/cries/0006.ogg
 %}
 
 ### 6.5 Cry que no existe -> 404
-GET {{host}}/cries/9999.ogg
+GET {{host}}/static/cries/9999.ogg
 
 > {%
     client.log("RESULTADO | 6.5 Cry que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4086,7 +4059,7 @@ GET {{host}}/cries/9999.ogg
 %}
 
 ### 6.6 Avatar estático de red -> 200
-GET {{host}}/avatars/red.png
+GET {{host}}/static/avatars/red.png
 
 > {%
     client.log("RESULTADO | 6.6 Avatar estático de red -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4142,15 +4115,15 @@ Content-Type: application/json
 ### ####################################################################
 ### DuelMon - 08 BAJA DE CUENTA (DESTRUCTIVO: ejecútalo al FINAL, después de los archivos 02-07)
 ### Borra (anonimiza) la cuenta de C. Después de esto C ya no existe y habrá que volver a ejecutar duelmon-00-setup.http para una tanda nueva.
-### DELETE /trainers/me tiene límite de 5 por minuto.
+### POST /me/delete tiene límite de 5 por minuto.
 
 
 ### ============================================================
-### 6. DELETE /trainers/me  (baja de la cuenta; anonimiza)
+### 6. POST /me/delete  (baja de la cuenta; anonimiza)
 ### ============================================================
 
 ### 6.1 Contraseña incorrecta -> 400 (la cuenta sigue)
-DELETE {{api}}/trainers/me
+POST {{api}}/me/delete
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -4164,7 +4137,7 @@ Content-Type: application/json
 %}
 
 ### 6.2 Sin cuerpo -> 400
-DELETE {{api}}/trainers/me
+POST {{api}}/me/delete
 Authorization: Bearer {{tokenC}}
 
 > {%
@@ -4175,7 +4148,7 @@ Authorization: Bearer {{tokenC}}
 %}
 
 ### 6.3 Contraseña en blanco -> 422
-DELETE {{api}}/trainers/me
+POST {{api}}/me/delete
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -4189,7 +4162,7 @@ Content-Type: application/json
 %}
 
 ### 6.4 Sin token -> 401
-DELETE {{api}}/trainers/me
+POST {{api}}/me/delete
 Content-Type: application/json
 
 {"password": "NuevaClave123"}
@@ -4203,7 +4176,7 @@ Content-Type: application/json
 
 ### 6.5 Borrar la cuenta de C correctamente -> 204
 # DESTRUCTIVO: C deja de existir.
-DELETE {{api}}/trainers/me
+POST {{api}}/me/delete
 Authorization: Bearer {{tokenC}}
 Content-Type: application/json
 
@@ -4228,7 +4201,7 @@ Authorization: Bearer {{tokenA}}
 %}
 
 ### 6.7 Con el token viejo de C ya no se entra -> 401 (la cuenta está desactivada)
-GET {{api}}/trainers/me
+GET {{api}}/me
 Authorization: Bearer {{tokenC}}
 
 > {%

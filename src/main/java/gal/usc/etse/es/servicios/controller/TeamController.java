@@ -6,15 +6,11 @@ import gal.usc.etse.es.servicios.service.TeamBuilderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,7 +20,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -32,10 +27,11 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import static gal.usc.etse.es.servicios.config.openapi.OpenApiConfig.TAG_TEAMS;
+
 @RestController
 @RequestMapping("/me/teams") // ME para que sea solo del usuario
-@Tag(name = "Equipos")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = TAG_TEAMS)
 public class TeamController {
 
 
@@ -47,12 +43,10 @@ public class TeamController {
 
     @Operation(
             summary = "Listar mis equipos Pokémon",
-            description = "Devuelve todos los equipos creados por el entrenador autenticado ordenados por fecha de creación."
+            description = "Todos mis equipos (máximo 30), del más nuevo al más viejo. Sin paginar."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lista de equipos obtenida"),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "200", description = "Lista de equipos obtenida")
     })
     @GetMapping(version = "1.0+")
     public ResponseEntity<List<TeamResponse>> getTeams(Authentication authentication) {
@@ -62,16 +56,11 @@ public class TeamController {
 
     @Operation(
             summary = "Obtener un equipo concreto",
-            description = "Devuelve el detalle de un equipo propiedad del entrenador autenticado."
+            description = "Detalle de un equipo propio, con las estadísticas finales calculadas en el servidor."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Equipo encontrado"),
-            @ApiResponse(responseCode = "400", description = "UUID de equipo inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Equipo no encontrado o no pertenece al entrenador",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "El equipo no existe o no es tuyo (`not-found`)")
     })
     @GetMapping(path = "/{teamId}", version = "1.0+")
     public ResponseEntity<TeamResponse> getTeam(
@@ -84,17 +73,14 @@ public class TeamController {
 
     @Operation(
             summary = "Crear un equipo Pokémon",
-            description = "Crea y valida un nuevo equipo (máximo 30 equipos por entrenador, hasta 6 Pokémon y 4 movimientos aprendibles por especie)."
+            description = "Reglas: máximo 30 equipos por entrenador; de 1 a 6 Pokémon sin repetir especie; cada uno con exactamente 4 movimientos distintos de su learnset. `speciesId` acepta el slug o el número de la Pokédex (`pikachu` o `25`). Las estadísticas finales se calculan en el servidor."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Equipo creado correctamente",
                     headers = @Header(name = "Location", description = "URI del equipo creado", schema = @Schema(type = "string", format = "uri"))),
-            @ApiResponse(responseCode = "400", description = "JSON malformado o límite máximo de equipos alcanzado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Equipo o restricciones de Pokémon/movimientos inválidos",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "Ya tienes el máximo de 30 equipos (`bad-request`) o JSON ilegible"),
+            @ApiResponse(responseCode = "404", description = "Alguna especie o movimiento no existe (`not-found`)"),
+            @ApiResponse(responseCode = "422", description = "Cuerpo no válido (`request-body-validation-error`) o el equipo incumple las reglas (`invalid-pokemon-team`, lista en `errors`)")
     })
     @PostMapping(version = "1.0+")
     public ResponseEntity<TeamResponse> createTeam(Authentication authentication,
@@ -110,20 +96,13 @@ public class TeamController {
 
     @Operation(
             summary = "Actualizar un equipo existente",
-            description = "Reemplaza el nombre y la composición completa de un equipo propio tras validar especies y movimientos."
+            description = "Reemplazo completo (no parcial): se manda el equipo entero, con las mismas reglas que al crearlo."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Equipo actualizado correctamente"),
-            @ApiResponse(responseCode = "400", description = "JSON malformado o UUID inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Equipo no encontrado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Conflicto de concurrencia al actualizar",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "422", description = "Equipo o restricciones de Pokémon/movimientos inválidos",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "El equipo no existe o no es tuyo, o alguna especie o movimiento no existe (`not-found`)"),
+            @ApiResponse(responseCode = "409", description = "Otra petición modificó el equipo a la vez y no se pudo reintentar (`concurrent-update`)"),
+            @ApiResponse(responseCode = "422", description = "Cuerpo no válido (`request-body-validation-error`) o el equipo incumple las reglas (`invalid-pokemon-team`, lista en `errors`)")
     })
     @PutMapping(path = "/{teamId}", version = "1.0+")
     public ResponseEntity<TeamResponse> updateTeam(
@@ -137,16 +116,11 @@ public class TeamController {
 
     @Operation(
             summary = "Eliminar un equipo",
-            description = "Elimina definitivamente un equipo propiedad del entrenador autenticado."
+            description = "Borra un equipo propio."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Equipo eliminado correctamente"),
-            @ApiResponse(responseCode = "400", description = "UUID de equipo inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "401", description = "No autenticado o token inválido",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Equipo no encontrado",
-                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "404", description = "El equipo no existe o no es tuyo (`not-found`)")
     })
     @DeleteMapping(path = "/{teamId}", version = "1.0+")
     public ResponseEntity<Void> deleteTeam(

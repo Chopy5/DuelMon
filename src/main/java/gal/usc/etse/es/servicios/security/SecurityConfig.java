@@ -71,9 +71,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(API + "/auth/**").permitAll()                  // cosas de autenticación
                         .requestMatchers(HttpMethod.GET, API + "/dex/**").permitAll()   // pokedex
-                        .requestMatchers(HttpMethod.GET, API + "/avatars").permitAll() // avatares
-                        .requestMatchers("/static/**").permitAll()
-                        .requestMatchers("/sprites/**", "/cries/**", "/avatars/**").permitAll()       // los sprites, sonidos y avatares
+                        .requestMatchers(HttpMethod.GET, API + "/avatars", API + "/avatars/*").permitAll() // avatares (lista y uno concreto)
+                        .requestMatchers("/static/**").permitAll()     // los sprites, sonidos y avatares
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll() // documentación OpenAPI y Swagger UI
                         .anyRequest().authenticated())
 

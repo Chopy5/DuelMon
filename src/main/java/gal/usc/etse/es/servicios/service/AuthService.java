@@ -63,7 +63,7 @@ public class AuthService {
         this.tokenHasher = tokenHasher;
     }
 
-    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.BLOCK)    // Operación pesada BCrypt
+    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.REJECT)    // Operación pesada BCrypt -> si hay 8 en curso rechaza (503), en vez de dejar hilos esperando
     // Para registrarse -> devuelve el entrenador, no tokens (eso cuando login)
     @Transactional
     public MyTrainerResponse register(RegisterRequest request) {
@@ -99,7 +99,7 @@ public class AuthService {
     }
 
     // Para iniciar sesión -> devuelve los tokens solo
-    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.BLOCK)    // Operación pesada BCrypt
+    @ConcurrencyLimit(limit = 8, policy = ConcurrencyLimit.ThrottlePolicy.REJECT)    // Operación pesada BCrypt -> si hay 8 en curso rechaza (503), en vez de dejar hilos esperando
     @Transactional
     public TokenResponse login(LoginRequest request) {
 
