@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @RestController
@@ -66,6 +67,15 @@ public class TrainerController {
     @GetMapping(path = "/{id}", version = "1.0+")
     public ResponseEntity<PublicTrainerResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(trainerService.getTrainerById(id));
+    }
+
+    // Búsqueda EXACTA por nombre de usuario -> devuelve un único resumen (404 si no existe)
+    // Sirve para URLs con nombre en el front: el front resuelve el nombre a id y luego trabaja siempre con el id
+   //  @RateLimited(capacity = 20, duration = 1, unit = ChronoUnit.MINUTES)
+    @GetMapping(path = "/by-username/{username}", version = "1.0+")
+    public ResponseEntity<TrainerSummary> getByUsername(
+            @PathVariable @NotBlank @Size(max = Trainer.USERNAME_MAX) String username) {
+        return ResponseEntity.ok(trainerService.getSummaryByUsername(username));
     }
 
     // Buscar por prefijo de nombre -> solo devuelve resumen (summary)

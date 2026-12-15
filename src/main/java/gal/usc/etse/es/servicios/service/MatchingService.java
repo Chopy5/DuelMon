@@ -81,19 +81,25 @@ public class MatchingService {
     // ---------------------------------------------------------------------
 
     public BattleInviteResponse send(UUID senderId, BattleInviteRequest request) {
+
         Instant now = clock.instant();
 
-        Trainer sender = trainerRepository.findWithStatsByIdAndDeletedAtIsNull(senderId)
-                .orElseThrow(() -> new TrainerNotFoundException(senderId));
-
-        String targetName = request.username().trim();
-        Trainer target = trainerRepository
-                .findWithStatsByUsernameLowerAndDeletedAtIsNull(targetName.toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new TrainerNotFoundException(targetName));
-
-        if (target.getId().equals(senderId)) {
+        // No se puede invitarse a uno mismo (se comprueba antes de ir a la base de datos)
+        if (request.trainerId().equals(senderId)) {
             throw new InvalidInputException("No puedes invitarte a ti mismo");
         }
+
+        // Si el retador ya está en un combate, no puede lanzar más retos (A7)
+        if (battleService.hasActiveBattle(senderId)) {
+            throw new BattleConflictException("Tienes un combate en curso: termínalo antes de invitar a alguien");
+        }
+
+        // Aquí solo hacen falta id y nombre, así que no cargamos las estadísticas
+        Trainer sender = trainerRepository.findByIdAndDeletedAtIsNull(senderId)
+                .orElseThrow(() -> new TrainerNotFoundException(senderId));
+
+        Trainer target = trainerRepository.findByIdAndDeletedAtIsNull(request.trainerId())
+                .orElseThrow(() -> new TrainerNotFoundException(request.trainerId()));
 
         // El equipo tiene que ser del retador (TeamNotFoundException = 404 si no lo es o no existe)
         teamBuilderService.getTeam(senderId, request.teamId());

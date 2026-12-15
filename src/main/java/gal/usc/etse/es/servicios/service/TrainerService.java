@@ -150,6 +150,15 @@ public class TrainerService {
                 .orElseThrow(() -> new TrainerNotFoundException(id));
     }
 
+    // Resumen de un entrenador por su nombre exacto (sin distinguir mayúsculas)
+    @Transactional(readOnly = true)
+    public TrainerSummary getSummaryByUsername(String username) {
+        String lower = username.trim().toLowerCase(Locale.ROOT);
+        return trainerRepository.findByUsernameLowerAndDeletedAtIsNull(lower)
+                .map(t -> TrainerSummary.from(t, baseAvatarUrl))
+                .orElseThrow(() -> new TrainerNotFoundException(username));
+    }
+
     // Búsqueda por prefijo
     @Transactional(readOnly = true)
     public PageResponse<TrainerSummary> searchTrainers(String query) {

@@ -12,8 +12,8 @@ import java.util.UUID;
 // saber que su invitación se aceptó y a qué combate ir.
 public record BattleInviteResponse(
         UUID id,
-        TrainerRef from,
-        TrainerRef to,
+        TrainerRef sender,      // antes: from
+        TrainerRef receiver,    // antes: to
         InviteStatus status,
         Instant createdAt,
         Instant expiresAt,

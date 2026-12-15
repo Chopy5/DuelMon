@@ -71,16 +71,17 @@ public class MatchingController {
     }
 
     @PostMapping(path = "/{inviteId}/decline", version = "1.0+")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void decline(@PathVariable UUID inviteId, Authentication authentication) {
+    public ResponseEntity<Void> decline(@PathVariable UUID inviteId, Authentication authentication) {
         UUID trainerId = UUID.fromString(authentication.getName());
         matchingService.decline(trainerId, inviteId);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping(path = "/{inviteId}", version = "1.0+")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cancel(@PathVariable UUID inviteId, Authentication authentication) {
+    public ResponseEntity<Void> cancel(@PathVariable UUID inviteId, Authentication authentication) {
         UUID trainerId = UUID.fromString(authentication.getName());
         matchingService.cancel(trainerId, inviteId);
+        return ResponseEntity.noContent().build();
     }
+
 }
