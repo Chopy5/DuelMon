@@ -62,6 +62,9 @@ dependencies {
 
     // Rate limiting
     implementation 'com.bucket4j:bucket4j_jdk17-core:8.23.0'
+
+    // Documentación OpenAPI 3 y Swagger UI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 }
 
 tasks.named('test') {

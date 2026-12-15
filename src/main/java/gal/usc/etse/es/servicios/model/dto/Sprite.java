@@ -1,9 +1,19 @@
 package gal.usc.etse.es.servicios.model.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public record Sprite(List<String> front, List<String> back, String icon) {
+@Schema(description = "URLs de los sprites e icono del Pokémon")
+public record Sprite(
+        @Schema(description = "URLs de los fotogramas frontales animados", example = "[\"http://localhost:8080/sprites/front/0025_1.png\", \"http://localhost:8080/sprites/front/0025_2.png\"]")
+        List<String> front,
+        @Schema(description = "URLs de los fotogramas traseros animados", example = "[\"http://localhost:8080/sprites/back/0025_1.png\", \"http://localhost:8080/sprites/back/0025_2.png\"]")
+        List<String> back,
+        @Schema(description = "URL del icono del Pokémon", example = "http://localhost:8080/sprites/icons/0025.png")
+        String icon
+) {
 
     private static final int NUM_FRAMES = 2;
 
