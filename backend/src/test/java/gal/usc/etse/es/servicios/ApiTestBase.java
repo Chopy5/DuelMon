@@ -49,15 +49,15 @@ public abstract class ApiTestBase {
   // Equipos legales que ya usan los otros tests (Gen 1)
   protected static final String TEAM_CHARIZARD =
       """
-      {"name":"Fuego","pokemon":[{"speciesId":"charizard","moves":["flamethrower","earthquake","slash","fire-blast"]}]}\
+      {"name":"Fuego","pokemon":[{"speciesId":"charizard","moves":["lanzallamas","terremoto","cuchillada","llamarada"]}]}\
       """;
   protected static final String TEAM_BLASTOISE =
       """
-      {"name":"Agua","pokemon":[{"speciesId":"blastoise","moves":["surf","ice-beam","earthquake","body-slam"]}]}\
+      {"name":"Agua","pokemon":[{"speciesId":"blastoise","moves":["surf","rayo-hielo","terremoto","golpe-cuerpo"]}]}\
       """;
   protected static final String TEAM_VENUSAUR =
       """
-      {"name":"Planta","pokemon":[{"speciesId":"venusaur","moves":["razor-leaf","sleep-powder","leech-seed","body-slam"]}]}\
+      {"name":"Planta","pokemon":[{"speciesId":"venusaur","moves":["hoja-afilada","somnifero","drenadoras","golpe-cuerpo"]}]}\
       """;
 
   // BCrypt es lento: se calcula una sola vez para todos los entrenadores de prueba

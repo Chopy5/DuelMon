@@ -1768,7 +1768,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 1.1 A crea un equipo válido -> 201 con 1 Pokémon y stats finales | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1789,7 +1789,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenB}}
 Content-Type: application/json
 
-{"name": "Agua", "pokemon": [{"speciesId": "blastoise", "moves": ["surf", "ice-beam", "earthquake", "body-slam"]}]}
+{"name": "Agua", "pokemon": [{"speciesId": "blastoise", "moves": ["surf", "rayo-hielo", "terremoto", "golpe-cuerpo"]}]}
 
 > {%
     client.log("RESULTADO | 1.2 B crea su equipo (Blastoise) -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1805,7 +1805,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Completo", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}, {"speciesId": "venusaur", "moves": ["razor-leaf", "sleep-powder", "leech-seed", "body-slam"]}, {"speciesId": "blastoise", "moves": ["surf", "ice-beam", "earthquake", "body-slam"]}, {"speciesId": "parasect", "moves": ["body-slam", "slash", "mega-drain", "toxic"]}, {"speciesId": "moltres", "moves": ["fire-blast", "toxic", "swift", "hyper-beam"]}, {"speciesId": "arcanine", "moves": ["flamethrower", "body-slam", "swift", "reflect"]}]}
+{"name": "Completo", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}, {"speciesId": "venusaur", "moves": ["hoja-afilada", "somnifero", "drenadoras", "golpe-cuerpo"]}, {"speciesId": "blastoise", "moves": ["surf", "rayo-hielo", "terremoto", "golpe-cuerpo"]}, {"speciesId": "parasect", "moves": ["golpe-cuerpo", "cuchillada", "megaagotar", "toxico"]}, {"speciesId": "moltres", "moves": ["llamarada", "toxico", "meteoros", "hiperrayo"]}, {"speciesId": "arcanine", "moves": ["lanzallamas", "golpe-cuerpo", "meteoros", "reflejo"]}]}
 
 > {%
     client.log("RESULTADO | 1.3 Equipo de 6 Pokémon distintos -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1821,7 +1821,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Minimo", "pokemon": [{"speciesId": "charizard", "moves": ["slash"]}]}
+{"name": "Minimo", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 1.4 Pokémon con 1 solo movimiento (deben ser exactamente 4) -> 422 con errors | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1836,7 +1836,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Repetido", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}, {"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Repetido", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}, {"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 1.5 Dos Pokémon de la misma especie -> 422 con errors | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1855,7 +1855,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"pokemon": [{"speciesId": "charizard", "moves": ["slash"]}]}
+{"pokemon": [{"speciesId": "charizard", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.1 Sin nombre -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1870,7 +1870,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "   ", "pokemon": [{"speciesId": "charizard", "moves": ["slash"]}]}
+{"name": "   ", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.2 Nombre en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1884,7 +1884,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "pokemon": [{"speciesId": "charizard", "moves": ["slash"]}]}
+{"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.3 Nombre de 101 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1898,7 +1898,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.4 Nombre de 100 caracteres (límite) -> 201 | esperado 201 | llegó " + response.status + (response.status === 201 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1940,7 +1940,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Siete", "pokemon": [{"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}, {"speciesId": "charizard", "moves": ["slash"]}]}
+{"name": "Siete", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}, {"speciesId": "charizard", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.7 7 Pokémon -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1968,7 +1968,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "CincoMov", "pokemon": [{"speciesId": "charizard", "moves": ["slash", "flamethrower", "earthquake", "fire-blast", "toxic"]}]}
+{"name": "CincoMov", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada", "lanzallamas", "terremoto", "llamarada", "toxico"]}]}
 
 > {%
     client.log("RESULTADO | 2.9 Pokémon con 5 movimientos -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -1996,7 +1996,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "MovRep", "pokemon": [{"speciesId": "charizard", "moves": ["slash", "slash", "earthquake", "fire-blast"]}]}
+{"name": "MovRep", "pokemon": [{"speciesId": "charizard", "moves": ["cuchillada", "cuchillada", "terremoto", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.11 Movimiento repetido en el mismo Pokémon -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2010,7 +2010,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "SinEsp", "pokemon": [{"speciesId": "", "moves": ["slash"]}]}
+{"name": "SinEsp", "pokemon": [{"speciesId": "", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.12 speciesId en blanco -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2024,7 +2024,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Largo", "pokemon": [{"speciesId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "moves": ["slash"]}]}
+{"name": "Largo", "pokemon": [{"speciesId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "moves": ["cuchillada"]}]}
 
 > {%
     client.log("RESULTADO | 2.13 speciesId de 51 caracteres -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2038,7 +2038,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "NoEsp", "pokemon": [{"speciesId": "noexiste", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "NoEsp", "pokemon": [{"speciesId": "noexiste", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.15 Especie que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2052,7 +2052,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "NoMov", "pokemon": [{"speciesId": "charizard", "moves": ["no-existe", "earthquake", "slash", "fire-blast"]}]}
+{"name": "NoMov", "pokemon": [{"speciesId": "charizard", "moves": ["no-existe", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.16 Movimiento que no existe -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2066,7 +2066,7 @@ POST {{api}}/me/teams
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "NoAprende", "pokemon": [{"speciesId": "charizard", "moves": ["surf", "earthquake", "slash", "fire-blast"]}]}
+{"name": "NoAprende", "pokemon": [{"speciesId": "charizard", "moves": ["surf", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.17 Movimiento que esa especie NO puede aprender (surf en charizard) -> 422 con errors | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2119,7 +2119,7 @@ Authorization: Bearer {{tokenA}}
 POST {{api}}/me/teams
 Content-Type: application/json
 
-{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 2.21 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2220,7 +2220,7 @@ PUT {{api}}/me/teams/{{teamFull}}
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Renombrado", "pokemon": [{"speciesId": "arcanine", "moves": ["flamethrower", "body-slam", "swift", "reflect"]}]}
+{"name": "Renombrado", "pokemon": [{"speciesId": "arcanine", "moves": ["lanzallamas", "golpe-cuerpo", "meteoros", "reflejo"]}]}
 
 > {%
     client.log("RESULTADO | 4.1 A reemplaza el equipo teamFull por uno de 1 Pokémon -> 200 | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2237,7 +2237,7 @@ PUT {{api}}/me/teams/{{teamA}}
 Authorization: Bearer {{tokenB}}
 Content-Type: application/json
 
-{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 4.2 B intenta modificar el de A -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2251,7 +2251,7 @@ PUT {{api}}/me/teams/{{teamFull}}
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "", "pokemon": [{"speciesId": "arcanine", "moves": ["flamethrower", "body-slam", "swift", "reflect"]}]}
+{"name": "", "pokemon": [{"speciesId": "arcanine", "moves": ["lanzallamas", "golpe-cuerpo", "meteoros", "reflejo"]}]}
 
 > {%
     client.log("RESULTADO | 4.3 PUT con datos inválidos -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2265,7 +2265,7 @@ PUT {{api}}/me/teams/{{teamFull}}
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Mal", "pokemon": [{"speciesId": "charizard", "moves": ["surf", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Mal", "pokemon": [{"speciesId": "charizard", "moves": ["surf", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 4.4 PUT con movimiento ilegal -> 422 | esperado 422 | llegó " + response.status + (response.status === 422 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2279,7 +2279,7 @@ PUT {{api}}/me/teams/00000000-0000-0000-0000-000000000000
 Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
-{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 4.5 PUT a un equipo inexistente -> 404 | esperado 404 | llegó " + response.status + (response.status === 404 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -2304,7 +2304,7 @@ Authorization: Bearer {{tokenA}}
 PUT {{api}}/me/teams/{{teamFull}}
 Content-Type: application/json
 
-{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["flamethrower", "earthquake", "slash", "fire-blast"]}]}
+{"name": "Fuego", "pokemon": [{"speciesId": "charizard", "moves": ["lanzallamas", "terremoto", "cuchillada", "llamarada"]}]}
 
 > {%
     client.log("RESULTADO | 4.7 Sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
@@ -4021,23 +4021,23 @@ GET {{api}}/dex/species/charizard/moves
     });
 %}
 
-### 3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower)
+### 3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas)
 GET {{api}}/dex/species/charizard/moves?type=fire
 
 > {%
-    client.log("RESULTADO | 3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower)", function () {
+    client.log("RESULTADO | 3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
         client.assert(response.body.length === 2, "response.body.length debería ser 2");
     });
 %}
 
-### 3.3 Solo de estado -> 3 (reflect, swords-dance, toxic)
+### 3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico)
 GET {{api}}/dex/species/charizard/moves?category=status
 
 > {%
-    client.log("RESULTADO | 3.3 Solo de estado -> 3 (reflect, swords-dance, toxic) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.3 Solo de estado -> 3 (reflect, swords-dance, toxic)", function () {
+    client.log("RESULTADO | 3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
         client.assert(response.body.length === 3, "response.body.length debería ser 3");
     });
@@ -4054,14 +4054,14 @@ GET {{api}}/dex/species/charizard/moves?type=fire&category=special
     });
 %}
 
-### 3.5 Prefijo "fire" -> fire-blast y fire-punch si los aprende
-GET {{api}}/dex/species/charizard/moves?prefix=fire
+### 3.5 Prefijo "ll" -> llamarada si la aprende
+GET {{api}}/dex/species/charizard/moves?prefix=ll
 
 > {%
-    client.log("RESULTADO | 3.5 Prefijo 'fire' -> fire-blast y fire-punch si los aprende | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.5 Prefijo 'fire' -> fire-blast y fire-punch si los aprende", function () {
+    client.log("RESULTADO | 3.5 Prefijo 'll' -> llamarada si la aprende | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.5 Prefijo 'll' -> llamarada si la aprende", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.some(function (m) { return m.id === "fire-blast"; }), "falta fire-blast");
+        client.assert(response.body.some(function (m) { return m.id === "llamarada"; }), "falta llamarada");
     });
 %}
 
@@ -4143,14 +4143,14 @@ GET {{api}}/dex/moves?category=status
     });
 %}
 
-### 4.4 Prefijo "fire" -> 2 (fire-blast, fire-punch)
-GET {{api}}/dex/moves?prefix=fire
+### 4.4 Prefijo "ll" -> 1 (llamarada)
+GET {{api}}/dex/moves?prefix=ll
 
 > {%
-    client.log("RESULTADO | 4.4 Prefijo 'fire' -> 2 (fire-blast, fire-punch) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.4 Prefijo 'fire' -> 2 (fire-blast, fire-punch)", function () {
+    client.log("RESULTADO | 4.4 Prefijo 'll' -> 1 (llamarada) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.4 Prefijo 'll' -> 1 (llamarada)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements === 2, "response.body.totalElements debería ser 2");
+        client.assert(response.body.totalElements === 1, "response.body.totalElements debería ser 1");
     });
 %}
 
@@ -4205,14 +4205,14 @@ GET {{api}}/dex/moves?category=magic
     });
 %}
 
-### 4.10 flamethrower -> 200 con sus datos
-GET {{api}}/dex/moves/flamethrower
+### 4.10 lanzallamas -> 200 con sus datos
+GET {{api}}/dex/moves/lanzallamas
 
 > {%
-    client.log("RESULTADO | 4.10 flamethrower -> 200 con sus datos | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.10 flamethrower -> 200 con sus datos", function () {
+    client.log("RESULTADO | 4.10 lanzallamas -> 200 con sus datos | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.10 lanzallamas -> 200 con sus datos", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.id === "flamethrower", "response.body.id debería ser flamethrower");
+        client.assert(response.body.id === "lanzallamas", "response.body.id debería ser lanzallamas");
         client.assert(response.body.type === "fire", "response.body.type debería ser fire");
         client.assert(response.body.category === "special", "response.body.category debería ser special");
         client.assert(response.body.power === 90, "response.body.power debería ser 90");
@@ -4443,12 +4443,12 @@ Content-Type: application/json
     });
 %}
 
-### 7.2 DELETE a /dex/moves/flamethrower sin token -> 401
-DELETE {{api}}/dex/moves/flamethrower
+### 7.2 DELETE a /dex/moves/lanzallamas sin token -> 401
+DELETE {{api}}/dex/moves/lanzallamas
 
 > {%
-    client.log("RESULTADO | 7.2 DELETE a /dex/moves/flamethrower sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("7.2 DELETE a /dex/moves/flamethrower sin token -> 401", function () {
+    client.log("RESULTADO | 7.2 DELETE a /dex/moves/lanzallamas sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("7.2 DELETE a /dex/moves/lanzallamas sin token -> 401", function () {
         client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
     });
 %}

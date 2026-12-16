@@ -3,8 +3,8 @@
   "totalMoves": 69,
   "moves": [
     {
-      "id": "acid-armor",
-      "name": "Acid Armor",
+      "id": "armadura-acida",
+      "name": "Armadura Ácida",
       "type": "poison",
       "category": "status",
       "power": null,
@@ -23,8 +23,8 @@
       ]
     },
     {
-      "id": "agility",
-      "name": "Agility",
+      "id": "agilidad",
+      "name": "Agilidad",
       "type": "psychic",
       "category": "status",
       "power": null,
@@ -63,8 +63,8 @@
       ]
     },
     {
-      "id": "aurora-beam",
-      "name": "Aurora Beam",
+      "id": "rayo-aurora",
+      "name": "Rayo Aurora",
       "type": "ice",
       "category": "special",
       "power": 65,
@@ -83,8 +83,8 @@
       ]
     },
     {
-      "id": "barrier",
-      "name": "Barrier",
+      "id": "barrera",
+      "name": "Barrera",
       "type": "psychic",
       "category": "status",
       "power": null,
@@ -103,8 +103,8 @@
       ]
     },
     {
-      "id": "bite",
-      "name": "Bite",
+      "id": "mordisco",
+      "name": "Mordisco",
       "type": "normal",
       "category": "physical",
       "power": 60,
@@ -120,8 +120,8 @@
       ]
     },
     {
-      "id": "blizzard",
-      "name": "Blizzard",
+      "id": "ventisca",
+      "name": "Ventisca",
       "type": "ice",
       "category": "special",
       "power": 110,
@@ -141,8 +141,8 @@
       ]
     },
     {
-      "id": "body-slam",
-      "name": "Body Slam",
+      "id": "golpe-cuerpo",
+      "name": "Golpe Cuerpo",
       "type": "normal",
       "category": "physical",
       "power": 85,
@@ -162,8 +162,8 @@
       ]
     },
     {
-      "id": "bonemerang",
-      "name": "Bonemerang",
+      "id": "huesomerang",
+      "name": "Huesomerang",
       "type": "ground",
       "category": "physical",
       "power": 50,
@@ -180,8 +180,8 @@
       ]
     },
     {
-      "id": "confuse-ray",
-      "name": "Confuse Ray",
+      "id": "rayo-confuso",
+      "name": "Rayo Confuso",
       "type": "ghost",
       "category": "status",
       "power": null,
@@ -198,8 +198,8 @@
       ]
     },
     {
-      "id": "crabhammer",
-      "name": "Crabhammer",
+      "id": "martillazo",
+      "name": "Martillazo",
       "type": "water",
       "category": "physical",
       "power": 100,
@@ -214,8 +214,8 @@
       ]
     },
     {
-      "id": "double-kick",
-      "name": "Double Kick",
+      "id": "doble-patada",
+      "name": "Doble Patada",
       "type": "fighting",
       "category": "physical",
       "power": 30,
@@ -232,8 +232,8 @@
       ]
     },
     {
-      "id": "double-edge",
-      "name": "Double-Edge",
+      "id": "doble-filo",
+      "name": "Doble Filo",
       "type": "normal",
       "category": "physical",
       "power": 120,
@@ -249,8 +249,8 @@
       ]
     },
     {
-      "id": "dragon-rage",
-      "name": "Dragon Rage",
+      "id": "furia-dragon",
+      "name": "Furia Dragón",
       "type": "dragon",
       "category": "special",
       "power": null,
@@ -266,8 +266,8 @@
       ]
     },
     {
-      "id": "drill-peck",
-      "name": "Drill Peck",
+      "id": "pico-taladro",
+      "name": "Pico Taladro",
       "type": "flying",
       "category": "physical",
       "power": 80,
@@ -278,8 +278,8 @@
       "effects": []
     },
     {
-      "id": "earthquake",
-      "name": "Earthquake",
+      "id": "terremoto",
+      "name": "Terremoto",
       "type": "ground",
       "category": "physical",
       "power": 100,
@@ -291,7 +291,7 @@
     },
     {
       "id": "explosion",
-      "name": "Explosion",
+      "name": "Explosión",
       "type": "normal",
       "category": "physical",
       "power": 250,
@@ -306,8 +306,8 @@
       ]
     },
     {
-      "id": "fire-blast",
-      "name": "Fire Blast",
+      "id": "llamarada",
+      "name": "Llamarada",
       "type": "fire",
       "category": "special",
       "power": 110,
@@ -327,8 +327,8 @@
       ]
     },
     {
-      "id": "fire-punch",
-      "name": "Fire Punch",
+      "id": "puno-fuego",
+      "name": "Puño Fuego",
       "type": "fire",
       "category": "physical",
       "power": 75,
@@ -348,8 +348,8 @@
       ]
     },
     {
-      "id": "fissure",
-      "name": "Fissure",
+      "id": "fisura",
+      "name": "Fisura",
       "type": "ground",
       "category": "physical",
       "power": null,
@@ -367,8 +367,8 @@
       ]
     },
     {
-      "id": "flamethrower",
-      "name": "Flamethrower",
+      "id": "lanzallamas",
+      "name": "Lanzallamas",
       "type": "fire",
       "category": "special",
       "power": 90,
@@ -388,8 +388,8 @@
       ]
     },
     {
-      "id": "glare",
-      "name": "Glare",
+      "id": "deslumbrar",
+      "name": "Deslumbrar",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -409,8 +409,8 @@
       ]
     },
     {
-      "id": "growth",
-      "name": "Growth",
+      "id": "desarrollo",
+      "name": "Desarrollo",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -436,8 +436,8 @@
       ]
     },
     {
-      "id": "guillotine",
-      "name": "Guillotine",
+      "id": "guillotina",
+      "name": "Guillotina",
       "type": "normal",
       "category": "physical",
       "power": null,
@@ -455,8 +455,8 @@
       ]
     },
     {
-      "id": "horn-drill",
-      "name": "Horn Drill",
+      "id": "perforador",
+      "name": "Perforador",
       "type": "normal",
       "category": "physical",
       "power": null,
@@ -474,8 +474,8 @@
       ]
     },
     {
-      "id": "hydro-pump",
-      "name": "Hydro Pump",
+      "id": "hidrobomba",
+      "name": "Hidrobomba",
       "type": "water",
       "category": "special",
       "power": 110,
@@ -486,8 +486,8 @@
       "effects": []
     },
     {
-      "id": "hyper-beam",
-      "name": "Hyper Beam",
+      "id": "hiperrayo",
+      "name": "Hiperrayo",
       "type": "normal",
       "category": "special",
       "power": 150,
@@ -502,8 +502,8 @@
       ]
     },
     {
-      "id": "hypnosis",
-      "name": "Hypnosis",
+      "id": "hipnosis",
+      "name": "Hipnosis",
       "type": "psychic",
       "category": "status",
       "power": null,
@@ -520,8 +520,8 @@
       ]
     },
     {
-      "id": "ice-beam",
-      "name": "Ice Beam",
+      "id": "rayo-hielo",
+      "name": "Rayo Hielo",
       "type": "ice",
       "category": "special",
       "power": 90,
@@ -541,8 +541,8 @@
       ]
     },
     {
-      "id": "ice-punch",
-      "name": "Ice Punch",
+      "id": "puno-hielo",
+      "name": "Puño Hielo",
       "type": "ice",
       "category": "physical",
       "power": 75,
@@ -562,8 +562,8 @@
       ]
     },
     {
-      "id": "karate-chop",
-      "name": "Karate Chop",
+      "id": "golpe-karate",
+      "name": "Golpe Kárate",
       "type": "fighting",
       "category": "physical",
       "power": 50,
@@ -578,8 +578,8 @@
       ]
     },
     {
-      "id": "leech-life",
-      "name": "Leech Life",
+      "id": "chupavidas",
+      "name": "Chupavidas",
       "type": "bug",
       "category": "physical",
       "power": 80,
@@ -595,8 +595,8 @@
       ]
     },
     {
-      "id": "leech-seed",
-      "name": "Leech Seed",
+      "id": "drenadoras",
+      "name": "Drenadoras",
       "type": "grass",
       "category": "status",
       "power": null,
@@ -616,8 +616,8 @@
       ]
     },
     {
-      "id": "light-screen",
-      "name": "Light Screen",
+      "id": "pantalla-de-luz",
+      "name": "Pantalla de Luz",
       "type": "psychic",
       "category": "status",
       "power": null,
@@ -634,8 +634,8 @@
       ]
     },
     {
-      "id": "lovely-kiss",
-      "name": "Lovely Kiss",
+      "id": "beso-amoroso",
+      "name": "Beso Amoroso",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -652,8 +652,8 @@
       ]
     },
     {
-      "id": "mega-drain",
-      "name": "Mega Drain",
+      "id": "megaagotar",
+      "name": "Megaagotar",
       "type": "grass",
       "category": "special",
       "power": 40,
@@ -669,8 +669,8 @@
       ]
     },
     {
-      "id": "night-shade",
-      "name": "Night Shade",
+      "id": "tinieblas",
+      "name": "Tinieblas",
       "type": "ghost",
       "category": "special",
       "power": null,
@@ -689,8 +689,8 @@
       ]
     },
     {
-      "id": "pin-missile",
-      "name": "Pin Missile",
+      "id": "pin-misil",
+      "name": "Pin Misil",
       "type": "bug",
       "category": "physical",
       "power": 25,
@@ -707,8 +707,8 @@
       ]
     },
     {
-      "id": "psybeam",
-      "name": "Psybeam",
+      "id": "psicorrayo",
+      "name": "Psicorrayo",
       "type": "psychic",
       "category": "special",
       "power": 65,
@@ -725,8 +725,8 @@
       ]
     },
     {
-      "id": "psychic",
-      "name": "Psychic",
+      "id": "psiquico",
+      "name": "Psíquico",
       "type": "psychic",
       "category": "special",
       "power": 90,
@@ -745,8 +745,8 @@
       ]
     },
     {
-      "id": "quick-attack",
-      "name": "Quick Attack",
+      "id": "ataque-rapido",
+      "name": "Ataque Rápido",
       "type": "normal",
       "category": "physical",
       "power": 40,
@@ -757,8 +757,8 @@
       "effects": []
     },
     {
-      "id": "razor-leaf",
-      "name": "Razor Leaf",
+      "id": "hoja-afilada",
+      "name": "Hoja Afilada",
       "type": "grass",
       "category": "physical",
       "power": 55,
@@ -773,8 +773,8 @@
       ]
     },
     {
-      "id": "recover",
-      "name": "Recover",
+      "id": "recuperacion",
+      "name": "Recuperación",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -790,8 +790,8 @@
       ]
     },
     {
-      "id": "reflect",
-      "name": "Reflect",
+      "id": "reflejo",
+      "name": "Reflejo",
       "type": "psychic",
       "category": "status",
       "power": null,
@@ -808,8 +808,8 @@
       ]
     },
     {
-      "id": "rock-slide",
-      "name": "Rock Slide",
+      "id": "avalancha",
+      "name": "Avalancha",
       "type": "rock",
       "category": "physical",
       "power": 75,
@@ -825,8 +825,8 @@
       ]
     },
     {
-      "id": "screech",
-      "name": "Screech",
+      "id": "chirrido",
+      "name": "Chirrido",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -845,8 +845,8 @@
       ]
     },
     {
-      "id": "seismic-toss",
-      "name": "Seismic Toss",
+      "id": "sismico",
+      "name": "Sísmico",
       "type": "fighting",
       "category": "physical",
       "power": null,
@@ -865,8 +865,8 @@
       ]
     },
     {
-      "id": "self-destruct",
-      "name": "Self-Destruct",
+      "id": "autodestruccion",
+      "name": "Autodestrucción",
       "type": "normal",
       "category": "physical",
       "power": 200,
@@ -881,8 +881,8 @@
       ]
     },
     {
-      "id": "sky-attack",
-      "name": "Sky Attack",
+      "id": "ataque-aereo",
+      "name": "Ataque Aéreo",
       "type": "flying",
       "category": "physical",
       "power": 140,
@@ -904,8 +904,8 @@
       ]
     },
     {
-      "id": "slash",
-      "name": "Slash",
+      "id": "cuchillada",
+      "name": "Cuchillada",
       "type": "normal",
       "category": "physical",
       "power": 70,
@@ -920,8 +920,8 @@
       ]
     },
     {
-      "id": "sleep-powder",
-      "name": "Sleep Powder",
+      "id": "somnifero",
+      "name": "Somnífero",
       "type": "grass",
       "category": "status",
       "power": null,
@@ -941,8 +941,8 @@
       ]
     },
     {
-      "id": "sludge",
-      "name": "Sludge",
+      "id": "residuos",
+      "name": "Residuos",
       "type": "poison",
       "category": "special",
       "power": 65,
@@ -962,8 +962,8 @@
       ]
     },
     {
-      "id": "soft-boiled",
-      "name": "Soft-Boiled",
+      "id": "ovocuracion",
+      "name": "Ovocuración",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -979,8 +979,8 @@
       ]
     },
     {
-      "id": "solar-beam",
-      "name": "Solar Beam",
+      "id": "rayo-solar",
+      "name": "Rayo Solar",
       "type": "grass",
       "category": "special",
       "power": 120,
@@ -995,8 +995,8 @@
       ]
     },
     {
-      "id": "sonic-boom",
-      "name": "Sonic Boom",
+      "id": "bomba-sonica",
+      "name": "Bomba Sónica",
       "type": "normal",
       "category": "special",
       "power": null,
@@ -1015,8 +1015,8 @@
       ]
     },
     {
-      "id": "spore",
-      "name": "Spore",
+      "id": "espora",
+      "name": "Espora",
       "type": "grass",
       "category": "status",
       "power": null,
@@ -1036,8 +1036,8 @@
       ]
     },
     {
-      "id": "stun-spore",
-      "name": "Stun Spore",
+      "id": "paralizador",
+      "name": "Paralizador",
       "type": "grass",
       "category": "status",
       "power": null,
@@ -1058,8 +1058,8 @@
       ]
     },
     {
-      "id": "submission",
-      "name": "Submission",
+      "id": "sumision",
+      "name": "Sumisión",
       "type": "fighting",
       "category": "physical",
       "power": 80,
@@ -1087,8 +1087,8 @@
       "effects": []
     },
     {
-      "id": "swift",
-      "name": "Swift",
+      "id": "meteoros",
+      "name": "Meteoros",
       "type": "normal",
       "category": "special",
       "power": 60,
@@ -1099,8 +1099,8 @@
       "effects": []
     },
     {
-      "id": "swords-dance",
-      "name": "Swords Dance",
+      "id": "danza-espada",
+      "name": "Danza Espada",
       "type": "normal",
       "category": "status",
       "power": null,
@@ -1119,8 +1119,8 @@
       ]
     },
     {
-      "id": "thunder",
-      "name": "Thunder",
+      "id": "trueno",
+      "name": "Trueno",
       "type": "electric",
       "category": "special",
       "power": 110,
@@ -1140,8 +1140,8 @@
       ]
     },
     {
-      "id": "thunder-punch",
-      "name": "Thunder Punch",
+      "id": "puno-trueno",
+      "name": "Puño Trueno",
       "type": "electric",
       "category": "physical",
       "power": 75,
@@ -1161,8 +1161,8 @@
       ]
     },
     {
-      "id": "thunder-wave",
-      "name": "Thunder Wave",
+      "id": "onda-trueno",
+      "name": "Onda Trueno",
       "type": "electric",
       "category": "status",
       "power": null,
@@ -1183,8 +1183,8 @@
       ]
     },
     {
-      "id": "thunderbolt",
-      "name": "Thunderbolt",
+      "id": "rayo",
+      "name": "Rayo",
       "type": "electric",
       "category": "special",
       "power": 90,
@@ -1204,8 +1204,8 @@
       ]
     },
     {
-      "id": "toxic",
-      "name": "Toxic",
+      "id": "toxico",
+      "name": "Tóxico",
       "type": "poison",
       "category": "status",
       "power": null,
@@ -1225,8 +1225,8 @@
       ]
     },
     {
-      "id": "twineedle",
-      "name": "Twineedle",
+      "id": "doble-ataque",
+      "name": "Doble Ataque",
       "type": "bug",
       "category": "physical",
       "power": 25,
@@ -1251,8 +1251,8 @@
       ]
     },
     {
-      "id": "waterfall",
-      "name": "Waterfall",
+      "id": "cascada",
+      "name": "Cascada",
       "type": "water",
       "category": "physical",
       "power": 80,
@@ -1268,8 +1268,8 @@
       ]
     },
     {
-      "id": "wing-attack",
-      "name": "Wing Attack",
+      "id": "ataque-ala",
+      "name": "Ataque Ala",
       "type": "flying",
       "category": "physical",
       "power": 60,

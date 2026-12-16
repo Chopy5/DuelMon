@@ -18,7 +18,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
   private static final String TEAMS = API + "/me/teams";
 
   private static final String CHARIZARD_MOVES =
-      "[\"flamethrower\",\"earthquake\",\"slash\",\"fire-blast\"]";
+      "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"llamarada\"]";
 
   //  Creación correcta
 
@@ -29,8 +29,8 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"  Mi equipo "
-                + " \",\"pokemon\":[{\"speciesId\":\"6\",\"moves\":[\"Flamethrower\",\"EARTHQUAKE\",\"slash\",\"Fire"
-                + " Blast\"]}]}")
+                + " \",\"pokemon\":[{\"speciesId\":\"6\",\"moves\":[\"Lanzallamas\",\"TERREMOTO\",\"Cuchillada\",\"Llamarada"
+                + "\"]}]}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.name").value("Mi equipo"))
         .andExpect(jsonPath("$.pokemon[0].speciesId").value("charizard"))
@@ -47,15 +47,15 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
                 + pokemon("charizard", CHARIZARD_MOVES)
                 + ","
                 + pokemon(
-                    "venusaur", "[\"razor-leaf\",\"sleep-powder\",\"leech-seed\",\"body-slam\"]")
+                    "venusaur", "[\"hoja-afilada\",\"somnifero\",\"drenadoras\",\"golpe-cuerpo\"]")
                 + ","
-                + pokemon("blastoise", "[\"surf\",\"ice-beam\",\"earthquake\",\"body-slam\"]")
+                + pokemon("blastoise", "[\"surf\",\"rayo-hielo\",\"terremoto\",\"golpe-cuerpo\"]")
                 + ","
-                + pokemon("parasect", "[\"body-slam\",\"slash\",\"mega-drain\",\"toxic\"]")
+                + pokemon("parasect", "[\"golpe-cuerpo\",\"cuchillada\",\"megaagotar\",\"toxico\"]")
                 + ","
-                + pokemon("moltres", "[\"fire-blast\",\"toxic\",\"swift\",\"hyper-beam\"]")
+                + pokemon("moltres", "[\"llamarada\",\"toxico\",\"meteoros\",\"hiperrayo\"]")
                 + ","
-                + pokemon("arcanine", "[\"flamethrower\",\"body-slam\",\"swift\",\"reflect\"]")
+                + pokemon("arcanine", "[\"lanzallamas\",\"golpe-cuerpo\",\"meteoros\",\"reflejo\"]")
                 + "]}")
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.pokemon.length()").value(6));
@@ -123,14 +123,14 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
             "{\"name\":\"x\",\"pokemon\":["
                 + pokemon(
                     "charizard",
-                    "[\"flamethrower\",\"earthquake\",\"slash\",\"fire-blast\",\"swift\"]")
+                    "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"llamarada\",\"meteoros\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent());
     // Movimiento en blanco o demasiado largo
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"\",\"slash\",\"fire-blast\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"\",\"cuchillada\",\"llamarada\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent());
     post(
@@ -138,7 +138,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
             "{\"name\":\"x\",\"pokemon\":["
                 + pokemon(
                     "charizard",
-                    "[\"flamethrower\",\"" + "m".repeat(51) + "\",\"slash\",\"fire-blast\"]")
+                    "[\"lanzallamas\",\"" + "m".repeat(51) + "\",\"cuchillada\",\"llamarada\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent());
   }
@@ -192,7 +192,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"slash\",\"fire-blast\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"cuchillada\",\"llamarada\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent())
         .andExpect(
@@ -209,7 +209,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
             t,
             "{\"name\":\"x\",\"pokemon\":["
                 + pokemon(
-                    "charizard", "[\"flamethrower\",\"flamethrower\",\"slash\",\"fire-blast\"]")
+                    "charizard", "[\"lanzallamas\",\"lanzallamas\",\"cuchillada\",\"llamarada\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent())
         .andExpect(
@@ -224,7 +224,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"earthquake\",\"slash\",\"surf\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"surf\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent())
         .andExpect(
@@ -239,7 +239,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"flamethrower\",\"slash\",\"surf\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"lanzallamas\",\"cuchillada\",\"surf\"]")
                 + ","
                 + pokemon("charizard", CHARIZARD_MOVES)
                 + "]}")
@@ -256,7 +256,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"earthquake\",\"slash\",\"hadouken\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"hadouken\"]")
                 + "]}")
         .andExpect(status().isNotFound());
   }
@@ -268,7 +268,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
     post(
             t,
             "{\"name\":\"x\",\"pokemon\":["
-                + pokemon("charizard", "[\"flamethrower\",\"earthquake\",\"slash\",\"surf\"]")
+                + pokemon("charizard", "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"surf\"]")
                 + "]}")
         .andExpect(status().isUnprocessableContent());
 
@@ -330,7 +330,7 @@ class TeamControllerValidationIntegrationTest extends ApiTestBase {
                 .content(
                     "{\"name\":\"Roto\",\"pokemon\":["
                         + pokemon(
-                            "charizard", "[\"flamethrower\",\"earthquake\",\"slash\",\"surf\"]")
+                            "charizard", "[\"lanzallamas\",\"terremoto\",\"cuchillada\",\"surf\"]")
                         + "]}"))
         .andExpect(status().isUnprocessableContent());
     mockMvc

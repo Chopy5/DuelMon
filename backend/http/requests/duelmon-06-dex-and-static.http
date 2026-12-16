@@ -239,23 +239,23 @@ GET {{api}}/dex/species/charizard/moves
     });
 %}
 
-### 3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower)
+### 3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas)
 GET {{api}}/dex/species/charizard/moves?type=fire
 
 > {%
-    client.log("RESULTADO | 3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.2 Solo de tipo fire -> 2 (fire-blast y flamethrower)", function () {
+    client.log("RESULTADO | 3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.2 Solo de tipo fire -> 2 (llamarada y lanzallamas)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
         client.assert(response.body.length === 2, "response.body.length debería ser 2");
     });
 %}
 
-### 3.3 Solo de estado -> 3 (reflect, swords-dance, toxic)
+### 3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico)
 GET {{api}}/dex/species/charizard/moves?category=status
 
 > {%
-    client.log("RESULTADO | 3.3 Solo de estado -> 3 (reflect, swords-dance, toxic) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.3 Solo de estado -> 3 (reflect, swords-dance, toxic)", function () {
+    client.log("RESULTADO | 3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.3 Solo de estado -> 3 (reflejo, danza-espada, toxico)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
         client.assert(response.body.length === 3, "response.body.length debería ser 3");
     });
@@ -272,14 +272,14 @@ GET {{api}}/dex/species/charizard/moves?type=fire&category=special
     });
 %}
 
-### 3.5 Prefijo "fire" -> fire-blast y fire-punch si los aprende
-GET {{api}}/dex/species/charizard/moves?prefix=fire
+### 3.5 Prefijo "ll" -> llamarada si la aprende
+GET {{api}}/dex/species/charizard/moves?prefix=ll
 
 > {%
-    client.log("RESULTADO | 3.5 Prefijo 'fire' -> fire-blast y fire-punch si los aprende | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("3.5 Prefijo 'fire' -> fire-blast y fire-punch si los aprende", function () {
+    client.log("RESULTADO | 3.5 Prefijo 'll' -> llamarada si la aprende | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("3.5 Prefijo 'll' -> llamarada si la aprende", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.some(function (m) { return m.id === "fire-blast"; }), "falta fire-blast");
+        client.assert(response.body.some(function (m) { return m.id === "llamarada"; }), "falta llamarada");
     });
 %}
 
@@ -361,14 +361,14 @@ GET {{api}}/dex/moves?category=status
     });
 %}
 
-### 4.4 Prefijo "fire" -> 2 (fire-blast, fire-punch)
-GET {{api}}/dex/moves?prefix=fire
+### 4.4 Prefijo "ll" -> 1 (llamarada)
+GET {{api}}/dex/moves?prefix=ll
 
 > {%
-    client.log("RESULTADO | 4.4 Prefijo 'fire' -> 2 (fire-blast, fire-punch) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.4 Prefijo 'fire' -> 2 (fire-blast, fire-punch)", function () {
+    client.log("RESULTADO | 4.4 Prefijo 'll' -> 1 (llamarada) | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.4 Prefijo 'll' -> 1 (llamarada)", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.totalElements === 2, "response.body.totalElements debería ser 2");
+        client.assert(response.body.totalElements === 1, "response.body.totalElements debería ser 1");
     });
 %}
 
@@ -423,14 +423,14 @@ GET {{api}}/dex/moves?category=magic
     });
 %}
 
-### 4.10 flamethrower -> 200 con sus datos
-GET {{api}}/dex/moves/flamethrower
+### 4.10 lanzallamas -> 200 con sus datos
+GET {{api}}/dex/moves/lanzallamas
 
 > {%
-    client.log("RESULTADO | 4.10 flamethrower -> 200 con sus datos | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("4.10 flamethrower -> 200 con sus datos", function () {
+    client.log("RESULTADO | 4.10 lanzallamas -> 200 con sus datos | esperado 200 | llegó " + response.status + (response.status === 200 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("4.10 lanzallamas -> 200 con sus datos", function () {
         client.assert(response.status === 200, "esperado 200 y llegó " + response.status);
-        client.assert(response.body.id === "flamethrower", "response.body.id debería ser flamethrower");
+        client.assert(response.body.id === "lanzallamas", "response.body.id debería ser lanzallamas");
         client.assert(response.body.type === "fire", "response.body.type debería ser fire");
         client.assert(response.body.category === "special", "response.body.category debería ser special");
         client.assert(response.body.power === 90, "response.body.power debería ser 90");
@@ -661,12 +661,12 @@ Content-Type: application/json
     });
 %}
 
-### 7.2 DELETE a /dex/moves/flamethrower sin token -> 401
-DELETE {{api}}/dex/moves/flamethrower
+### 7.2 DELETE a /dex/moves/lanzallamas sin token -> 401
+DELETE {{api}}/dex/moves/lanzallamas
 
 > {%
-    client.log("RESULTADO | 7.2 DELETE a /dex/moves/flamethrower sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
-    client.test("7.2 DELETE a /dex/moves/flamethrower sin token -> 401", function () {
+    client.log("RESULTADO | 7.2 DELETE a /dex/moves/lanzallamas sin token -> 401 | esperado 401 | llegó " + response.status + (response.status === 401 ? "" : " <<< FALLO | cuerpo: " + JSON.stringify(response.body)));
+    client.test("7.2 DELETE a /dex/moves/lanzallamas sin token -> 401", function () {
         client.assert(response.status === 401, "esperado 401 y llegó " + response.status);
     });
 %}

@@ -19,18 +19,18 @@
         "spe": 80
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "growth",
-        "hyper-beam",
-        "leech-seed",
-        "mega-drain",
-        "razor-leaf",
-        "reflect",
-        "sleep-powder",
-        "solar-beam",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "desarrollo",
+        "hiperrayo",
+        "drenadoras",
+        "megaagotar",
+        "hoja-afilada",
+        "reflejo",
+        "somnifero",
+        "rayo-solar",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -50,21 +50,21 @@
         "spe": 100
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "dragon-rage",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "flamethrower",
-        "hyper-beam",
-        "reflect",
-        "seismic-toss",
-        "slash",
-        "submission",
-        "swift",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "furia-dragon",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "lanzallamas",
+        "hiperrayo",
+        "reflejo",
+        "sismico",
+        "cuchillada",
+        "sumision",
+        "meteoros",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -83,20 +83,20 @@
         "spe": 78
       },
       "moves": [
-        "bite",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fissure",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "seismic-toss",
-        "submission",
+        "mordisco",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "fisura",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "sismico",
+        "sumision",
         "surf",
-        "toxic"
+        "toxico"
       ]
     },
     {
@@ -116,17 +116,17 @@
         "spe": 70
       },
       "moves": [
-        "double-edge",
-        "hyper-beam",
-        "mega-drain",
-        "psybeam",
-        "psychic",
-        "reflect",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "swift",
-        "toxic"
+        "doble-filo",
+        "hiperrayo",
+        "megaagotar",
+        "psicorrayo",
+        "psiquico",
+        "reflejo",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -146,16 +146,16 @@
         "spe": 75
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "hyper-beam",
-        "mega-drain",
-        "pin-missile",
-        "reflect",
-        "swift",
-        "swords-dance",
-        "toxic",
-        "twineedle"
+        "agilidad",
+        "doble-filo",
+        "hiperrayo",
+        "megaagotar",
+        "pin-misil",
+        "reflejo",
+        "meteoros",
+        "danza-espada",
+        "toxico",
+        "doble-ataque"
       ]
     },
     {
@@ -175,15 +175,15 @@
         "spe": 101
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "hyper-beam",
-        "quick-attack",
-        "reflect",
-        "sky-attack",
-        "swift",
-        "toxic",
-        "wing-attack"
+        "agilidad",
+        "doble-filo",
+        "hiperrayo",
+        "ataque-rapido",
+        "reflejo",
+        "ataque-aereo",
+        "meteoros",
+        "toxico",
+        "ataque-ala"
       ]
     },
     {
@@ -202,16 +202,16 @@
         "spe": 97
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "ice-beam",
-        "quick-attack",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "rayo-hielo",
+        "ataque-rapido",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -231,13 +231,13 @@
         "spe": 100
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "drill-peck",
-        "hyper-beam",
-        "sky-attack",
-        "swift",
-        "toxic"
+        "agilidad",
+        "doble-filo",
+        "pico-taladro",
+        "hiperrayo",
+        "ataque-aereo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -256,17 +256,17 @@
         "spe": 80
       },
       "moves": [
-        "bite",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fissure",
-        "glare",
-        "hyper-beam",
-        "mega-drain",
-        "rock-slide",
-        "screech",
-        "toxic"
+        "mordisco",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "fisura",
+        "deslumbrar",
+        "hiperrayo",
+        "megaagotar",
+        "avalancha",
+        "chirrido",
+        "toxico"
       ]
     },
     {
@@ -285,20 +285,20 @@
         "spe": 110
       },
       "moves": [
-        "agility",
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "light-screen",
-        "quick-attack",
-        "reflect",
-        "seismic-toss",
-        "submission",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "agilidad",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "pantalla-de-luz",
+        "ataque-rapido",
+        "reflejo",
+        "sismico",
+        "sumision",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -317,18 +317,18 @@
         "spe": 65
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fissure",
-        "hyper-beam",
-        "rock-slide",
-        "seismic-toss",
-        "slash",
-        "submission",
-        "swift",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "fisura",
+        "hiperrayo",
+        "avalancha",
+        "sismico",
+        "cuchillada",
+        "sumision",
+        "meteoros",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -348,25 +348,25 @@
         "spe": 76
       },
       "moves": [
-        "bite",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "double-kick",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "rock-slide",
-        "seismic-toss",
-        "submission",
+        "mordisco",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "doble-patada",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "avalancha",
+        "sismico",
+        "sumision",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -386,24 +386,24 @@
         "spe": 85
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "double-kick",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "rock-slide",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "doble-patada",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "avalancha",
+        "sismico",
+        "sumision",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -422,22 +422,22 @@
         "spe": 60
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "hyper-beam",
-        "ice-beam",
-        "light-screen",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "solar-beam",
-        "submission",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "hiperrayo",
+        "rayo-hielo",
+        "pantalla-de-luz",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "rayo-solar",
+        "sumision",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -456,16 +456,16 @@
         "spe": 100
       },
       "moves": [
-        "body-slam",
-        "confuse-ray",
-        "double-edge",
-        "fire-blast",
-        "flamethrower",
-        "hyper-beam",
-        "quick-attack",
-        "reflect",
-        "swift",
-        "toxic"
+        "golpe-cuerpo",
+        "rayo-confuso",
+        "doble-filo",
+        "llamarada",
+        "lanzallamas",
+        "hiperrayo",
+        "ataque-rapido",
+        "reflejo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -484,21 +484,21 @@
         "spe": 45
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "hyper-beam",
-        "ice-beam",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "solar-beam",
-        "submission",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "hiperrayo",
+        "rayo-hielo",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "rayo-solar",
+        "sumision",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -518,16 +518,16 @@
         "spe": 90
       },
       "moves": [
-        "bite",
-        "confuse-ray",
-        "double-edge",
-        "hyper-beam",
-        "leech-life",
-        "mega-drain",
-        "screech",
-        "swift",
-        "toxic",
-        "wing-attack"
+        "mordisco",
+        "rayo-confuso",
+        "doble-filo",
+        "hiperrayo",
+        "chupavidas",
+        "megaagotar",
+        "chirrido",
+        "meteoros",
+        "toxico",
+        "ataque-ala"
       ]
     },
     {
@@ -547,16 +547,16 @@
         "spe": 50
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "mega-drain",
-        "reflect",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "megaagotar",
+        "reflejo",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -576,19 +576,19 @@
         "spe": 30
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "growth",
-        "hyper-beam",
-        "leech-life",
-        "mega-drain",
-        "reflect",
-        "slash",
-        "solar-beam",
-        "spore",
-        "stun-spore",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "desarrollo",
+        "hiperrayo",
+        "chupavidas",
+        "megaagotar",
+        "reflejo",
+        "cuchillada",
+        "rayo-solar",
+        "espora",
+        "paralizador",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -608,18 +608,18 @@
         "spe": 90
       },
       "moves": [
-        "double-edge",
-        "hyper-beam",
-        "leech-life",
-        "mega-drain",
-        "psybeam",
-        "psychic",
-        "reflect",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "swift",
-        "toxic"
+        "doble-filo",
+        "hiperrayo",
+        "chupavidas",
+        "megaagotar",
+        "psicorrayo",
+        "psiquico",
+        "reflejo",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -638,14 +638,14 @@
         "spe": 120
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fissure",
-        "hyper-beam",
-        "rock-slide",
-        "slash",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "fisura",
+        "hiperrayo",
+        "avalancha",
+        "cuchillada",
+        "toxico"
       ]
     },
     {
@@ -664,16 +664,16 @@
         "spe": 115
       },
       "moves": [
-        "bite",
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "screech",
-        "slash",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "mordisco",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "chirrido",
+        "cuchillada",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -692,17 +692,17 @@
         "spe": 85
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "sismico",
+        "sumision",
         "surf",
-        "swift",
-        "toxic"
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -721,18 +721,18 @@
         "spe": 95
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "karate-chop",
-        "rock-slide",
-        "screech",
-        "seismic-toss",
-        "submission",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "golpe-karate",
+        "avalancha",
+        "chirrido",
+        "sismico",
+        "sumision",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -751,17 +751,17 @@
         "spe": 95
       },
       "moves": [
-        "agility",
-        "bite",
-        "body-slam",
-        "double-edge",
-        "dragon-rage",
-        "fire-blast",
-        "flamethrower",
-        "hyper-beam",
-        "reflect",
-        "swift",
-        "toxic"
+        "agilidad",
+        "mordisco",
+        "golpe-cuerpo",
+        "doble-filo",
+        "furia-dragon",
+        "llamarada",
+        "lanzallamas",
+        "hiperrayo",
+        "reflejo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -782,20 +782,20 @@
       },
       "moves": [
         "amnesia",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fissure",
-        "hydro-pump",
-        "hyper-beam",
-        "hypnosis",
-        "ice-beam",
-        "psychic",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "fisura",
+        "hidrobomba",
+        "hiperrayo",
+        "hipnosis",
+        "rayo-hielo",
+        "psiquico",
+        "sismico",
+        "sumision",
         "surf",
-        "toxic"
+        "toxico"
       ]
     },
     {
@@ -814,17 +814,17 @@
         "spe": 120
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "psybeam",
-        "psychic",
-        "recover",
-        "reflect",
-        "seismic-toss",
-        "submission",
-        "thunder-wave",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "psicorrayo",
+        "psiquico",
+        "recuperacion",
+        "reflejo",
+        "sismico",
+        "sumision",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -843,17 +843,17 @@
         "spe": 55
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "karate-chop",
-        "rock-slide",
-        "seismic-toss",
-        "submission",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "golpe-karate",
+        "avalancha",
+        "sismico",
+        "sumision",
+        "toxico"
       ]
     },
     {
@@ -873,18 +873,18 @@
         "spe": 70
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "growth",
-        "hyper-beam",
-        "mega-drain",
-        "razor-leaf",
-        "reflect",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "desarrollo",
+        "hiperrayo",
+        "megaagotar",
+        "hoja-afilada",
+        "reflejo",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -904,18 +904,18 @@
         "spe": 100
       },
       "moves": [
-        "barrier",
-        "blizzard",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "mega-drain",
-        "reflect",
-        "screech",
+        "barrera",
+        "ventisca",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "megaagotar",
+        "reflejo",
+        "chirrido",
         "surf",
-        "swords-dance",
-        "toxic"
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -935,18 +935,18 @@
         "spe": 45
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "earthquake",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
         "explosion",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "rock-slide",
-        "seismic-toss",
-        "self-destruct",
-        "submission",
-        "toxic"
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "avalancha",
+        "sismico",
+        "autodestruccion",
+        "sumision",
+        "toxico"
       ]
     },
     {
@@ -965,15 +965,15 @@
         "spe": 105
       },
       "moves": [
-        "agility",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "horn-drill",
-        "hyper-beam",
-        "reflect",
-        "swift",
-        "toxic"
+        "agilidad",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "perforador",
+        "hiperrayo",
+        "reflejo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -994,22 +994,22 @@
       },
       "moves": [
         "amnesia",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "ice-beam",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "rayo-hielo",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "sumision",
         "surf",
-        "swift",
-        "thunder-wave",
-        "toxic"
+        "meteoros",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1028,16 +1028,16 @@
         "spe": 70
       },
       "moves": [
-        "double-edge",
-        "hyper-beam",
-        "reflect",
-        "screech",
-        "sonic-boom",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "doble-filo",
+        "hiperrayo",
+        "reflejo",
+        "chirrido",
+        "bomba-sonica",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1057,14 +1057,14 @@
         "spe": 60
       },
       "moves": [
-        "agility",
-        "body-slam",
-        "double-edge",
-        "reflect",
-        "slash",
-        "swift",
-        "swords-dance",
-        "toxic"
+        "agilidad",
+        "golpe-cuerpo",
+        "doble-filo",
+        "reflejo",
+        "cuchillada",
+        "meteoros",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -1084,14 +1084,14 @@
         "spe": 110
       },
       "moves": [
-        "agility",
-        "body-slam",
-        "double-edge",
-        "drill-peck",
-        "hyper-beam",
-        "reflect",
-        "sky-attack",
-        "toxic"
+        "agilidad",
+        "golpe-cuerpo",
+        "doble-filo",
+        "pico-taladro",
+        "hiperrayo",
+        "reflejo",
+        "ataque-aereo",
+        "toxico"
       ]
     },
     {
@@ -1111,15 +1111,15 @@
         "spe": 70
       },
       "moves": [
-        "aurora-beam",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
+        "rayo-aurora",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
         "surf",
-        "toxic"
+        "toxico"
       ]
     },
     {
@@ -1138,18 +1138,18 @@
         "spe": 50
       },
       "moves": [
-        "acid-armor",
-        "body-slam",
+        "armadura-acida",
+        "golpe-cuerpo",
         "explosion",
-        "fire-blast",
-        "hyper-beam",
-        "mega-drain",
-        "screech",
-        "self-destruct",
-        "sludge",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "llamarada",
+        "hiperrayo",
+        "megaagotar",
+        "chirrido",
+        "autodestruccion",
+        "residuos",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1169,17 +1169,17 @@
         "spe": 70
       },
       "moves": [
-        "aurora-beam",
-        "blizzard",
-        "double-edge",
+        "rayo-aurora",
+        "ventisca",
+        "doble-filo",
         "explosion",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "self-destruct",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "autodestruccion",
         "surf",
-        "swift",
-        "toxic"
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -1199,21 +1199,21 @@
         "spe": 110
       },
       "moves": [
-        "body-slam",
-        "confuse-ray",
-        "double-edge",
+        "golpe-cuerpo",
+        "rayo-confuso",
+        "doble-filo",
         "explosion",
-        "hyper-beam",
-        "hypnosis",
-        "mega-drain",
-        "night-shade",
-        "psychic",
-        "seismic-toss",
-        "self-destruct",
-        "submission",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "hiperrayo",
+        "hipnosis",
+        "megaagotar",
+        "tinieblas",
+        "psiquico",
+        "sismico",
+        "autodestruccion",
+        "sumision",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1233,15 +1233,15 @@
         "spe": 70
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "earthquake",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
         "explosion",
-        "fissure",
-        "rock-slide",
-        "screech",
-        "self-destruct",
-        "toxic"
+        "fisura",
+        "avalancha",
+        "chirrido",
+        "autodestruccion",
+        "toxico"
       ]
     },
     {
@@ -1260,16 +1260,16 @@
         "spe": 67
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "hypnosis",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "submission",
-        "thunder-wave",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "hipnosis",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "sumision",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1288,16 +1288,16 @@
         "spe": 75
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "crabhammer",
-        "double-edge",
-        "guillotine",
-        "hyper-beam",
-        "ice-beam",
+        "ventisca",
+        "golpe-cuerpo",
+        "martillazo",
+        "doble-filo",
+        "guillotina",
+        "hiperrayo",
+        "rayo-hielo",
         "surf",
-        "swords-dance",
-        "toxic"
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -1317,17 +1317,17 @@
       },
       "moves": [
         "explosion",
-        "hyper-beam",
-        "light-screen",
-        "reflect",
-        "screech",
-        "self-destruct",
-        "sonic-boom",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "hiperrayo",
+        "pantalla-de-luz",
+        "reflejo",
+        "chirrido",
+        "autodestruccion",
+        "bomba-sonica",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1347,19 +1347,19 @@
         "spe": 55
       },
       "moves": [
-        "double-edge",
+        "doble-filo",
         "explosion",
-        "hyper-beam",
-        "hypnosis",
-        "leech-seed",
-        "mega-drain",
-        "psychic",
-        "reflect",
-        "self-destruct",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "toxic"
+        "hiperrayo",
+        "hipnosis",
+        "drenadoras",
+        "megaagotar",
+        "psiquico",
+        "reflejo",
+        "autodestruccion",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "toxico"
       ]
     },
     {
@@ -1378,18 +1378,18 @@
         "spe": 45
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "bonemerang",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "ice-beam",
-        "seismic-toss",
-        "submission",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "huesomerang",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "rayo-hielo",
+        "sismico",
+        "sumision",
+        "toxico"
       ]
     },
     {
@@ -1408,13 +1408,13 @@
         "spe": 87
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "double-kick",
-        "seismic-toss",
-        "submission",
-        "swift",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "doble-patada",
+        "sismico",
+        "sumision",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -1433,16 +1433,16 @@
         "spe": 76
       },
       "moves": [
-        "agility",
-        "body-slam",
-        "double-edge",
-        "fire-punch",
-        "ice-punch",
-        "seismic-toss",
-        "submission",
-        "swift",
-        "thunder-punch",
-        "toxic"
+        "agilidad",
+        "golpe-cuerpo",
+        "doble-filo",
+        "puno-fuego",
+        "puno-hielo",
+        "sismico",
+        "sumision",
+        "meteoros",
+        "puno-trueno",
+        "toxico"
       ]
     },
     {
@@ -1461,22 +1461,22 @@
         "spe": 30
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "ice-beam",
-        "screech",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "rayo-hielo",
+        "chirrido",
+        "sismico",
+        "sumision",
         "surf",
-        "swords-dance",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "danza-espada",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1496,13 +1496,13 @@
       },
       "moves": [
         "explosion",
-        "fire-blast",
-        "hyper-beam",
-        "self-destruct",
-        "sludge",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "llamarada",
+        "hiperrayo",
+        "autodestruccion",
+        "residuos",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1522,22 +1522,22 @@
         "spe": 40
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "rock-slide",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "avalancha",
+        "sismico",
+        "sumision",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1556,23 +1556,23 @@
         "spe": 50
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "hyper-beam",
-        "ice-beam",
-        "light-screen",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "soft-boiled",
-        "solar-beam",
-        "submission",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "hiperrayo",
+        "rayo-hielo",
+        "pantalla-de-luz",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "ovocuracion",
+        "rayo-solar",
+        "sumision",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1591,16 +1591,16 @@
         "spe": 60
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "growth",
-        "hyper-beam",
-        "mega-drain",
-        "sleep-powder",
-        "solar-beam",
-        "stun-spore",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "desarrollo",
+        "hiperrayo",
+        "megaagotar",
+        "somnifero",
+        "rayo-solar",
+        "paralizador",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -1619,22 +1619,22 @@
         "spe": 90
       },
       "moves": [
-        "bite",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "ice-beam",
-        "rock-slide",
-        "seismic-toss",
-        "submission",
+        "mordisco",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "rayo-hielo",
+        "avalancha",
+        "sismico",
+        "sumision",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1653,15 +1653,15 @@
         "spe": 85
       },
       "moves": [
-        "agility",
-        "blizzard",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
+        "agilidad",
+        "ventisca",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
         "surf",
-        "swift",
-        "toxic"
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -1680,16 +1680,16 @@
         "spe": 68
       },
       "moves": [
-        "agility",
-        "blizzard",
-        "double-edge",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
+        "agilidad",
+        "ventisca",
+        "doble-filo",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
         "surf",
-        "swift",
-        "toxic",
-        "waterfall"
+        "meteoros",
+        "toxico",
+        "cascada"
       ]
     },
     {
@@ -1709,21 +1709,21 @@
         "spe": 115
       },
       "moves": [
-        "blizzard",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "light-screen",
-        "psychic",
-        "recover",
-        "reflect",
+        "ventisca",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "pantalla-de-luz",
+        "psiquico",
+        "recuperacion",
+        "reflejo",
         "surf",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1742,20 +1742,20 @@
         "spe": 90
       },
       "moves": [
-        "barrier",
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "light-screen",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "solar-beam",
-        "submission",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "barrera",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "pantalla-de-luz",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "rayo-solar",
+        "sumision",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1775,15 +1775,15 @@
         "spe": 105
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "hyper-beam",
-        "quick-attack",
-        "slash",
-        "swift",
-        "swords-dance",
-        "toxic",
-        "wing-attack"
+        "agilidad",
+        "doble-filo",
+        "hiperrayo",
+        "ataque-rapido",
+        "cuchillada",
+        "meteoros",
+        "danza-espada",
+        "toxico",
+        "ataque-ala"
       ]
     },
     {
@@ -1803,18 +1803,18 @@
         "spe": 95
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "ice-beam",
-        "ice-punch",
-        "lovely-kiss",
-        "psychic",
-        "reflect",
-        "seismic-toss",
-        "submission",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "rayo-hielo",
+        "puno-hielo",
+        "beso-amoroso",
+        "psiquico",
+        "reflejo",
+        "sismico",
+        "sumision",
+        "toxico"
       ]
     },
     {
@@ -1833,22 +1833,22 @@
         "spe": 105
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "hyper-beam",
-        "light-screen",
-        "psychic",
-        "quick-attack",
-        "reflect",
-        "screech",
-        "seismic-toss",
-        "submission",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-punch",
-        "thunder-wave",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "hiperrayo",
+        "pantalla-de-luz",
+        "psiquico",
+        "ataque-rapido",
+        "reflejo",
+        "chirrido",
+        "sismico",
+        "sumision",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "puno-trueno",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -1867,17 +1867,17 @@
         "spe": 93
       },
       "moves": [
-        "body-slam",
-        "confuse-ray",
-        "double-edge",
-        "fire-blast",
-        "fire-punch",
-        "flamethrower",
-        "hyper-beam",
-        "psychic",
-        "seismic-toss",
-        "submission",
-        "toxic"
+        "golpe-cuerpo",
+        "rayo-confuso",
+        "doble-filo",
+        "llamarada",
+        "puno-fuego",
+        "lanzallamas",
+        "hiperrayo",
+        "psiquico",
+        "sismico",
+        "sumision",
+        "toxico"
       ]
     },
     {
@@ -1896,15 +1896,15 @@
         "spe": 85
       },
       "moves": [
-        "body-slam",
-        "double-edge",
-        "guillotine",
-        "hyper-beam",
-        "seismic-toss",
-        "slash",
-        "submission",
-        "swords-dance",
-        "toxic"
+        "golpe-cuerpo",
+        "doble-filo",
+        "guillotina",
+        "hiperrayo",
+        "sismico",
+        "cuchillada",
+        "sumision",
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -1923,18 +1923,18 @@
         "spe": 110
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1954,20 +1954,20 @@
         "spe": 81
       },
       "moves": [
-        "bite",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "dragon-rage",
-        "fire-blast",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
+        "mordisco",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "furia-dragon",
+        "llamarada",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -1987,22 +1987,22 @@
         "spe": 60
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "confuse-ray",
-        "double-edge",
-        "dragon-rage",
-        "horn-drill",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "psychic",
-        "reflect",
-        "solar-beam",
+        "ventisca",
+        "golpe-cuerpo",
+        "rayo-confuso",
+        "doble-filo",
+        "furia-dragon",
+        "perforador",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "psiquico",
+        "reflejo",
+        "rayo-solar",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -2021,20 +2021,20 @@
         "spe": 65
       },
       "moves": [
-        "acid-armor",
-        "aurora-beam",
-        "bite",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "quick-attack",
-        "reflect",
+        "armadura-acida",
+        "rayo-aurora",
+        "mordisco",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "ataque-rapido",
+        "reflejo",
         "surf",
-        "swift",
-        "toxic"
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -2053,20 +2053,20 @@
         "spe": 130
       },
       "moves": [
-        "agility",
-        "bite",
-        "body-slam",
-        "double-edge",
-        "double-kick",
-        "hyper-beam",
-        "pin-missile",
-        "quick-attack",
-        "reflect",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "agilidad",
+        "mordisco",
+        "golpe-cuerpo",
+        "doble-filo",
+        "doble-patada",
+        "hiperrayo",
+        "pin-misil",
+        "ataque-rapido",
+        "reflejo",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -2085,16 +2085,16 @@
         "spe": 65
       },
       "moves": [
-        "bite",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "flamethrower",
-        "hyper-beam",
-        "quick-attack",
-        "reflect",
-        "swift",
-        "toxic"
+        "mordisco",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "lanzallamas",
+        "hiperrayo",
+        "ataque-rapido",
+        "reflejo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -2113,20 +2113,20 @@
         "spe": 40
       },
       "moves": [
-        "agility",
-        "blizzard",
-        "double-edge",
-        "hyper-beam",
-        "ice-beam",
-        "psybeam",
-        "psychic",
-        "recover",
-        "reflect",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "agilidad",
+        "ventisca",
+        "doble-filo",
+        "hiperrayo",
+        "rayo-hielo",
+        "psicorrayo",
+        "psiquico",
+        "recuperacion",
+        "reflejo",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -2146,18 +2146,18 @@
         "spe": 55
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "horn-drill",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "seismic-toss",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "perforador",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "sismico",
+        "sumision",
         "surf",
-        "toxic"
+        "toxico"
       ]
     },
     {
@@ -2177,19 +2177,19 @@
         "spe": 80
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "hydro-pump",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "seismic-toss",
-        "slash",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "hidrobomba",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "sismico",
+        "cuchillada",
+        "sumision",
         "surf",
-        "swords-dance",
-        "toxic"
+        "danza-espada",
+        "toxico"
       ]
     },
     {
@@ -2209,17 +2209,17 @@
         "spe": 130
       },
       "moves": [
-        "agility",
-        "bite",
-        "double-edge",
-        "dragon-rage",
-        "fire-blast",
-        "hyper-beam",
-        "reflect",
-        "sky-attack",
-        "swift",
-        "toxic",
-        "wing-attack"
+        "agilidad",
+        "mordisco",
+        "doble-filo",
+        "furia-dragon",
+        "llamarada",
+        "hiperrayo",
+        "reflejo",
+        "ataque-aereo",
+        "meteoros",
+        "toxico",
+        "ataque-ala"
       ]
     },
     {
@@ -2239,25 +2239,25 @@
       },
       "moves": [
         "amnesia",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "earthquake",
-        "fire-blast",
-        "fissure",
-        "hyper-beam",
-        "ice-beam",
-        "psychic",
-        "reflect",
-        "rock-slide",
-        "seismic-toss",
-        "self-destruct",
-        "solar-beam",
-        "submission",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "terremoto",
+        "llamarada",
+        "fisura",
+        "hiperrayo",
+        "rayo-hielo",
+        "psiquico",
+        "reflejo",
+        "avalancha",
+        "sismico",
+        "autodestruccion",
+        "rayo-solar",
+        "sumision",
         "surf",
-        "thunder",
-        "thunderbolt",
-        "toxic"
+        "trueno",
+        "rayo",
+        "toxico"
       ]
     },
     {
@@ -2277,15 +2277,15 @@
         "spe": 85
       },
       "moves": [
-        "agility",
-        "blizzard",
-        "double-edge",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
-        "sky-attack",
-        "swift",
-        "toxic"
+        "agilidad",
+        "ventisca",
+        "doble-filo",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
+        "ataque-aereo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -2305,18 +2305,18 @@
         "spe": 100
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "drill-peck",
-        "hyper-beam",
-        "light-screen",
-        "reflect",
-        "sky-attack",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "agilidad",
+        "doble-filo",
+        "pico-taladro",
+        "hiperrayo",
+        "pantalla-de-luz",
+        "reflejo",
+        "ataque-aereo",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -2336,14 +2336,14 @@
         "spe": 90
       },
       "moves": [
-        "agility",
-        "double-edge",
-        "fire-blast",
-        "hyper-beam",
-        "reflect",
-        "sky-attack",
-        "swift",
-        "toxic"
+        "agilidad",
+        "doble-filo",
+        "llamarada",
+        "hiperrayo",
+        "reflejo",
+        "ataque-aereo",
+        "meteoros",
+        "toxico"
       ]
     },
     {
@@ -2363,22 +2363,22 @@
         "spe": 80
       },
       "moves": [
-        "agility",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "dragon-rage",
-        "fire-blast",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "reflect",
+        "agilidad",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "furia-dragon",
+        "llamarada",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "reflejo",
         "surf",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -2398,25 +2398,25 @@
       },
       "moves": [
         "amnesia",
-        "barrier",
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "fire-blast",
-        "hyper-beam",
-        "ice-beam",
-        "psychic",
-        "recover",
-        "reflect",
-        "seismic-toss",
-        "self-destruct",
-        "solar-beam",
-        "submission",
-        "swift",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "barrera",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "llamarada",
+        "hiperrayo",
+        "rayo-hielo",
+        "psiquico",
+        "recuperacion",
+        "reflejo",
+        "sismico",
+        "autodestruccion",
+        "rayo-solar",
+        "sumision",
+        "meteoros",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     },
     {
@@ -2435,34 +2435,34 @@
         "spe": 100
       },
       "moves": [
-        "blizzard",
-        "body-slam",
-        "double-edge",
-        "dragon-rage",
-        "earthquake",
+        "ventisca",
+        "golpe-cuerpo",
+        "doble-filo",
+        "furia-dragon",
+        "terremoto",
         "explosion",
-        "fire-blast",
-        "fissure",
-        "horn-drill",
-        "hyper-beam",
-        "ice-beam",
-        "mega-drain",
-        "psychic",
-        "reflect",
-        "rock-slide",
-        "seismic-toss",
-        "self-destruct",
-        "sky-attack",
-        "soft-boiled",
-        "solar-beam",
-        "submission",
+        "llamarada",
+        "fisura",
+        "perforador",
+        "hiperrayo",
+        "rayo-hielo",
+        "megaagotar",
+        "psiquico",
+        "reflejo",
+        "avalancha",
+        "sismico",
+        "autodestruccion",
+        "ataque-aereo",
+        "ovocuracion",
+        "rayo-solar",
+        "sumision",
         "surf",
-        "swift",
-        "swords-dance",
-        "thunder",
-        "thunderbolt",
-        "thunder-wave",
-        "toxic"
+        "meteoros",
+        "danza-espada",
+        "trueno",
+        "rayo",
+        "onda-trueno",
+        "toxico"
       ]
     }
   ]

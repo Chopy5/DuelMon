@@ -269,7 +269,7 @@ class DexControllerIntegrationTest {
         .andExpect(jsonPath("$.length()").value(15))
         .andExpect(
             jsonPath(
-                "$[*].id", Matchers.hasItems("flamethrower", "fire-blast", "earthquake", "slash")))
+                "$[*].id", Matchers.hasItems("lanzallamas", "llamarada", "terremoto", "cuchillada")))
         .andExpect(jsonPath("$[*].id", Matchers.not(Matchers.hasItem("surf"))));
   }
 
@@ -279,27 +279,27 @@ class DexControllerIntegrationTest {
     mockMvc
         .perform(get(DEX + "/species/{id}/moves", "charizard").param("type", "fire"))
         .andExpect(jsonPath("$.length()").value(2))
-        .andExpect(jsonPath("$[*].id", Matchers.containsInAnyOrder("flamethrower", "fire-blast")));
-    // Por categoría: 3 de estado (reflect, swords-dance, toxic)
+        .andExpect(jsonPath("$[*].id", Matchers.containsInAnyOrder("lanzallamas", "llamarada")));
+    // Por categoría: 3 de estado (reflejo, danza-espada, toxico)
     mockMvc
         .perform(get(DEX + "/species/{id}/moves", "charizard").param("category", "status"))
         .andExpect(jsonPath("$.length()").value(3))
         .andExpect(
-            jsonPath("$[*].id", Matchers.containsInAnyOrder("reflect", "swords-dance", "toxic")));
+            jsonPath("$[*].id", Matchers.containsInAnyOrder("reflejo", "danza-espada", "toxico")));
     // Por prefijo
     mockMvc
-        .perform(get(DEX + "/species/{id}/moves", "charizard").param("prefix", "FIRE"))
+        .perform(get(DEX + "/species/{id}/moves", "charizard").param("prefix", "LL"))
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].id").value("fire-blast"));
+        .andExpect(jsonPath("$[0].id").value("llamarada"));
     // Combinados
     mockMvc
         .perform(
             get(DEX + "/species/{id}/moves", "charizard")
                 .param("type", "fire")
                 .param("category", "special")
-                .param("prefix", "flame"))
+                .param("prefix", "lanza"))
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].id").value("flamethrower"));
+        .andExpect(jsonPath("$[0].id").value("lanzallamas"));
     // Filtros que no coinciden con nada -> lista vacía, no error
     mockMvc
         .perform(get(DEX + "/species/{id}/moves", "charizard").param("type", "water"))
@@ -345,17 +345,17 @@ class DexControllerIntegrationTest {
         .andExpect(
             jsonPath(
                 "$.content[*].id",
-                Matchers.containsInAnyOrder("flamethrower", "fire-blast", "fire-punch")));
+                Matchers.containsInAnyOrder("lanzallamas", "llamarada", "puno-fuego")));
     mockMvc
         .perform(get(DEX + "/moves").param("category", "status"))
         .andExpect(jsonPath("$.totalElements").value(21));
     mockMvc
-        .perform(get(DEX + "/moves").param("prefix", "fire"))
-        .andExpect(jsonPath("$.totalElements").value(2));
+        .perform(get(DEX + "/moves").param("prefix", "ll"))
+        .andExpect(jsonPath("$.totalElements").value(1));
     mockMvc
-        .perform(get(DEX + "/moves").param("prefix", "fire").param("category", "special"))
+        .perform(get(DEX + "/moves").param("prefix", "ll").param("category", "special"))
         .andExpect(jsonPath("$.totalElements").value(1))
-        .andExpect(jsonPath("$.content[0].id").value("fire-blast"));
+        .andExpect(jsonPath("$.content[0].id").value("llamarada"));
   }
 
   @Test
@@ -381,10 +381,10 @@ class DexControllerIntegrationTest {
   @Test
   void moveById_returnsAllTheFields() throws Exception {
     mockMvc
-        .perform(get(DEX + "/moves/{id}", "flamethrower"))
+        .perform(get(DEX + "/moves/{id}", "lanzallamas"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value("flamethrower"))
-        .andExpect(jsonPath("$.name").value("Flamethrower"))
+        .andExpect(jsonPath("$.id").value("lanzallamas"))
+        .andExpect(jsonPath("$.name").value("Lanzallamas"))
         .andExpect(jsonPath("$.type").value("fire"))
         .andExpect(jsonPath("$.category").value("special"))
         .andExpect(jsonPath("$.power").value(90))
@@ -398,7 +398,7 @@ class DexControllerIntegrationTest {
   @Test
   void moveById_statusMoveHasNoPower_andUnknownIs404() throws Exception {
     mockMvc
-        .perform(get(DEX + "/moves/{id}", "agility"))
+        .perform(get(DEX + "/moves/{id}", "agilidad"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.category").value("status"))
         .andExpect(jsonPath("$.power").doesNotExist());
@@ -417,7 +417,7 @@ class DexControllerIntegrationTest {
       DEX + "/species/charizard",
       DEX + "/species/charizard/moves",
       DEX + "/moves",
-      DEX + "/moves/flamethrower"
+      DEX + "/moves/lanzallamas"
     };
 
     for (String path : paths) {

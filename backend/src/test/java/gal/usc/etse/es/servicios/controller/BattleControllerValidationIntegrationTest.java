@@ -143,8 +143,8 @@ class BattleControllerValidationIntegrationTest extends ApiTestBase {
 
   @Test
   void action_whenBothPlayersAct_theTurnIsResolvedAndAdvances() throws Exception {
-    action(p1, battleId, "move", 1, 1).andExpect(status().isAccepted()); // earthquake
-    action(p2, battleId, "move", 3, 1).andExpect(status().isAccepted()); // body-slam
+    action(p1, battleId, "move", 1, 1).andExpect(status().isAccepted()); // terremoto
+    action(p2, battleId, "move", 3, 1).andExpect(status().isAccepted()); // golpe-cuerpo
 
     mockMvc
         .perform(get(BATTLES + "/{id}", battleId).with(as(p1)))
