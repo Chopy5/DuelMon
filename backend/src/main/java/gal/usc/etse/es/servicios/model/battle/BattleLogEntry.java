@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 //  - visibleTo: null = público; si no, solo lo ve ese jugador
 public record BattleLogEntry(int seq, int turn, @Nullable PlayerSlot visibleTo, BattleEvent event) {
 
-    public boolean isVisibleTo(PlayerSlot slot) {
-        return visibleTo == null || visibleTo == slot;
-    }
+  public boolean isVisibleTo(PlayerSlot slot) {
+    return visibleTo == null || visibleTo == slot;
+  }
 }

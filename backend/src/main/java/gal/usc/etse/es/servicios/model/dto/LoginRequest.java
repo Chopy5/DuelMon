@@ -7,13 +7,16 @@ import jakarta.validation.constraints.Size;
 
 @Schema(description = "Credenciales para iniciar sesión")
 public record LoginRequest(
-        @Schema(description = "Nombre de usuario o correo electrónico", example = "ash_ketchum", maxLength = Trainer.EMAIL_MAX)
+    @Schema(
+            description = "Nombre de usuario o correo electrónico",
+            example = "ash_ketchum",
+            maxLength = Trainer.EMAIL_MAX)
         @NotBlank(message = "El usuario o correo es obligatorio")
-        @Size(max = Trainer.EMAIL_MAX, message = "El usuario o correo no puede superar " + Trainer.EMAIL_MAX + " caracteres")
+        @Size(
+            max = Trainer.EMAIL_MAX,
+            message = "El usuario o correo no puede superar " + Trainer.EMAIL_MAX + " caracteres")
         String identifier, // Permite iniciar sesión con email o username
-
-        @Schema(description = "Contraseña del entrenador", example = "Pikachu123!", maxLength = 72)
+    @Schema(description = "Contraseña del entrenador", example = "Pikachu123!", maxLength = 72)
         @NotBlank(message = "La contraseña es obligatoria")
         @Size(max = 72, message = "La contraseña no puede superar los 72 caracteres")
-        String password
-) {}
+        String password) {}

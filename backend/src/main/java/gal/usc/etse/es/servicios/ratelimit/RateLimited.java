@@ -10,8 +10,10 @@ import java.time.temporal.ChronoUnit;
 @Retention(RetentionPolicy.RUNTIME) // Runtime, minetras las aplicacion se ejecuta
 public @interface RateLimited {
 
-    // Valores default
-    long capacity() default 60; // numero peticiones ventana
-    long duration() default 1;  // dutacion ventana
-    ChronoUnit unit() default ChronoUnit.MINUTES;   // Unidad temporal
+  // Valores default
+  long capacity() default 60; // numero peticiones ventana
+
+  long duration() default 1; // dutacion ventana
+
+  ChronoUnit unit() default ChronoUnit.MINUTES; // Unidad temporal
 }

@@ -10,8 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableResilientMethods
 public class DuelMon {
 
-    public static void main(String[] args) {
-        SpringApplication.run(DuelMon.class, args);
-    }
-
+  public static void main(String[] args) {
+    SpringApplication.run(DuelMon.class, args);
+  }
 }

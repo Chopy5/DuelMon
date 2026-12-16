@@ -14,14 +14,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Avatar {
 
-    public static final String DEFAULT_ID = "red";
-    public static final int ID_MAX_LEN = 50;
+  public static final String DEFAULT_ID = "red";
+  public static final int ID_MAX_LEN = 50;
 
-    @Id
-    @Column(length = ID_MAX_LEN)
-    private String id;
+  @Id
+  @Column(length = ID_MAX_LEN)
+  private String id;
 
-    public Avatar(String id) {
-        this.id = id;
-    }
+  public Avatar(String id) {
+    this.id = id;
+  }
 }
